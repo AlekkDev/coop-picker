@@ -71,6 +71,8 @@ export type CarouselSyncState = {
   pausedRemainingSec?: number;
   pausedBy?: FilterOwner | null;
   skipVoterIds: string[];
+  endQueueVoterIds?: string[];
+  queueEnded?: boolean;
 };
 
 export type LobbyFilters = {
@@ -79,6 +81,7 @@ export type LobbyFilters = {
   minRating: number;
   owners?: FilterOwners;
   carousel?: CarouselSyncState;
+  discordChannelId?: string;
 };
 
 export type Lobby = {

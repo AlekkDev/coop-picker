@@ -1,4 +1,4 @@
-import { CheckCircle2, Pause, Play, Timer } from "lucide-react";
+import { Pause, Play, Timer } from "lucide-react";
 import { getPlayerBadge } from "./SlopBrand";
 import type { FilterOwner } from "../lib/types";
 
@@ -7,7 +7,6 @@ interface CarouselTimerProps {
   totalSeconds: number;
   paused: boolean;
   pausedBy?: FilterOwner | null;
-  allVotedAdvancing?: boolean;
   onTogglePause: () => void;
 }
 
@@ -16,23 +15,19 @@ export default function CarouselTimer({
   totalSeconds,
   paused,
   pausedBy,
-  allVotedAdvancing = false,
   onTogglePause,
 }: CarouselTimerProps) {
   const safeSeconds = Math.max(0, secondsLeft);
-  const showAllVoted = allVotedAdvancing && !paused;
-  const isFinalFive = !paused && !showAllVoted && safeSeconds <= 5 && safeSeconds > 0;
-  const isWarning = !paused && !showAllVoted && safeSeconds <= 10 && safeSeconds > 5;
+  const isFinalFive = !paused && safeSeconds <= 5 && safeSeconds > 0;
+  const isWarning = !paused && safeSeconds <= 10 && safeSeconds > 5;
 
-  const borderClass = showAllVoted
-    ? "border-[#34D399]/70"
-    : isFinalFive
-      ? "border-[#F87171]"
-      : isWarning
-        ? "border-[#F5A524]/70"
-        : "border-[#2A2E37]";
+  const borderClass = isFinalFive
+    ? "border-[#F87171]"
+    : isWarning
+      ? "border-[#F5A524]/70"
+      : "border-[#2A2E37]";
 
-  const urgencyAnimClass = paused || showAllVoted
+  const urgencyAnimClass = paused
     ? ""
     : isFinalFive
       ? "animate-timer-shake"
@@ -42,26 +37,22 @@ export default function CarouselTimer({
 
   const urgencyKey = paused
     ? "paused"
-    : showAllVoted
-      ? "all-voted"
-      : isFinalFive
-        ? `shake-${safeSeconds}`
-        : safeSeconds === 10
-          ? "warn-10"
-          : "normal";
+    : isFinalFive
+      ? `shake-${safeSeconds}`
+      : safeSeconds === 10
+        ? "warn-10"
+        : "normal";
 
   const progressPercent =
     totalSeconds > 0
       ? Math.max(0, Math.min(100, (safeSeconds / totalSeconds) * 100))
       : 0;
 
-  const progressColor = showAllVoted
-    ? "#34D399"
-    : isFinalFive
-      ? "#F87171"
-      : safeSeconds <= 10
-        ? "#F5A524"
-        : "#9CA3AF";
+  const progressColor = isFinalFive
+    ? "#F87171"
+    : safeSeconds <= 10
+      ? "#F5A524"
+      : "#9CA3AF";
 
   const pausedBadge = pausedBy
     ? getPlayerBadge(pausedBy.playerName, pausedBy.avatar)
@@ -74,29 +65,18 @@ export default function CarouselTimer({
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          {showAllVoted ? (
-            <CheckCircle2
-              className="h-4 w-4 shrink-0 text-[#34D399]"
-              aria-hidden="true"
-            />
-          ) : (
-            <Timer
-              className={`h-4 w-4 shrink-0 ${
-                isFinalFive
-                  ? "text-[#F87171]"
-                  : isWarning
-                    ? "text-[#F5A524]"
-                    : "text-[#9CA3AF]"
-              }`}
-              aria-hidden="true"
-            />
-          )}
+          <Timer
+            className={`h-4 w-4 shrink-0 ${
+              isFinalFive
+                ? "text-[#F87171]"
+                : isWarning
+                  ? "text-[#F5A524]"
+                  : "text-[#9CA3AF]"
+            }`}
+            aria-hidden="true"
+          />
 
-          {showAllVoted ? (
-            <span className="truncate text-sm font-semibold text-[#34D399]">
-              Everyone voted — next game...
-            </span>
-          ) : paused ? (
+          {paused ? (
             <div className="flex min-w-0 items-center gap-2">
               {pausedBadge ? (
                 <span
@@ -138,13 +118,11 @@ export default function CarouselTimer({
         <div className="flex shrink-0 items-center gap-3">
           <span
             className={`font-mono-code text-sm font-semibold tabular-nums ${
-              showAllVoted
-                ? "text-[#34D399]"
-                : isFinalFive
-                  ? "text-[#F87171]"
-                  : safeSeconds <= 10
-                    ? "text-[#F5A524]"
-                    : "text-[#F3F4F6]"
+              isFinalFive
+                ? "text-[#F87171]"
+                : safeSeconds <= 10
+                  ? "text-[#F5A524]"
+                  : "text-[#F3F4F6]"
             }`}
             aria-live="off"
           >
@@ -172,7 +150,7 @@ export default function CarouselTimer({
         <div
           className="h-full rounded-full transition-[width,background-color] duration-300 ease-linear"
           style={{
-            width: `${showAllVoted ? 100 : progressPercent}%`,
+            width: `${progressPercent}%`,
             backgroundColor: progressColor,
           }}
         />

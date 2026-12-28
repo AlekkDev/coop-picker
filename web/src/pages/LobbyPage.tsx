@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
   Star,
   Trophy,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -57,6 +58,7 @@ interface LobbyPageProps {
 }
 
 const CAROUSEL_SECONDS = 30;
+const ROUND_SUMMARY_URL = 'https://friendslop-time-bot.alekbosanski.workers.dev/api/round-summary';
 
 const PRIMARY_BTN =
   'inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A524] px-4 py-2.5 text-sm font-semibold text-[#111215] btn-press hover:bg-[#fbbf49] disabled:opacity-50 disabled:cursor-not-allowed';
@@ -69,7 +71,17 @@ const freshCarouselState = (): CarouselSyncState => ({
   paused: false,
   pausedBy: null,
   skipVoterIds: [],
+  endQueueVoterIds: [],
+  queueEnded: false,
 });
+
+function formatCompactCount(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return '0';
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (n >= 10_000) return `${Math.round(n / 1000)}K`;
+  if (n >= 1_000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
+  return String(Math.round(n));
+}
 
 export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const normalizedCode = useMemo(() => code.trim().toUpperCase(), [code]);
@@ -104,7 +116,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   // Carousel + ranking UI state
   const [secondsLeft, setSecondsLeft] = useState(CAROUSEL_SECONDS);
-  const [queueEnded, setQueueEnded] = useState(false);
   const [rightTab, setRightTab] = useState<'vote' | 'ranking'>('vote');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -116,6 +127,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const secondsLeftRef = useRef(CAROUSEL_SECONDS);
   secondsLeftRef.current = secondsLeft;
   const advancedForItemRef = useRef<string | null>(null);
+  const localTurnAnchorRef = useRef<{ key: string; startedAtMs: number } | null>(null);
 
   // -------------------------------------------------------------------------
   // Load catalog
@@ -224,8 +236,14 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const isPaused = Boolean(carousel?.paused);
 
   const skipVoterIds = carousel?.skipVoterIds ?? [];
-  const skipThreshold = presence.length <= 1 ? 1 : Math.floor(presence.length / 2) + 1;
+  const skipThreshold = Math.max(1, presence.length);
   const hasVotedSkip = skipVoterIds.includes(playerId);
+
+  const endQueueVoters = carousel?.endQueueVoterIds ?? [];
+  const endQueueThreshold = Math.max(1, presence.length);
+  const hasVotedEndQueue = endQueueVoters.includes(playerId);
+
+  const queueEnded = Boolean(lobby?.filters?.carousel?.queueEnded);
 
   const isWaiting =
     lobby?.status === 'open' && !lobby.currentItemId && !queueEnded;
@@ -235,13 +253,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     lobby?.status === 'open' ||
     lobby?.status === 'locked' ||
     lobby?.status === 'vibe_check';
-
-  const allOnlineVoted =
-    Boolean(currentItem) &&
-    presence.length > 0 &&
-    presence.every((p) =>
-      votes.some((v) => v.itemId === currentItem!.id && v.playerId === p.playerId),
-    );
 
   const isLeader =
     presence.length <= 1 ||
@@ -310,7 +321,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         setLobby(updated);
         setIsReady(false);
         updatePresenceRef.current?.({ ready: false });
-        setQueueEnded(false);
         setError(null);
       })
       .catch(() => setError('Failed to start carousel.'))
@@ -524,7 +534,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       ? existing.filter((id) => id !== playerId)
       : [...existing, playerId];
 
-    const threshold = presence.length <= 1 ? 1 : Math.floor(presence.length / 2) + 1;
+    const threshold = Math.max(1, presence.length);
 
     if (!alreadyVoted && nextSkipVoters.length >= threshold) {
       handleReroll();
@@ -540,6 +550,96 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .then((updated) => setLobby(updated))
       .catch(() => setError('Failed to record skip vote.'));
   }, [busy, playerId, presence.length, handleReroll, normalizedCode]);
+
+  const handleVoteEndQueue = useCallback(() => {
+    if (busy) return;
+    const current = lobbyRef.current;
+    if (!current) return;
+
+    const c = current.filters.carousel ?? freshCarouselState();
+    const existing = c.endQueueVoterIds ?? [];
+    const alreadyVoted = existing.includes(playerId);
+    const nextEndVoters = alreadyVoted
+      ? existing.filter((id) => id !== playerId)
+      : [...existing, playerId];
+
+    const threshold = Math.max(1, presence.length);
+
+    if (!alreadyVoted && nextEndVoters.length >= threshold) {
+      const secondsLeftNow = secondsLeftRef.current;
+      const ranked = computeTopRankedGames(catalog, votes, 5);
+      void updateLobby(normalizedCode, {
+        filters: {
+          ...current.filters,
+          carousel: {
+            ...c,
+            queueEnded: true,
+            paused: true,
+            pausedRemainingSec: secondsLeftNow,
+            endQueueVoterIds: [],
+          },
+        },
+      })
+        .then((updated) => {
+          setLobby(updated);
+          const channelId = current.filters.discordChannelId;
+          if (channelId) {
+            void fetch(ROUND_SUMMARY_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                lobbyCode: normalizedCode,
+                roundNumber: current.roundNumber,
+                topGames: ranked.map((g) => ({
+                  title: g.item.title,
+                  likes: g.likes,
+                  played: g.played,
+                  dislikes: g.dislikes,
+                  likePct: g.likePct,
+                  priceDisplay: g.item.isFree ? 'Free' : g.item.priceDisplay,
+                  storeUrl: g.item.storeUrl,
+                })),
+              }),
+            }).catch(() => {
+              // fire-and-forget
+            });
+          }
+        })
+        .catch(() => setError('Failed to end queue.'));
+      return;
+    }
+
+    void updateLobby(normalizedCode, {
+      filters: {
+        ...current.filters,
+        carousel: { ...c, endQueueVoterIds: nextEndVoters },
+      },
+    })
+      .then((updated) => setLobby(updated))
+      .catch(() => setError('Failed to record end-queue vote.'));
+  }, [busy, playerId, presence.length, catalog, votes, normalizedCode]);
+
+  const handleResumeQueue = useCallback(() => {
+    const current = lobbyRef.current;
+    if (!current || busy) return;
+    const c = current.filters.carousel ?? freshCarouselState();
+    void updateLobby(normalizedCode, {
+      filters: {
+        ...current.filters,
+        carousel: {
+          ...c,
+          queueEnded: false,
+          paused: false,
+          turnStartedAt: new Date().toISOString(),
+          durationSec: Math.max(1, c.pausedRemainingSec ?? CAROUSEL_SECONDS),
+          pausedBy: null,
+          endQueueVoterIds: [],
+        },
+      },
+    })
+      .then((updated) => setLobby(updated))
+      .catch(() => setError('Failed to resume queue.'));
+  }, [busy, normalizedCode]);
 
   const handleSelectRankedGame = useCallback(
     (itemId: string) => {
@@ -572,7 +672,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .then((updated) => {
         setLobby(updated);
         setVotes([]);
-        setQueueEnded(false);
         setRightTab('vote');
         setIsReady(false);
         updatePresenceRef.current?.({ ready: false });
@@ -596,6 +695,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   // -------------------------------------------------------------------------
   // Carousel timer: 250ms tick synced from lobby.filters.carousel
+  // Clock-skew safe: anchors locally when remote turnStartedAt is far off.
   // -------------------------------------------------------------------------
   const currentItemId = lobby?.currentItemId ?? null;
 
@@ -607,6 +707,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     const compute = () => {
       const c = lobbyRef.current?.filters.carousel;
       if (!c) {
+        localTurnAnchorRef.current = null;
         setSecondsLeft(CAROUSEL_SECONDS);
         return;
       }
@@ -614,8 +715,30 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         setSecondsLeft(c.pausedRemainingSec ?? c.durationSec);
         return;
       }
-      const elapsed = (Date.now() - Date.parse(c.turnStartedAt)) / 1000;
-      setSecondsLeft(Math.max(0, Math.ceil(c.durationSec - elapsed)));
+
+      const key = `${c.turnStartedAt}|${c.paused ? 'p' : 'r'}`;
+      const remoteStartMs = Date.parse(c.turnStartedAt);
+      let anchor = localTurnAnchorRef.current;
+
+      if (!anchor || anchor.key !== key) {
+        const rawElapsed = (Date.now() - remoteStartMs) / 1000;
+        const skewed =
+          !Number.isFinite(remoteStartMs) ||
+          rawElapsed < -1 ||
+          rawElapsed > c.durationSec + 2;
+        anchor = {
+          key,
+          startedAtMs: skewed ? Date.now() : remoteStartMs,
+        };
+        localTurnAnchorRef.current = anchor;
+      }
+
+      const elapsed = (Date.now() - anchor.startedAtMs) / 1000;
+      const clamped = Math.min(
+        c.durationSec,
+        Math.max(0, Math.ceil(c.durationSec - elapsed)),
+      );
+      setSecondsLeft(clamped);
     };
     compute();
     const interval = window.setInterval(compute, 250);
@@ -636,24 +759,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     advancedForItemRef.current = currentItem.id;
     handleReroll();
   }, [activeCarousel, isPaused, currentItem, busy, secondsLeft, handleReroll]);
-
-  // -------------------------------------------------------------------------
-  // Auto-advance 1.5s after ALL online players have voted
-  // -------------------------------------------------------------------------
-  useEffect(() => {
-    if (!allOnlineVoted || isPaused || queueEnded) return;
-    if (lobby?.status !== 'open' || !currentItem) return;
-
-    const itemId = currentItem.id;
-    const timeout = window.setTimeout(() => {
-      if (!isLeaderRef.current) return;
-      if (advancedForItemRef.current === itemId) return;
-      advancedForItemRef.current = itemId;
-      handleReroll();
-    }, 1500);
-
-    return () => window.clearTimeout(timeout);
-  }, [allOnlineVoted, isPaused, queueEnded, lobby?.status, currentItem, handleReroll]);
 
   // -------------------------------------------------------------------------
   // Render: name + avatar gate (direct / Discord links always land here)
@@ -838,7 +943,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
           {errorBanner}
           <QueueSummaryView
             rankedGames={topRankedGames}
-            onResumeQueue={() => setQueueEnded(false)}
+            onResumeQueue={handleResumeQueue}
             onNewRound={handleResetRound}
             onCloseLobby={handleCloseLobby}
           />
@@ -887,6 +992,14 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   const totalSeconds = carousel?.durationSec ?? CAROUSEL_SECONDS;
 
+  const totalReviews = currentItem.reviews?.totalReviews ?? 0;
+  const popularityStat =
+    totalReviews > 0
+      ? { icon: 'users' as const, label: `${formatCompactCount(totalReviews)} reviews` }
+      : currentItem.popularityScore > 0
+        ? { icon: 'star' as const, label: `Score ${formatCompactCount(currentItem.popularityScore)}` }
+        : null;
+
   // -------------------------------------------------------------------------
   // Render: active 30s carousel
   // -------------------------------------------------------------------------
@@ -923,7 +1036,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
               totalSeconds={totalSeconds}
               paused={isPaused}
               pausedBy={carousel?.pausedBy ?? null}
-              allVotedAdvancing={allOnlineVoted && !isPaused}
               onTogglePause={handleTogglePause}
             />
             <div key={currentItem.id} className="animate-stage-enter min-w-0">
@@ -1021,6 +1133,16 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                         {currentItem.rating.toFixed(1)}
                       </span>
                     )}
+                    {popularityStat && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#1F2229] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#9CA3AF]">
+                        {popularityStat.icon === 'users' ? (
+                          <Users className="h-3 w-3" aria-hidden="true" />
+                        ) : (
+                          <Star className="h-3 w-3" aria-hidden="true" />
+                        )}
+                        {popularityStat.label}
+                      </span>
+                    )}
                     {currentItem.storeUrl && (
                       <a
                         href={currentItem.storeUrl}
@@ -1093,12 +1215,19 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                 <div className="flex flex-wrap items-center gap-2 border-t border-[#2A2E37] pt-3">
                   <button
                     type="button"
-                    onClick={() => setQueueEnded(true)}
+                    onClick={handleVoteEndQueue}
                     disabled={busy}
-                    className={GHOST_BTN}
+                    aria-pressed={hasVotedEndQueue}
+                    className={`${GHOST_BTN} ${
+                      hasVotedEndQueue
+                        ? 'border-[#F5A524]/60 text-[#F5A524]'
+                        : ''
+                    }`}
                   >
                     <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                    End queue
+                    {presence.length > 1
+                      ? `End queue (${endQueueVoters.length}/${endQueueThreshold})`
+                      : 'End queue'}
                   </button>
                   <button
                     type="button"
