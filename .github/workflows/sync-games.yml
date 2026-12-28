@@ -2,8 +2,8 @@ name: Sync Co-op Game Catalog
 
 on:
   schedule:
-    # Weekly on Sundays at 06:00 UTC
-    - cron: '0 6 * * 0'
+    # Daily at 06:00 UTC
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python sync/sync_games.py --limit 200 --output web/public/catalog/games.json
+        run: python sync/sync_games.py --limit 600 --delay 0.8 --existing web/public/catalog/games.json --output web/public/catalog/games.json
 
       - name: Commit updated catalog if changed
         run: |

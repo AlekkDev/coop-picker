@@ -68,11 +68,17 @@ describe('filterCatalog', () => {
 
 describe('computeRecencyBonus', () => {
   it('gives step bonuses based on age', () => {
-    expect(computeRecencyBonus('2025-12-01', NOW)).toBe(8);
-    expect(computeRecencyBonus('2025-01-15', NOW)).toBe(5);
-    expect(computeRecencyBonus('2024-06-01', NOW)).toBe(2);
+    expect(computeRecencyBonus('2025-12-01', NOW)).toBe(12);
+    expect(computeRecencyBonus('2025-01-15', NOW)).toBe(9);
+    expect(computeRecencyBonus('2024-06-01', NOW)).toBe(5);
+    expect(computeRecencyBonus('2022-06-01', NOW)).toBe(2);
     expect(computeRecencyBonus('2020-01-01', NOW)).toBe(0);
     expect(computeRecencyBonus(null, NOW)).toBe(0);
+  });
+
+  it('returns 0 for invalid or future dates', () => {
+    expect(computeRecencyBonus('not-a-date', NOW)).toBe(0);
+    expect(computeRecencyBonus('2026-06-01', NOW)).toBe(0);
   });
 });
 
@@ -133,6 +139,37 @@ describe('computeItemWeight', () => {
 
     expect(similarWeight).toBeGreaterThan(unrelatedWeight);
     expect(unrelatedWeight).toBeCloseTo(10);
+  });
+
+  it('adds a +2.5 boost for indie friendslop items', () => {
+    const friendslop = makeItem({ id: 'fs', tags: ['Indie', 'Physics', 'Party'] });
+    const indieOnly = makeItem({ id: 'io', tags: ['Indie', 'Action'] });
+    const friendslopOnly = makeItem({ id: 'fo', tags: ['Physics', 'Party'] });
+    const map = new Map([
+      [friendslop.id, friendslop],
+      [indieOnly.id, indieOnly],
+      [friendslopOnly.id, friendslopOnly],
+    ]);
+
+    expect(computeItemWeight(friendslop, map, [], NOW)).toBeCloseTo(12.5);
+    expect(computeItemWeight(indieOnly, map, [], NOW)).toBeCloseTo(10);
+    expect(computeItemWeight(friendslopOnly, map, [], NOW)).toBeCloseTo(10);
+  });
+
+  it('matches indie friendslop tags case-insensitively', () => {
+    const item = makeItem({ id: 'fs', tags: ['indie', 'psychological horror'] });
+    const map = new Map([[item.id, item]]);
+    expect(computeItemWeight(item, map, [], NOW)).toBeCloseTo(12.5);
+  });
+
+  it('stacks recency bonus with indie friendslop boost', () => {
+    const item = makeItem({
+      id: 'fresh',
+      releaseDate: '2025-12-01',
+      tags: ['Indie', 'Funny'],
+    });
+    const map = new Map([[item.id, item]]);
+    expect(computeItemWeight(item, map, [], NOW)).toBeCloseTo(24.5);
   });
 });
 

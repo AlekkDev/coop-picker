@@ -11,6 +11,17 @@ const VOTE_MULTIPLIERS: Record<'like' | 'played' | 'dislike', number> = {
 const BASE_SCORE = 10;
 const TAG_AFFINITY_MIN = -6;
 const TAG_AFFINITY_MAX = 9;
+const INDIE_FRIENDSLOP_BOOST = 2.5;
+
+const FRIENDSLOP_VIBE_TAGS: ReadonlySet<string> = new Set([
+  'funny',
+  'comedy',
+  'horror',
+  'psychological horror',
+  'physics',
+  'party',
+  'simulation',
+]);
 
 export function filterCatalog(
   items: CatalogItem[],
@@ -45,9 +56,10 @@ export function computeRecencyBonus(releaseDate: string | null, now: Date = new 
 
   const ageDays = ageMs / DAY_MS;
 
-  if (ageDays <= 183) return 8;
-  if (ageDays <= 366) return 5;
-  if (ageDays <= 731) return 2;
+  if (ageDays <= 183) return 12;
+  if (ageDays <= 366) return 9;
+  if (ageDays <= 731) return 5;
+  if (ageDays <= 1462) return 2;
   return 0;
 }
 
@@ -61,6 +73,14 @@ function countOverlap(a: Set<string>, b: Set<string>): number {
     if (b.has(tag)) count++;
   }
   return count;
+}
+
+function computeIndieFriendslopBoost(itemTags: Set<string>): number {
+  if (!itemTags.has('indie')) return 0;
+  for (const tag of itemTags) {
+    if (FRIENDSLOP_VIBE_TAGS.has(tag)) return INDIE_FRIENDSLOP_BOOST;
+  }
+  return 0;
 }
 
 type VotedItemSentiment = {
@@ -132,7 +152,9 @@ export function computeItemWeight(
     else if (vote.vote === 'dislike') voteMultiplier *= VOTE_MULTIPLIERS.dislike;
   }
 
-  const base = Math.max(0.5, BASE_SCORE + recencyBonus + tagAffinity);
+  const indieBoost = computeIndieFriendslopBoost(itemTags);
+
+  const base = Math.max(0.5, BASE_SCORE + recencyBonus + tagAffinity + indieBoost);
   return base * voteMultiplier;
 }
 
