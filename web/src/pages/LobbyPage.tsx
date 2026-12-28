@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   DEFAULT_FILTERS,
+  type CarouselSyncState,
   type CatalogItem,
   type FilterOwner,
   type Lobby,
@@ -43,6 +44,7 @@ import LobbyHeader from '../components/LobbyHeader';
 import PlayerSidebar from '../components/PlayerSidebar';
 import FilterDrawer from '../components/FilterDrawer';
 import MediaViewer from '../components/MediaViewer';
+import ReviewsSection from '../components/ReviewsSection';
 import VoteBar from '../components/VoteBar';
 import CarouselTimer from '../components/CarouselTimer';
 import RankingPanel, { QueueSummaryView } from '../components/RankingPanel';
@@ -61,6 +63,14 @@ const PRIMARY_BTN =
 const GHOST_BTN =
   'inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] btn-press hover:text-[#F3F4F6] hover:border-[#3A3F4B] disabled:opacity-50 disabled:cursor-not-allowed';
 
+const freshCarouselState = (): CarouselSyncState => ({
+  turnStartedAt: new Date().toISOString(),
+  durationSec: CAROUSEL_SECONDS,
+  paused: false,
+  pausedBy: null,
+  skipVoterIds: [],
+});
+
 export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const normalizedCode = useMemo(() => code.trim().toUpperCase(), [code]);
 
@@ -69,12 +79,20 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const [playerAvatar, setPlayerAvatar] = useState<string>(
     () => getSavedPlayerAvatar() || AVATAR_OPTIONS[0].emoji,
   );
-  const [nameDraft, setNameDraft] = useState('');
+  const [nameDraft, setNameDraft] = useState<string>(() => getSavedPlayerName());
   const [avatarDraft, setAvatarDraft] = useState<string>(
     () => getSavedPlayerAvatar() || AVATAR_OPTIONS[0].emoji,
   );
   const [nameError, setNameError] = useState<string | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [enteredLobby, setEnteredLobby] = useState<boolean>(() => {
+    if (!getSavedPlayerName().trim()) return false;
+    try {
+      return sessionStorage.getItem('friendslop_entered_' + normalizedCode) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [lobby, setLobby] = useState<Lobby | null>(null);
@@ -86,10 +104,8 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   // Carousel + ranking UI state
   const [secondsLeft, setSecondsLeft] = useState(CAROUSEL_SECONDS);
-  const [timerPaused, setTimerPaused] = useState(false);
   const [queueEnded, setQueueEnded] = useState(false);
   const [rightTab, setRightTab] = useState<'vote' | 'ranking'>('vote');
-  const [skipVoterIds, setSkipVoterIds] = useState<string[]>([]);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const updatePresenceRef = useRef<
@@ -97,8 +113,9 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   >(null);
   const lobbyRef = useRef<Lobby | null>(null);
   lobbyRef.current = lobby;
-
-  const hasName = playerName.trim().length > 0;
+  const secondsLeftRef = useRef(CAROUSEL_SECONDS);
+  secondsLeftRef.current = secondsLeft;
+  const advancedForItemRef = useRef<string | null>(null);
 
   // -------------------------------------------------------------------------
   // Load catalog
@@ -146,12 +163,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   }, [normalizedCode]);
 
   // -------------------------------------------------------------------------
-  // Realtime subscription
-  // (isReady intentionally excluded from deps — toggling ready syncs via
-  // updatePresenceRef without reconnecting the channel.)
+  // Realtime subscription (only after the player has entered the lobby)
   // -------------------------------------------------------------------------
   useEffect(() => {
-    if (!normalizedCode || !hasName) return;
+    if (!normalizedCode || !enteredLobby) return;
     const { unsubscribe, updatePresence } = subscribeToLobby({
       code: normalizedCode,
       playerId,
@@ -168,7 +183,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [normalizedCode, playerId, playerName, playerAvatar, hasName]);
+  }, [normalizedCode, playerId, playerName, playerAvatar, enteredLobby]);
 
   // -------------------------------------------------------------------------
   // Derived data
@@ -176,6 +191,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const availableTags = useMemo(() => extractAvailableTags(catalog), [catalog]);
 
   const filters: LobbyFilters = lobby?.filters ?? DEFAULT_FILTERS;
+  const carousel = lobby?.filters?.carousel;
 
   const activeFilterCount =
     (filters.freeOnly ? 1 : 0) + (filters.minRating > 0 ? 1 : 0) + filters.tags.length;
@@ -205,6 +221,9 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     currentItem && lobby ? lobby.seenItemIds.lastIndexOf(currentItem.id) : -1;
   const canGoBack = currentHistoryIndex > 0;
 
+  const isPaused = Boolean(carousel?.paused);
+
+  const skipVoterIds = carousel?.skipVoterIds ?? [];
   const skipThreshold = presence.length <= 1 ? 1 : Math.floor(presence.length / 2) + 1;
   const hasVotedSkip = skipVoterIds.includes(playerId);
 
@@ -216,6 +235,20 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     lobby?.status === 'open' ||
     lobby?.status === 'locked' ||
     lobby?.status === 'vibe_check';
+
+  const allOnlineVoted =
+    Boolean(currentItem) &&
+    presence.length > 0 &&
+    presence.every((p) =>
+      votes.some((v) => v.itemId === currentItem!.id && v.playerId === p.playerId),
+    );
+
+  const isLeader =
+    presence.length <= 1 ||
+    [...presence].map((p) => p.playerId).sort()[0] === playerId;
+
+  const isLeaderRef = useRef(isLeader);
+  isLeaderRef.current = isLeader;
 
   // -------------------------------------------------------------------------
   // Handlers
@@ -230,11 +263,17 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       }
       savePlayerName(trimmed);
       savePlayerAvatar(avatarDraft);
+      try {
+        sessionStorage.setItem('friendslop_entered_' + normalizedCode, '1');
+      } catch {
+        // ignore storage failures
+      }
       setPlayerName(trimmed);
       setPlayerAvatar(avatarDraft);
       setNameError(null);
+      setEnteredLobby(true);
     },
-    [nameDraft, avatarDraft],
+    [nameDraft, avatarDraft, normalizedCode],
   );
 
   const handleToggleReady = useCallback(() => {
@@ -265,6 +304,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       status: 'open',
       currentItemId: picked.id,
       seenItemIds: [picked.id],
+      filters: { ...current.filters, carousel: freshCarouselState() },
     })
       .then((updated) => {
         setLobby(updated);
@@ -326,33 +366,39 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       const current = lobbyRef.current;
       if (!current) return;
 
-      setLobby({ ...current, filters: nextFilters });
+      // Preserve synced carousel state when filters change
+      const mergedFilters: LobbyFilters = {
+        ...nextFilters,
+        carousel: nextFilters.carousel ?? current.filters.carousel,
+      };
 
-      const matching = filterCatalog(catalog, nextFilters);
+      setLobby({ ...current, filters: mergedFilters });
+
+      const matching = filterCatalog(catalog, mergedFilters);
       const currentStillMatches =
         !current.currentItemId || matching.some((item) => item.id === current.currentItemId);
 
       if (currentStillMatches || isWaiting) {
-        void updateLobby(normalizedCode, { filters: nextFilters })
+        void updateLobby(normalizedCode, { filters: mergedFilters })
           .then((updated) => setLobby(updated))
           .catch(() => setError('Failed to save filters.'));
         return;
       }
 
-      const { item: picked } = pickNextItem(catalog, current.seenItemIds, votes, nextFilters, {
+      const { item: picked } = pickNextItem(catalog, current.seenItemIds, votes, mergedFilters, {
         mode: current.mode,
         excludeId: current.currentItemId ?? undefined,
       });
 
       const patch = picked
         ? {
-            filters: nextFilters,
+            filters: mergedFilters,
             currentItemId: picked.id,
             seenItemIds: current.seenItemIds.includes(picked.id)
               ? current.seenItemIds
               : [...current.seenItemIds, picked.id],
           }
-        : { filters: nextFilters, currentItemId: null };
+        : { filters: mergedFilters, currentItemId: null };
 
       void updateLobby(normalizedCode, patch)
         .then((updated) => setLobby(updated))
@@ -392,6 +438,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     void updateLobby(normalizedCode, {
       currentItemId: picked.id,
       seenItemIds: nextSeen,
+      filters: { ...current.filters, carousel: freshCarouselState() },
     })
       .then((updated) => {
         setLobby(updated);
@@ -411,7 +458,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     const prevId = current.seenItemIds[idx - 1];
     if (!prevId) return;
     setBusy(true);
-    void updateLobby(normalizedCode, { currentItemId: prevId })
+    void updateLobby(normalizedCode, {
+      currentItemId: prevId,
+      filters: { ...current.filters, carousel: freshCarouselState() },
+    })
       .then((updated) => {
         setLobby(updated);
         setError(null);
@@ -420,25 +470,86 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .finally(() => setBusy(false));
   }, [busy, normalizedCode]);
 
+  const handleTogglePause = useCallback(() => {
+    const current = lobbyRef.current;
+    if (!current || busy) return;
+    const c = current.filters.carousel;
+    if (!c) return;
+
+    if (!c.paused) {
+      const remaining = secondsLeftRef.current;
+      void updateLobby(normalizedCode, {
+        filters: {
+          ...current.filters,
+          carousel: {
+            ...c,
+            paused: true,
+            pausedRemainingSec: remaining,
+            pausedBy: currentOwner,
+          },
+        },
+      })
+        .then((updated) => setLobby(updated))
+        .catch(() => setError('Failed to pause timer.'));
+      return;
+    }
+
+    // Anyone can resume
+    const remaining = Math.max(1, c.pausedRemainingSec ?? CAROUSEL_SECONDS);
+    void updateLobby(normalizedCode, {
+      filters: {
+        ...current.filters,
+        carousel: {
+          ...c,
+          paused: false,
+          turnStartedAt: new Date().toISOString(),
+          durationSec: remaining,
+          pausedBy: null,
+        },
+      },
+    })
+      .then((updated) => setLobby(updated))
+      .catch(() => setError('Failed to resume timer.'));
+  }, [busy, normalizedCode, currentOwner]);
+
   const handleVoteSkip = useCallback(() => {
     if (busy) return;
-    const alreadyVoted = skipVoterIds.includes(playerId);
-    const nextIds = alreadyVoted
-      ? skipVoterIds.filter((id) => id !== playerId)
-      : [...skipVoterIds, playerId];
-    setSkipVoterIds(nextIds);
+    const current = lobbyRef.current;
+    if (!current) return;
 
-    if (!alreadyVoted && nextIds.length >= skipThreshold) {
-      setSkipVoterIds([]);
+    const c = current.filters.carousel ?? freshCarouselState();
+    const existing = c.skipVoterIds ?? [];
+    const alreadyVoted = existing.includes(playerId);
+    const nextSkipVoters = alreadyVoted
+      ? existing.filter((id) => id !== playerId)
+      : [...existing, playerId];
+
+    const threshold = presence.length <= 1 ? 1 : Math.floor(presence.length / 2) + 1;
+
+    if (!alreadyVoted && nextSkipVoters.length >= threshold) {
       handleReroll();
+      return;
     }
-  }, [busy, skipVoterIds, playerId, skipThreshold, handleReroll]);
+
+    void updateLobby(normalizedCode, {
+      filters: {
+        ...current.filters,
+        carousel: { ...c, skipVoterIds: nextSkipVoters },
+      },
+    })
+      .then((updated) => setLobby(updated))
+      .catch(() => setError('Failed to record skip vote.'));
+  }, [busy, playerId, presence.length, handleReroll, normalizedCode]);
 
   const handleSelectRankedGame = useCallback(
     (itemId: string) => {
-      if (busy) return;
+      const current = lobbyRef.current;
+      if (busy || !current) return;
       setBusy(true);
-      void updateLobby(normalizedCode, { currentItemId: itemId })
+      void updateLobby(normalizedCode, {
+        currentItemId: itemId,
+        filters: { ...current.filters, carousel: freshCarouselState() },
+      })
         .then((updated) => {
           setLobby(updated);
           setRightTab('vote');
@@ -484,42 +595,71 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   }, [busy, normalizedCode]);
 
   // -------------------------------------------------------------------------
-  // Carousel timer: reset on item change
+  // Carousel timer: 250ms tick synced from lobby.filters.carousel
   // -------------------------------------------------------------------------
   const currentItemId = lobby?.currentItemId ?? null;
+
   useEffect(() => {
-    setSecondsLeft(CAROUSEL_SECONDS);
-    setSkipVoterIds([]);
+    advancedForItemRef.current = null;
   }, [currentItemId]);
 
+  useEffect(() => {
+    const compute = () => {
+      const c = lobbyRef.current?.filters.carousel;
+      if (!c) {
+        setSecondsLeft(CAROUSEL_SECONDS);
+        return;
+      }
+      if (c.paused) {
+        setSecondsLeft(c.pausedRemainingSec ?? c.durationSec);
+        return;
+      }
+      const elapsed = (Date.now() - Date.parse(c.turnStartedAt)) / 1000;
+      setSecondsLeft(Math.max(0, Math.ceil(c.durationSec - elapsed)));
+    };
+    compute();
+    const interval = window.setInterval(compute, 250);
+    return () => window.clearInterval(interval);
+  }, []);
+
   // -------------------------------------------------------------------------
-  // Carousel timer: 1s tick, auto-advance at 0
-  // Only runs during the active carousel (never during waiting lobby).
+  // Leader auto-advance when synced timer reaches 0
   // -------------------------------------------------------------------------
   const activeCarousel = effectiveOpen && !isWaiting && !queueEnded;
   useEffect(() => {
     if (!activeCarousel) return;
-    if (timerPaused || !currentItem || busy) return;
+    if (isPaused || !currentItem || busy) return;
+    if (secondsLeft > 0) return;
+    if (!isLeaderRef.current) return;
+    if (advancedForItemRef.current === currentItem.id) return;
 
-    const interval = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(interval);
-          handleReroll();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => window.clearInterval(interval);
-  }, [activeCarousel, timerPaused, currentItem, busy, handleReroll]);
+    advancedForItemRef.current = currentItem.id;
+    handleReroll();
+  }, [activeCarousel, isPaused, currentItem, busy, secondsLeft, handleReroll]);
 
   // -------------------------------------------------------------------------
-  // Render: name gate
+  // Auto-advance 1.5s after ALL online players have voted
   // -------------------------------------------------------------------------
-  if (!hasName) {
-    const draftBadge = getPlayerBadge(avatarDraft || nameDraft || 'slop');
+  useEffect(() => {
+    if (!allOnlineVoted || isPaused || queueEnded) return;
+    if (lobby?.status !== 'open' || !currentItem) return;
+
+    const itemId = currentItem.id;
+    const timeout = window.setTimeout(() => {
+      if (!isLeaderRef.current) return;
+      if (advancedForItemRef.current === itemId) return;
+      advancedForItemRef.current = itemId;
+      handleReroll();
+    }, 1500);
+
+    return () => window.clearTimeout(timeout);
+  }, [allOnlineVoted, isPaused, queueEnded, lobby?.status, currentItem, handleReroll]);
+
+  // -------------------------------------------------------------------------
+  // Render: name + avatar gate (direct / Discord links always land here)
+  // -------------------------------------------------------------------------
+  if (!enteredLobby) {
+    const draftBadge = getPlayerBadge(nameDraft || 'slop', avatarDraft);
     return (
       <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6] flex items-center justify-center p-6">
         <form
@@ -529,10 +669,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
           <div className="flex flex-col items-center text-center">
             <SlopMascot className="h-10 w-10" />
             <h1 className="mt-3 font-display text-xl font-bold tracking-tight text-[#F3F4F6]">
-              Enter your display name
+              Join room {normalizedCode}
             </h1>
             <p className="mt-1 text-sm text-[#9CA3AF]">
-              Pick a name so your friends know who&apos;s voting.
+              Confirm your name and avatar before dropping in.
             </p>
           </div>
 
@@ -567,7 +707,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
           </div>
 
           <button type="submit" className={`mt-5 w-full ${PRIMARY_BTN}`}>
-            Drop in
+            Enter lobby
           </button>
           <button
             type="button"
@@ -745,6 +885,8 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     );
   }
 
+  const totalSeconds = carousel?.durationSec ?? CAROUSEL_SECONDS;
+
   // -------------------------------------------------------------------------
   // Render: active 30s carousel
   // -------------------------------------------------------------------------
@@ -778,9 +920,11 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
           <div className="min-w-0 space-y-3">
             <CarouselTimer
               secondsLeft={secondsLeft}
-              totalSeconds={CAROUSEL_SECONDS}
-              paused={timerPaused}
-              onTogglePause={() => setTimerPaused((p) => !p)}
+              totalSeconds={totalSeconds}
+              paused={isPaused}
+              pausedBy={carousel?.pausedBy ?? null}
+              allVotedAdvancing={allOnlineVoted && !isPaused}
+              onTogglePause={handleTogglePause}
             />
             <div key={currentItem.id} className="animate-stage-enter min-w-0">
               <MediaViewer
@@ -790,6 +934,11 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                 screenshots={currentItem.screenshots}
               />
             </div>
+            <ReviewsSection
+              rating={currentItem.rating}
+              reviews={currentItem.reviews}
+              storeUrl={currentItem.storeUrl}
+            />
           </div>
 
           {/* Col 3: right decision rail */}

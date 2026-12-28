@@ -16,6 +16,22 @@ export type TrailerItem = {
   name?: string;
 };
 
+export type SteamReview = {
+  id: string;
+  votedUp: boolean;
+  text: string;
+  playtimeHours: number;
+  votesUp: number;
+};
+
+export type SteamReviewSummary = {
+  scoreDesc: string; // e.g. "Overwhelmingly Positive"
+  positivePct: number; // 0-100
+  totalReviews: number;
+  topPositive: SteamReview[];
+  topNegative: SteamReview[];
+};
+
 export type CatalogItem = {
   id: string;
   mode: PickerMode;
@@ -33,6 +49,7 @@ export type CatalogItem = {
   trailers: TrailerItem[];
   storeUrl: string;
   popularityScore: number;
+  reviews?: SteamReviewSummary;
 };
 
 export type FilterOwner = {
@@ -47,11 +64,21 @@ export type FilterOwners = {
   tags?: Record<string, FilterOwner>;
 };
 
+export type CarouselSyncState = {
+  turnStartedAt: string; // ISO timestamp
+  durationSec: number; // seconds for this turn (default 30)
+  paused: boolean;
+  pausedRemainingSec?: number;
+  pausedBy?: FilterOwner | null;
+  skipVoterIds: string[];
+};
+
 export type LobbyFilters = {
   tags: string[];
   freeOnly: boolean;
   minRating: number;
   owners?: FilterOwners;
+  carousel?: CarouselSyncState;
 };
 
 export type Lobby = {

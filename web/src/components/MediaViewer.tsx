@@ -17,28 +17,39 @@ const HLS_URL_PATTERN = /\.m3u8(\?|$)/i;
 
 function toYouTubeEmbed(url: string): string {
   const trimmed = url.trim();
-  if (trimmed.includes('youtube-nocookie.com/embed/')) return trimmed;
-  if (trimmed.includes('youtube.com/embed/')) {
-    return trimmed.replace('youtube.com/embed/', 'youtube-nocookie.com/embed/');
-  }
-
-  let videoId = '';
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.hostname.includes('youtu.be')) {
-      videoId = parsed.pathname.slice(1).split('/')[0];
-    } else if (parsed.hostname.includes('youtube.com')) {
-      videoId = parsed.searchParams.get('v') ?? '';
-      if (!videoId && parsed.pathname.startsWith('/shorts/')) {
-        videoId = parsed.pathname.split('/')[2] ?? '';
+  let base = trimmed;
+  if (trimmed.includes('youtube-nocookie.com/embed/')) {
+    base = trimmed;
+  } else if (trimmed.includes('youtube.com/embed/')) {
+    base = trimmed.replace('youtube.com/embed/', 'youtube-nocookie.com/embed/');
+  } else {
+    let videoId = '';
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.hostname.includes('youtu.be')) {
+        videoId = parsed.pathname.slice(1).split('/')[0];
+      } else if (parsed.hostname.includes('youtube.com')) {
+        videoId = parsed.searchParams.get('v') ?? '';
+        if (!videoId && parsed.pathname.startsWith('/shorts/')) {
+          videoId = parsed.pathname.split('/')[2] ?? '';
+        }
       }
+    } catch {
+      videoId = trimmed;
     }
-  } catch {
-    videoId = trimmed;
+    videoId = videoId.split(/[?&/]/)[0];
+    base = `https://www.youtube-nocookie.com/embed/${videoId}`;
   }
 
-  videoId = videoId.split(/[?&/]/)[0];
-  return `https://www.youtube-nocookie.com/embed/${videoId}`;
+  try {
+    const embedUrl = new URL(base);
+    if (!embedUrl.searchParams.has('autoplay')) {
+      embedUrl.searchParams.set('autoplay', '1');
+    }
+    return embedUrl.toString();
+  } catch {
+    return base.includes('?') ? `${base}&autoplay=1` : `${base}?autoplay=1`;
+  }
 }
 
 export default function MediaViewer({ title, headerImage, trailers, screenshots }: MediaViewerProps) {
@@ -51,6 +62,7 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setActiveTab(trailers.length > 0 ? 'trailer' : 'screenshots');
@@ -70,20 +82,44 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
 
     const url = activeTrailer.url;
     let hls: Hls | null = null;
+    let cancelled = false;
+
+    const tryAutoplay = () => {
+      if (cancelled) return;
+      video.muted = false;
+      const attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') {
+        attempt.catch(() => {
+          if (cancelled) return;
+          video.muted = true;
+          const mutedAttempt = video.play();
+          if (mutedAttempt && typeof mutedAttempt.catch === 'function') {
+            mutedAttempt.catch(() => {
+              /* autoplay blocked entirely; user can press play */
+            });
+          }
+        });
+      }
+    };
 
     if (HLS_URL_PATTERN.test(url)) {
       if (Hls.isSupported()) {
         hls = new Hls();
         hls.loadSource(url);
         hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, tryAutoplay);
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = url;
+        video.addEventListener('loadedmetadata', tryAutoplay, { once: true });
       }
     } else {
       video.src = url;
+      video.addEventListener('loadedmetadata', tryAutoplay, { once: true });
     }
 
     return () => {
+      cancelled = true;
+      video.removeEventListener('loadedmetadata', tryAutoplay);
       if (hls) {
         hls.destroy();
       } else {
@@ -92,6 +128,27 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
       }
     };
   }, [activeTab, activeTrailer]);
+
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+
+    const onWheel = (e: WheelEvent) => {
+      const el = strip;
+      const canScroll = el.scrollWidth > el.clientWidth + 1;
+      if (!canScroll) return;
+      const delta = e.deltaY !== 0 ? e.deltaY : e.deltaX;
+      if (delta === 0) return;
+      const atStart = el.scrollLeft <= 0 && delta < 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && delta > 0;
+      if (atStart || atEnd) return;
+      el.scrollLeft += delta;
+      e.preventDefault();
+    };
+
+    strip.addEventListener('wheel', onWheel, { passive: false });
+    return () => strip.removeEventListener('wheel', onWheel);
+  }, [hasScreenshots, screenshots.length]);
 
   const lightboxImages = useMemo(
     () => (hasScreenshots ? screenshots.map((s) => s.full) : [headerImage]),
@@ -244,7 +301,7 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
       )}
 
       {hasScreenshots && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+        <div ref={stripRef} className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {screenshots.map((shot, i) => (
             <button
               key={`${shot.thumb}-${i}`}

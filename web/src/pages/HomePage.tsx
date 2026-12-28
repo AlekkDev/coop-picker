@@ -51,6 +51,7 @@ export default function HomePage({ onNavigateLobby }: HomePageProps) {
     setCreating(true);
     try {
       const lobby = await createLobby('game');
+      sessionStorage.setItem('friendslop_entered_' + lobby.code.toUpperCase(), '1');
       onNavigateLobby(lobby.code);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create a lobby. Please try again.');
@@ -79,6 +80,7 @@ export default function HomePage({ onNavigateLobby }: HomePageProps) {
         setError(`Lobby ${code} is closed.`);
         return;
       }
+      sessionStorage.setItem('friendslop_entered_' + code.toUpperCase(), '1');
       onNavigateLobby(code);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not join that lobby. Please try again.');

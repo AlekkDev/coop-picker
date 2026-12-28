@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { CatalogItem, PickerMode, ScreenshotItem, TrailerItem } from './types';
+import type { CatalogItem, PickerMode, ScreenshotItem, SteamReviewSummary, TrailerItem } from './types';
 
 type CatalogRow = {
   id: string;
@@ -20,8 +20,9 @@ type CatalogRow = {
   popularity_score: number;
 };
 
-function mapRow(row: CatalogRow): CatalogItem {
-  return {
+function mapRow(row: CatalogRow, reviewsById: Map<string, SteamReviewSummary>): CatalogItem {
+  const reviews = reviewsById.get(row.id);
+  const item: CatalogItem = {
     id: row.id,
     mode: row.mode,
     externalId: row.external_id,
@@ -39,9 +40,44 @@ function mapRow(row: CatalogRow): CatalogItem {
     storeUrl: row.store_url,
     popularityScore: row.popularity_score,
   };
+  if (reviews) {
+    item.reviews = reviews;
+  }
+  return item;
+}
+
+async function loadStaticCatalog(): Promise<CatalogItem[]> {
+  try {
+    const response = await fetch('./catalog/games.json');
+    if (!response.ok) {
+      return [];
+    }
+    const parsed = (await response.json()) as unknown;
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed as CatalogItem[];
+  } catch {
+    return [];
+  }
+}
+
+function buildReviewsById(items: CatalogItem[]): Map<string, SteamReviewSummary> {
+  const map = new Map<string, SteamReviewSummary>();
+  for (const item of items) {
+    if (item && typeof item.id === 'string' && item.reviews) {
+      map.set(item.id, item.reviews);
+    }
+  }
+  return map;
 }
 
 export async function loadCatalog(mode: PickerMode = 'game'): Promise<CatalogItem[]> {
+  // Always fetch the static JSON so we can merge `reviews` even when rows
+  // come from Supabase (catalog_items has no `reviews` column).
+  const staticItems = await loadStaticCatalog();
+  const reviewsById = buildReviewsById(staticItems);
+
   if (supabase) {
     const { data, error } = await supabase
       .from('catalog_items')
@@ -50,16 +86,11 @@ export async function loadCatalog(mode: PickerMode = 'game'): Promise<CatalogIte
       .order('popularity_score', { ascending: false });
 
     if (!error && data && data.length > 0) {
-      return (data as CatalogRow[]).map(mapRow);
+      return (data as CatalogRow[]).map((row) => mapRow(row, reviewsById));
     }
   }
 
-  const response = await fetch('./catalog/games.json');
-  if (!response.ok) {
-    throw new Error(`Failed to load catalog: ${response.status}`);
-  }
-  const items = (await response.json()) as CatalogItem[];
-  return items.filter((item) => item.mode === mode);
+  return staticItems.filter((item) => item.mode === mode);
 }
 
 export function extractAvailableTags(items: CatalogItem[], maxTags = 24): string[] {

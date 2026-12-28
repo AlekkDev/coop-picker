@@ -85,6 +85,7 @@ MULTIPLAYER_CATEGORY_KEYWORDS = (
 STEAMSPY_URL = "https://steamspy.com/api.php"
 FEATURED_URL = "https://store.steampowered.com/api/featuredcategories"
 APPDETAILS_URL = "https://store.steampowered.com/api/appdetails"
+APPREVIEWS_URL = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 
 DATE_FORMATS = [
     "%d %b, %Y",
@@ -100,6 +101,9 @@ USER_AGENT = "FriendslopTimeCatalogSync/1.0 (+https://friendslop.time)"
 REQUEST_TIMEOUT = 30
 
 FEATURED_SLOT_RATIO = 0.25
+
+REVIEW_MAX_LEN = 260
+BBCode_TAG_PATTERN = re.compile(r"\[/?[a-zA-Z0-9_*=:/.\-\s]+\]")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -606,6 +610,136 @@ def is_blocked_game(
     return False
 
 
+def clean_review_text(raw: str, max_len: int = REVIEW_MAX_LEN) -> str:
+    """Strip Steam BBCode, collapse whitespace, drop junk, and truncate."""
+    if not isinstance(raw, str):
+        return ""
+    text = BBCode_TAG_PATTERN.sub("", raw)
+    text = re.sub(r"\s+", " ", text).strip()
+    if not text:
+        return ""
+
+    # Skip ASCII-art-only reviews (no meaningful alphanumeric words).
+    if not re.search(r"[A-Za-z0-9]{2,}", text):
+        return ""
+
+    if len(text) > max_len:
+        cut = text[:max_len].rstrip()
+        # Avoid cutting mid-word when a nearby space exists.
+        last_space = cut.rfind(" ")
+        if last_space > max_len * 0.6:
+            cut = cut[:last_space]
+        text = cut.rstrip() + "…"
+    return text
+
+
+def _extract_review_items(payload: Dict[str, Any], voted_up: bool) -> List[Dict[str, Any]]:
+    items: List[Dict[str, Any]] = []
+    reviews = payload.get("reviews")
+    if not isinstance(reviews, list):
+        return items
+    for review in reviews:
+        if not isinstance(review, dict):
+            continue
+        # Strictly enforce the voted_up polarity for this bucket.
+        if review.get("voted_up") is not voted_up:
+            continue
+        rec_id = review.get("recommendationid")
+        if rec_id is None:
+            continue
+        text = clean_review_text(review.get("review") or "")
+        if not text:
+            continue
+        author = review.get("author")
+        playtime = 0
+        if isinstance(author, dict):
+            playtime = to_int(author.get("playtime_forever"))
+        items.append(
+            {
+                "id": str(rec_id),
+                "votedUp": voted_up,
+                "text": text,
+                "playtimeHours": round(playtime / 60.0, 1),
+                "votesUp": to_int(review.get("votes_up")),
+            }
+        )
+        if len(items) >= 2:
+            break
+    return items
+
+
+def fetch_steam_reviews(
+    session: requests.Session, appid: int
+) -> Optional[Dict[str, Any]]:
+    """Fetch Steam review summary + top 2 positive / top 2 negative comments.
+
+    Uses Valve's official IUserReviewsService endpoint (the legacy
+    store.steampowered.com/appreviews URL now 302 redirects).
+    Fail-safe: returns None on any error so the catalog sync never crashes.
+    """
+    try:
+        params = {
+            "appid": appid,
+            "language": "english",
+            "filter": "all",
+            "purchase_type": "all",
+            "num_per_page": 20,
+        }
+
+        # At most 1 retry for reviews so the sync stays fast.
+        payload = request_json(session, APPREVIEWS_URL, params, retries=1)
+        if not isinstance(payload, dict):
+            return None
+
+        # Official endpoint wraps the payload under "response".
+        data = payload.get("response", {})
+        if not isinstance(data, dict):
+            data = {}
+
+        summary = data.get("query_summary")
+        if not isinstance(summary, dict):
+            summary = {}
+
+        total_pos = to_int(summary.get("total_positive"))
+        total_neg = to_int(summary.get("total_negative"))
+        total = to_int(summary.get("total_reviews"))
+        if total <= 0:
+            total = total_pos + total_neg
+
+        positive_pct = round((total_pos / total) * 100) if total > 0 else 0
+
+        # Strictly split the mixed review list by voted_up polarity.
+        top_positive: List[Dict[str, Any]] = []
+        top_negative: List[Dict[str, Any]] = []
+        raw_reviews = data.get("reviews")
+        if isinstance(raw_reviews, list):
+            for review in raw_reviews:
+                if not isinstance(review, dict):
+                    continue
+                voted_up = review.get("voted_up")
+                if voted_up is True:
+                    if len(top_positive) < 2:
+                        top_positive.extend(_extract_review_items({"reviews": [review]}, True))
+                elif voted_up is False:
+                    if len(top_negative) < 2:
+                        top_negative.extend(_extract_review_items({"reviews": [review]}, False))
+
+        reviews = {
+            "scoreDesc": str(summary.get("review_score_desc") or ""),
+            "positivePct": positive_pct,
+            "totalReviews": total,
+            "topPositive": top_positive,
+            "topNegative": top_negative,
+        }
+
+        if not reviews["scoreDesc"] and reviews["totalReviews"] == 0:
+            return None
+        return reviews
+    except Exception as exc:  # noqa: BLE001 - fail-safe by design
+        log.warning("  reviews fetch failed for %s: %s", appid, exc)
+        return None
+
+
 def build_catalog_item(
     entry: Dict[str, Any], data: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -674,6 +808,9 @@ def enrich_candidates(
             continue
 
         item = build_catalog_item(entry, data)
+        reviews = fetch_steam_reviews(session, appid)
+        if reviews is not None:
+            item["reviews"] = reviews
         items.append(item)
         log.info("  -> %s (%s)", item["title"], item["id"])
 
@@ -689,6 +826,7 @@ def write_output(items: List[Dict[str, Any]], output_path: Path) -> None:
 
 
 def to_supabase_row(item: Dict[str, Any]) -> Dict[str, Any]:
+    # NOTE: deliberately omits `reviews` — catalog_items has no reviews column.
     return {
         "id": item["id"],
         "mode": item["mode"],
@@ -795,3 +933,4 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
