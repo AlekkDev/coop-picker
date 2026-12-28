@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { BookOpen } from 'lucide-react';
 import {
   getSavedPlayerName,
   savePlayerName,
@@ -207,6 +208,16 @@ export default function HomePage({ onNavigateLobby }: HomePageProps) {
               Local preview mode — configure Supabase keys for cross-device lobbies
             </p>
           )}
+
+          <div className="mt-5 flex items-center justify-center">
+            <a
+              href="./how-it-works.html"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2A2E37] bg-[#16181D] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] hover:border-[#3F4554] hover:text-[#F3F4F6] btn-press"
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              How it works
+            </a>
+          </div>
         </div>
       </div>
     </div>

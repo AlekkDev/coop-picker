@@ -1,12 +1,31 @@
 # Friendslop Time!
 
-Real-time multiplayer co-op game decider web app paired with a lightweight Discord slash-command bot (`/friendslop`). No logins or passwords—just a 4-letter room code and a display name.
+A live, no-login multiplayer co-op game decider for game nights, paired with a lightweight Discord slash-command bot (`/friendslop`). Spin up a room, pick your avatar, swipe through Steam trailers and screenshots, and let the group converge on a Top 5.
 
-## Architecture
-- **`web/`** — Static SPA (Vite + React + TypeScript + Tailwind CSS) using hash routing (`/#/lobby/CODE`) for GitHub Pages or Cloudflare Pages.
-- **`supabase/`** — Mode-agnostic SQL schema (`catalog_items`, `lobbies`, `lobby_votes`) with Supabase Realtime & Presence.
-- **`sync/`** — Python 3 Steam catalog sync script (`SteamSpy` tags + Steam `featuredcategories` + paced single-appid `appdetails` enrichment, including HLS trailers) run on a schedule via `.github/workflows/sync-games.yml`.
-- **`bot/`** — Cloudflare Worker handling Discord HTTP Interactions (`/friendslop`) with Web Crypto Ed25519 signature verification.
+**Live Web App:** [https://alekkdev.github.io/coop-picker/](https://alekkdev.github.io/coop-picker/)
+**Architecture & Codebase Guide:** [https://alekkdev.github.io/coop-picker/how-it-works.html](https://alekkdev.github.io/coop-picker/how-it-works.html) ([printable PDF](https://alekkdev.github.io/coop-picker/how-it-works.pdf))
+
+## What It Does
+
+- **No-login 4-letter lobbies:** Enter a display name, pick a goofy avatar, and share the room code. Joining takes seconds.
+- **Waiting Lobby + Ready-Up:** The host opens the room; players join and mark themselves ready before the carousel starts.
+- **Synced auto-advancing carousel:** A shared 30-second per-game timer with 10s and 5..1s countdown alerts keeps everyone on the same screen, wherever they are.
+- **Rich media previews:** Autoplay Steam trailers, wheel-scroll through screenshots, and click any image for a lightbox view.
+- **Steam review context:** Review summaries plus top positive and negative comments help the group judge fast.
+- **Smooth recommendation weighting:** Likes and dislikes feed a smooth like-percentage weighting rather than a blunt majority vote.
+- **Live Top 5 leaderboard:** Results update in real time as votes land.
+- **Pull-out filter drawer:** A right-side drawer lets players narrow by tags, player count, and more, with owner avatars shown per filter.
+- **Discord bot:** The `/friendslop` Cloudflare Worker command spins up a lobby from Discord.
+
+## Tech Stack & Repo Layout
+
+| Path | Purpose |
+| --- | --- |
+| `web/` | Static SPA built with Vite, React, TypeScript, and Tailwind CSS. Hash routing (`/#/lobby/CODE`) keeps it hostable on GitHub Pages or Cloudflare Pages. |
+| `supabase/` | Mode-agnostic SQL schema (`catalog_items`, `lobbies`, `lobby_votes`) using Supabase Realtime and Presence for live sync. |
+| `sync/` | Python 3 Steam catalog sync (SteamSpy tags, Steam `featuredcategories`, paced single-appid `appdetails` enrichment, and HLS trailers). Runs on a schedule via `.github/workflows/sync-games.yml`. |
+| `bot/` | Cloudflare Worker handling Discord HTTP Interactions (`/friendslop`) with Web Crypto Ed25519 signature verification. |
+| `.github/workflows/` | Scheduled catalog sync plus static site build and Pages deployment. |
 
 ## Local Development
 
@@ -33,12 +52,13 @@ pnpm --dir web typecheck && pnpm --dir web test && pnpm --dir web build
 pnpm --dir bot typecheck && pnpm --dir bot test
 ```
 
-## Live Deployment Checklist
-1. **Supabase:** Run `supabase/migrations/001_init.sql` in the Supabase SQL Editor. Copy your project URL and anon key into `web/.env.local` (and your Pages build environment variables).
-2. **Static Hosting (GitHub Pages or Cloudflare Pages):** Build `web/` (`pnpm --dir web build`) and publish `web/dist`.
+## Deployment Overview
+
+1. **Supabase:** Run `supabase/migrations/001_init.sql` in the Supabase SQL Editor. Add your project URL and anon key to `web/.env.local` and to the Pages build environment variables.
+2. **Static Hosting (GitHub Pages or Cloudflare Pages):** Build `web/` with `pnpm --dir web build` and publish `web/dist`. The GitHub Actions workflow handles this automatically on push.
 3. **Discord Bot (Cloudflare Workers):**
-   - Set `APP_BASE_URL` in `bot/wrangler.toml` to your deployed web app URL.
-   - Configure secrets:
+   - Set `APP_BASE_URL` in `bot/wrangler.toml` to the deployed web app URL.
+   - Configure secrets and deploy:
      ```bash
      cd bot
      npx wrangler secret put DISCORD_PUBLIC_KEY
@@ -46,9 +66,13 @@ pnpm --dir bot typecheck && pnpm --dir bot test
      npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
      npx wrangler deploy
      ```
-   - Point Discord's **Interactions Endpoint URL** to your deployed Worker URL.
+   - Point Discord's **Interactions Endpoint URL** at the deployed Worker.
    - Register the `/friendslop` command:
      ```bash
      DISCORD_APPLICATION_ID=... DISCORD_BOT_TOKEN=... pnpm --dir bot register
      ```
-4. **Scheduled Sync (GitHub Actions):** Optional—add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` repository secrets if you also want the weekly workflow to upsert into `public.catalog_items` in addition to committing `web/public/catalog/games.json`.
+4. **Scheduled Sync (GitHub Actions):** Optional. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as repository secrets so the weekly workflow also upserts into `public.catalog_items` alongside committing `web/public/catalog/games.json`.
+
+## License
+
+Personal project. See the repository for details.

@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friendslop Time! | Architecture &amp; Codebase Guide</title>
+<meta name="description" content="Architecture and engineering writeup for Friendslop Time!, a real-time multiplayer co-op game picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #0E0F12;
+    --surface: #16181D;
+    --raised: #1F2229;
+    --hairline: #2A2E37;
+    --text: #F3F4F6;
+    --muted: #9CA3AF;
+    --amber: #F5A524;
+    --amber-ink: #111215;
+    --emerald: #34D399;
+    --blue: #60A5FA;
+    --coral: #F87171;
+    --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--amber); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  code, pre, .mono { font-family: var(--font-mono); }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 24px;
+    background: rgba(14, 15, 18, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand svg { flex: 0 0 auto; }
+  .brand-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-sep { color: var(--hairline); font-weight: 600; }
+  .brand-sub {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--hairline);
+    background: var(--raised);
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .btn:hover { text-decoration: none; border-color: #3A3F4B; background: #262A33; }
+  .btn-amber {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--amber-ink);
+  }
+  .btn-amber:hover { background: #FFB63D; border-color: #FFB63D; color: var(--amber-ink); }
+
+  /* ---------- Layout ---------- */
+  .shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 48px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 96px;
+  }
+
+  .toc {
+    position: sticky;
+    top: 80px;
+    align-self: start;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+  .toc-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-left: 1px solid var(--hairline);
+  }
+  .toc a {
+    display: block;
+    padding: 6px 12px;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.4;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+  .toc a:hover { color: var(--text); text-decoration: none; border-left-color: var(--amber); }
+
+  main { max-width: 780px; min-width: 0; }
+
+  /* ---------- Typography ---------- */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 56px 0 16px;
+    padding-top: 8px;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 17px;
+    margin: 28px 0 10px;
+  }
+  p { margin: 0 0 14px; color: #D7DAE0; }
+  .lede {
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 8px;
+  }
+  strong { color: var(--text); font-weight: 600; }
+  ul, ol { margin: 0 0 16px; padding-left: 22px; color: #D7DAE0; }
+  li { margin-bottom: 8px; }
+  li::marker { color: var(--amber); }
+
+  code {
+    font-size: 0.87em;
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: #E7E9EE;
+    word-break: break-word;
+  }
+  pre {
+    margin: 0 0 18px;
+    padding: 16px 18px;
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #E7E9EE;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: inherit; }
+
+  /* ---------- Cards / chips ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin: 0 0 18px;
+  }
+  .card h3 { margin-top: 0; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--raised);
+    border: 1px solid var(--hairline);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .pill-amber { color: var(--amber); border-color: rgba(245, 165, 36, 0.35); background: rgba(245, 165, 36, 0.08); }
+  .pill-emerald { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.08); }
+  .pill-blue { color: var(--blue); border-color: rgba(96, 165, 250, 0.35); background: rgba(96, 165, 250, 0.08); }
+  .pill-coral { color: var(--coral); border-color: rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.08); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+
+  /* ---------- Diagram ---------- */
+  .diagram {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 0 0 18px;
+    overflow-x: auto;
+  }
+  .diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+  .diagram-cap {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 10px 2px 0;
+  }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 0 0 18px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: top;
+  }
+  th {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--raised);
+  }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { white-space: nowrap; color: var(--text); font-weight: 600; }
+  td code { font-size: 12.5px; }
+
+  /* ---------- Steps ---------- */
+  .steps { list-style: none; padding: 0; counter-reset: step; margin: 0 0 18px; }
+  .steps li {
+    position: relative;
+    padding: 0 0 16px 40px;
+    counter-increment: step;
+    margin: 0;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(245, 165, 36, 0.12);
+    border: 1px solid rgba(245, 165, 36, 0.35);
+    color: var(--amber);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li strong { display: block; margin-bottom: 2px; }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 960px) {
+    .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px 18px 72px; }
+    .toc { position: static; max-height: none; border: 1px solid var(--hairline); border-radius: 12px; padding: 16px; background: var(--surface); }
+    .toc ol { border-left: none; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    .toc a { border-left: none; padding: 4px 10px; background: var(--raised); border-radius: 999px; font-size: 12.5px; }
+    .brand-sub, .brand-sep { display: none; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 21px; margin-top: 40px; }
+  }
+  @media (max-width: 560px) {
+    .topbar { padding: 0 14px; gap: 8px; }
+    .topbar-actions { gap: 6px; }
+    .btn { padding: 0 10px; font-size: 12px; }
+    #btn-pdf-link { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* ---------- Print / Save as PDF ---------- */
+  @media print {
+    @page { margin: 16mm 14mm; }
+
+    html, body {
+      background: #FFFFFF !important;
+      color: #111318 !important;
+      font-size: 10.5pt;
+      line-height: 1.55;
+    }
+
+    .topbar, .toc, .no-print { display: none !important; }
+
+    .shell {
+      display: block;
+      max-width: none;
+      padding: 0;
+      margin: 0;
+    }
+    main { max-width: none; }
+
+    h1, h2, h3, strong, td:first-child { color: #111318 !important; }
+    h1 { font-size: 22pt; margin-bottom: 8pt; }
+    h2 {
+      font-size: 15pt;
+      margin: 22pt 0 8pt;
+      padding-top: 0;
+      page-break-after: avoid;
+      break-after: avoid;
+      border-bottom: 1px solid #D5D8DE;
+      padding-bottom: 4pt;
+    }
+    h3 { font-size: 11.5pt; margin: 14pt 0 6pt; page-break-after: avoid; break-after: avoid; }
+
+    p, li { color: #23262D !important; }
+    .lede { color: #3A3F49 !important; font-size: 11pt; }
+    a { color: #1D4ED8 !important; text-decoration: none; }
+
+    code {
+      background: #F1F2F5 !important;
+      border: 1px solid #D5D8DE !important;
+      color: #111318 !important;
+      font-size: 8.8pt;
+    }
+    pre {
+      background: #F7F8FA !important;
+      border: 1px solid #D5D8DE !important;
+      color: #111318 !important;
+      font-size: 8.6pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .card, .diagram, table {
+      background: #FFFFFF !important;
+      border: 1px solid #D5D8DE !important;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      box-shadow: none !important;
+    }
+    th { background: #F1F2F5 !important; color: #3A3F49 !important; }
+    th, td { border-bottom: 1px solid #E3E5EA !important; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+
+    .pill {
+      background: #F1F2F5 !important;
+      border-color: #D5D8DE !important;
+      color: #3A3F49 !important;
+    }
+    .steps li::before {
+      background: #FFF4E0 !important;
+      border-color: #F5A524 !important;
+      color: #B26A00 !important;
+    }
+
+    .diagram svg { min-width: 0; }
+    .diagram rect { fill: #FFFFFF !important; stroke: #B9BDC7 !important; }
+    .diagram text { fill: #111318 !important; }
+    .diagram .d-sub { fill: #4B5160 !important; }
+    .diagram .d-arrow { stroke: #6B7280 !important; }
+    .diagram .d-accent { fill: #F5A524 !important; }
+
+    .footer { color: #4B5160 !important; border-top: 1px solid #D5D8DE !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="2" y="4" width="28" height="24" rx="7" fill="#F5A524"/>
+      <circle cx="11" cy="15" r="2.4" fill="#111215"/>
+      <circle cx="21" cy="15" r="2.4" fill="#111215"/>
+      <path d="M10.5 21.5C12 23 14 23.6 16 23.6C18 23.6 20 23 21.5 21.5" stroke="#111215" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="12" y="0.5" width="8" height="5" rx="2" fill="#111215"/>
+    </svg>
+    <span class="brand-title">Friendslop Time!</span>
+    <span class="brand-sep">/</span>
+    <span class="brand-sub">Architecture &amp; Codebase Guide</span>
+  </div>
+  <nav class="topbar-actions" aria-label="Document actions">
+    <a class="btn" href="./">Open app</a>
+    <a class="btn" id="btn-pdf-link" href="./how-it-works.pdf">Download PDF</a>
+    <button class="btn btn-amber" type="button" onclick="window.print()">Print / Save PDF</button>
+  </nav>
+</header>
+
+<div class="shell">
+
+  <nav class="toc" aria-label="Table of contents">
+    <p class="toc-label">Contents</p>
+    <ol>
+      <li><a href="#overview">Overview &amp; Goals</a></li>
+      <li><a href="#architecture">System Architecture</a></li>
+      <li><a href="#schema">Schema &amp; Realtime Sync</a></li>
+      <li><a href="#recommender">Recommendation Engine</a></li>
+      <li><a href="#sync">Steam Catalog Sync</a></li>
+      <li><a href="#discord">Discord Bot (Workers)</a></li>
+      <li><a href="#frontend">Frontend Map</a></li>
+      <li><a href="#tradeoffs">Tradeoffs &amp; Decisions</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <h1>Friendslop Time!</h1>
+    <p class="lede">A real-time multiplayer co-op game picker with no logins, no passwords, and no installs. Open the link, join a room code, and let a shared carousel and a small ranking engine decide what your group plays tonight.</p>
+    <div class="pill-row">
+      <span class="pill pill-amber">Zero-login rooms</span>
+      <span class="pill pill-emerald">Supabase Realtime + Presence</span>
+      <span class="pill pill-blue">Cloudflare Workers</span>
+      <span class="pill pill-coral">GitHub Actions catalog sync</span>
+    </div>
+
+    <!-- 1. OVERVIEW -->
+    <h2 id="overview">1. Overview &amp; Product Goals</h2>
+    <p>Friendslop Time! solves a small but real coordination problem: a group of friends wants to play a co-op game, and nobody can agree. The product replaces a long chat thread of "what about this one?" with a shared screening room. One person creates a lobby, everyone joins with a 4-letter code and a display name, and the app cycles candidate games with a timer, live votes, and a running Top 5 leaderboard.</p>
+
+    <h3>Design goals</h3>
+    <ul>
+      <li><strong>Zero friction onboarding.</strong> No accounts, no email, no OAuth. A room is identified by a 4-letter uppercase code (<code>^[A-Z]{4}$</code>), and a player is identified by a memorized display name plus one of 12 goofy selectable avatars. Identity is intentionally lightweight, because a lobby lives for minutes, not months.</li>
+      <li><strong>Mode-agnostic data model.</strong> Every catalog row carries a <code>mode</code> column typed as <code>'game' | 'movie'</code>. Lobbies and votes reference catalog items by ID rather than embedding game-specific fields, so adding a movie night mode later means seeding rows and adjusting the recommender filters, not rewriting the schema.</li>
+      <li><strong>Free-tier hosting only.</strong> The entire system runs on free plans: GitHub Pages for the static single-page app, Supabase for Postgres, Realtime Postgres Changes and Presence, Cloudflare Workers for the stateless Discord bot, and GitHub Actions for the daily Python catalog sync. There is no always-on server to pay for or keep alive.</li>
+      <li><strong>Synchronized state without a game server.</strong> Timers, pause attribution, skip votes, and filter ownership are synchronized by writing small JSONB blobs to a single lobby row and letting every client subscribe to Postgres Changes.</li>
+    </ul>
+
+    <!-- 2. ARCHITECTURE -->
+    <h2 id="architecture">2. System Architecture</h2>
+    <p>Four components talk to two shared data sources. The browser app is the only stateful client. The Discord worker and the Python sync job are stateless or one-shot, and both write through Supabase REST.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 820 470" role="img" aria-label="Architecture diagram showing the GitHub Pages SPA, Supabase, Cloudflare Worker, and GitHub Actions sync job.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/>
+          </marker>
+        </defs>
+
+        <!-- Players -->
+        <rect x="20" y="24" width="180" height="76" rx="12" fill="#16181D" stroke="#2A2E37"/>
+        <text x="110" y="52" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">Players (browser)</text>
+        <text class="d-sub" x="110" y="72" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9CA3AF">GitHub Pages static SPA</text>
+        <text class="d-sub" x="110" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9CA3AF">React + Vite, hash router</text>
+
+        <!-- Supabase -->
+        <rect x="320" y="24" width="200" height="120" rx="12" fill="#16181D" stroke="#2A2E37"/>
+        <text x="420" y="52" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">Supabase</text>
+        <text class="d-sub" x="420" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">Postgres</text>
+        <text class="d-sub" x="420" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">Realtime Postgres Changes</text>
+        <text class="d-sub" x="420" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">Presence channel</text>
+        <text class="d-sub" x="420" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">REST (service role)</text>
+
+        <!-- Discord -->
+        <rect x="20" y="220" width="180" height="76" rx="12" fill="#16181D" stroke="#2A2E37"/>
+        <text x="110" y="248" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">Discord slash cmd</text>
+        <text class="d-sub" x="110" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9CA3AF">/friendslop</text>
+        <text class="d-sub" x="110" y="284" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9CA3AF">HTTP Interactions POST</text>
+
+        <!-- Worker -->
+        <rect x="320" y="220" width="200" height="76" rx="12" fill="#16181D" stroke="#2A2E37"/>
+        <text x="420" y="248" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">Cloudflare Worker</text>
+        <text class="d-sub" x="420" y="268" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">Ed25519 verify (WebCrypto)</text>
+        <text class="d-sub" x="420" y="284" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">PING /friendslop</text>
+
+        <!-- GitHub Actions -->
+        <rect x="580" y="220" width="220" height="76" rx="12" fill="#16181D" stroke="#2A2E37"/>
+        <text x="690" y="248" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">GitHub Actions</text>
+        <text class="d-sub" x="690" y="268" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">Daily Python sync</text>
+        <text class="d-sub" x="690" y="284" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9CA3AF">sync/sync_games.py</text>
+
+        <!-- Steam APIs -->
+        <rect x="580" y="24" width="220" height="120" rx="12" fill="#16181D" stroke="#2A2E37"/>
+        <text x="690" y="52" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">Steam endpoints</text>
+        <text class="d-sub" x="690" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">storesearch</text>
+        <text class="d-sub" x="690" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">appdetails</text>
+        <text class="d-sub" x="690" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">IUserReviewsService</text>
+        <text class="d-sub" x="690" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9CA3AF">featuredcategories + SteamSpy</text>
+
+        <!-- Arrows: players to supabase -->
+        <line x1="200" y1="52" x2="318" y2="52" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="259" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">realtime sub</text>
+        <line x1="318" y1="76" x2="200" y2="76" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="259" y="94" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">votes, filters, carousel</text>
+
+        <!-- Discord to Worker -->
+        <line x1="200" y1="258" x2="318" y2="258" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="259" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">signed request</text>
+
+        <!-- Worker to Supabase -->
+        <line x1="420" y1="220" x2="420" y2="146" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="430" y="188" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">insert lobby (409 retry)</text>
+
+        <!-- Actions to Supabase -->
+        <line x1="580" y1="244" x2="522" y2="244" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <line x1="522" y1="244" x2="522" y2="146" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="552" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">upsert catalog_items</text>
+
+        <!-- Actions to Steam -->
+        <line x1="690" y1="220" x2="690" y2="146" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="700" y="188" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">fetch + enrich</text>
+
+        <!-- Static catalog -->
+        <rect x="320" y="366" width="200" height="76" rx="12" fill="#16181D" stroke="#2A2E37"/>
+        <text x="420" y="394" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">games.json</text>
+        <text class="d-sub" x="420" y="414" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9CA3AF">Committed to repo,</text>
+        <text class="d-sub" x="420" y="430" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9CA3AF">served by GitHub Pages</text>
+
+        <line x1="690" y1="296" x2="690" y2="404" stroke="#6B7280" stroke-width="1.6" class="d-arrow"/>
+        <line x1="690" y1="404" x2="522" y2="404" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="606" y="396" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">build artifact</text>
+
+        <line x1="320" y1="404" x2="130" y2="404" stroke="#6B7280" stroke-width="1.6" class="d-arrow"/>
+        <line x1="130" y1="404" x2="130" y2="102" stroke="#6B7280" stroke-width="1.6" marker-end="url(#arrow)" class="d-arrow"/>
+        <text x="196" y="396" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#9CA3AF" class="d-sub">static fetch</text>
+      </svg>
+      <p class="diagram-cap">The browser reads catalog data statically and keeps all live room state in Supabase. The Discord worker and the sync job are the only writers outside the browser, and both use the Supabase REST API.</p>
+    </div>
+
+    <!-- 3. SCHEMA -->
+    <h2 id="schema">3. Database Schema &amp; Realtime Synchronization</h2>
+    <p>The schema lives in <code>supabase/migrations/</code> and is applied through the Supabase CLI. Three tables cover the whole product: one catalog, one room, and one vote ledger.</p>
+
+    <h3>Tables and constraints</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Table</th><th>Key columns</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>catalog_items</code></td>
+            <td><code>id</code>, <code>mode</code>, <code>title</code>, <code>tags</code>, <code>release_date</code>, <code>header_image</code>, <code>trailers</code>, <code>screenshots</code>, <code>reviews</code></td>
+            <td>One row per Steam app. <code>mode</code> is <code>'game' | 'movie'</code> so future modes reuse the same table.</td>
+          </tr>
+          <tr>
+            <td><code>lobbies</code></td>
+            <td><code>code</code>, <code>filters</code>, <code>status</code>, <code>created_at</code></td>
+            <td><code>code</code> is constrained by <code>CHECK (code ~ '^[A-Z]{4}$')</code>. <code>filters</code> is JSONB and holds both the filter payload and the ephemeral carousel state.</td>
+          </tr>
+          <tr>
+            <td><code>lobby_votes</code></td>
+            <td><code>lobby_code</code>, <code>item_id</code>, <code>player_id</code>, <code>vote</code></td>
+            <td>Unique constraint on <code>(lobby_code, item_id, player_id)</code> so a player has at most one active vote per candidate. <code>vote</code> is <code>'like' | 'dislike' | 'played'</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Row level security and grants</h3>
+    <p>The migrations enable RLS on every table and add explicit grants rather than relying on defaults. The <code>anon</code> role can read catalog rows and create or update lobbies and votes, while destructive operations on catalog data stay with the service role used by the sync job. Keeping the policies narrow means a leaked anon key only allows the same actions the public app already performs.</p>
+
+    <h3>Presence without writes</h3>
+    <p>Who is in the room, what avatar they picked, and whether they are ready is tracked by a Supabase Presence channel keyed on the lobby code. Each client tracks a payload shaped like <code>{ playerId, playerName, avatar, ready }</code>. Presence state flows over the websocket and never touches Postgres, so joining, changing avatar, or toggling ready costs zero database writes and zero realtime replication events.</p>
+
+    <h3>Carousel state inside <code>lobbies.filters</code></h3>
+    <p>The <code>filters</code> JSONB column holds two distinct concerns. The persistent part is the user's filter selection plus <code>filters.owners</code>, a map from filter key to the <code>playerId</code> that enabled it, which powers the avatar badges and hover tooltips in the filter drawer. The ephemeral part is the synced carousel state:</p>
+    <pre><code>{
+  "owners": { "coop": "p_a1b2", "horror": "p_c3d4" },
+  "carousel": {
+    "currentItemId": "app_1234560",
+    "turnStartedAt": 1730000000000,
+    "durationSec": 30,
+    "paused": false,
+    "pausedRemainingSec": null,
+    "pausedBy": null,
+    "skipVoterIds": ["p_a1b2"]
+  }
+}</code></pre>
+    <p>Storing this in one JSONB column avoids a fourth table and avoids write amplification. A single <code>UPDATE</code> on the lobby row emits one realtime event that every client applies atomically, so the countdown, the pause label, and the skip progress never disagree.</p>
+    <ul>
+      <li><strong>Timer synchronization.</strong> <code>turnStartedAt</code> is an epoch millisecond timestamp, and each client computes remaining time locally from it rather than counting down from a message. Late joiners and reconnecting tabs land on the correct remaining seconds immediately.</li>
+      <li><strong>Pause attribution.</strong> Pausing writes <code>paused: true</code>, <code>pausedBy</code>, and <code>pausedRemainingSec</code>. Resuming clears them and rewrites <code>turnStartedAt</code> so the countdown restarts from the frozen value. The UI can name the player who paused the room because the attribution travels with the state.</li>
+      <li><strong>Vote to skip consensus.</strong> <code>skipVoterIds</code> accumulates <code>playerId</code> values. When its length reaches the number of connected players, the room advances.</li>
+    </ul>
+
+    <h3>Leader election</h3>
+    <p>Multiple clients could notice the same expired timer and advance the carousel twice. To prevent double-advances, clients sort the connected <code>playerId</code> list and elect the first entry as the leader. Only the leader is allowed to write the next <code>currentItemId</code> when the 30 second timer hits zero or when all connected players have finished voting. The rule is deterministic from presence state, needs no lock, and costs one array sort.</p>
+
+    <!-- 4. RECOMMENDER -->
+    <h2 id="recommender">4. Recommendation &amp; Ranking Engine</h2>
+    <p>The ranking engine in <code>web/src/lib/recommender.ts</code> is deliberately small. It runs entirely in the browser, has no model weights, and is easy to reason about when a game lands in the Top 5 and another does not.</p>
+
+    <h3>Pipeline</h3>
+    <ol class="steps">
+      <li>
+        <strong>filterCatalog</strong>
+        Drops catalog rows that fail the active lobby filters (player count, tags, release window, mode) before any scoring runs, so the scoring loop stays small.
+      </li>
+      <li>
+        <strong>computeRecencyBonus</strong>
+        Newer games get a modest nudge: <code>+12</code> within 6 months, <code>+9</code> within 12 months, <code>+5</code> within 24 months, and <code>+2</code> within 48 months. Older titles keep a score of zero for this term rather than being excluded.
+      </li>
+      <li>
+        <strong>Indie friendslop boost</strong>
+        Items tagged with the friendslop indie cluster receive a flat <code>+2.5</code>, because the product is tuned for short, chaotic, cheap co-op games rather than large live service titles.
+      </li>
+      <li>
+        <strong>TagAffinity</strong>
+        Each player's history of likes and dislikes produces a smooth affinity per tag: <code>(likeRatio - dislikeRatio) * confidence</code>, clamped to <code>[-6, +9]</code>. A disliked genre drops in probability but never disappears. The negative side is intentionally softer than the positive side so one bad vote does not erase a category for the whole room.
+      </li>
+      <li>
+        <strong>VoteMultiplier</strong>
+        Explicit votes on a candidate multiply its score: <code>like</code> is <code>1.6</code>, <code>played</code> is <code>0.45</code>, and <code>dislike</code> is <code>0.2</code>. "Played" is penalized but not buried, which keeps a good game in rotation for a later night.
+      </li>
+      <li>
+        <strong>Floor and unseen cycling</strong>
+        Scores pass through <code>max(0.5, score)</code> so no candidate reaches zero weight and the carousel never presents the same item twice in a row. Items that have not appeared yet in the session are cycled ahead of repeats.
+      </li>
+      <li>
+        <strong>computeTopRankedGames</strong>
+        The same scores produce the Top 5 leaderboard shown in the ranking panel. The leaderboard is derived state, not stored data, so it stays consistent across every client without another sync channel.
+      </li>
+    </ol>
+
+    <!-- 5. SYNC -->
+    <h2 id="sync">5. Steam Catalog Discovery &amp; Daily Sync</h2>
+    <p><code>sync/sync_games.py</code> runs from <code>.github/workflows/sync-games.yml</code> once a day. It builds the catalog, writes <code>games.json</code> into the repository for the static app, and upserts the same rows into Supabase <code>catalog_items</code>.</p>
+
+    <h3>Discovery</h3>
+    <ul>
+      <li><strong>Steam Store Search API</strong> queries with <code>category1=998</code> (games) and <code>category3=38</code> (online co-op), combined with Indie and the Funny, Comedy, Horror, Psychological Horror, Physics, Party, and Simulation tags. Two sort orders are pulled: Trending and Newest, which keeps both the popular and the freshly released ends of the catalog covered.</li>
+      <li><strong>SteamSpy</strong> tags are cross referenced to confirm genre signals that Steam's store search sometimes misses.</li>
+      <li><strong>Steam <code>featuredcategories</code></strong> contributes current featured co-op titles, which catches new releases before the search index catches up.</li>
+    </ul>
+
+    <h3>Filtering</h3>
+    <ul>
+      <li><strong>Official co-op category required.</strong> A candidate must appear in at least one of the Steam categories <code>{9, 38, 39, 48}</code>. Curated user tags are not enough; if the store does not list it as co-op, the app will not show it.</li>
+      <li><strong>SteamSpy blocklists.</strong> Rows tagged anime, visual novels, dating sims, hentai, esports, MOBA, MMORPG, or fighting are dropped. These tags describe genres that do not match the product's purpose.</li>
+      <li><strong>Content descriptors.</strong> Steam's sexual content descriptors <code>{1, 3, 4}</code> exclude a title, while violence and gore descriptors <code>{2, 5}</code> are kept. Horror co-op is a core use case, so those flags are allowed.</li>
+      <li><strong>Release age and indie check.</strong> Pre-2016 titles are dropped unless they carry an indie signal, which removes old AAA back catalog entries from a list aimed at small modern co-op games.</li>
+    </ul>
+
+    <h3>Enrichment</h3>
+    <ul>
+      <li><strong>Paced <code>appdetails</code> calls.</strong> Requests go one appid at a time with a delay between them. HTTP 429 responses trigger backoff and a retry instead of dropping the item.</li>
+      <li><strong>Trailers.</strong> Both HLS <code>.m3u8</code> manifests and direct mp4 or webm files are extracted. The frontend prefers HLS because Steam increasingly serves trailers that way.</li>
+      <li><strong>Reviews.</strong> <code>IUserReviewsService/GetAppReviews/v1/</code> supplies the review summary and individual comments. Comments are split strictly by <code>voted_up</code>, producing a top positive and a top negative list for the reviews section.</li>
+      <li><strong>Caching and checkpointing.</strong> A 14 day incremental cache avoids re-fetching review and detail data for apps processed recently, and the job checkpoints every 25 games so an interrupted run resumes instead of restarting from zero.</li>
+    </ul>
+
+    <!-- 6. DISCORD -->
+    <h2 id="discord">6. Discord Bot on Cloudflare Workers</h2>
+    <p><code>bot/src/index.ts</code> is a single stateless worker that speaks Discord's HTTP Interactions protocol. There is no websocket gateway, no shard, and no process to keep alive, which is the only way a Discord bot fits on a free tier without babysitting uptime.</p>
+
+    <h3>Request verification</h3>
+    <p>Discord signs every interaction with an Ed25519 key pair. The worker reads <code>X-Signature-Ed25519</code> and <code>X-Signature-Timestamp</code>, then verifies them against the raw request body using the native Web Crypto API (<code>crypto.subtle</code>) and the public key held in a worker secret. An invalid signature returns <code>401</code> immediately and nothing else runs. The raw body text is used for verification before any JSON parsing, because re-serialized JSON would break the signature.</p>
+
+    <h3>Interaction handling</h3>
+    <ul class="steps">
+      <li>
+        <strong>PING</strong>
+        Interaction type <code>1</code> returns <code>{ "type": 1 }</code>, which is the handshake Discord uses when the endpoint URL is configured.
+      </li>
+      <li>
+        <strong>Application command</strong>
+        Interaction type <code>2</code> is the <code>/friendslop</code> command. The worker generates a random 4 letter uppercase code matching <code>^[A-Z]{4}$</code> and inserts an open lobby row in Supabase over REST with the service role key.
+      </li>
+      <li>
+        <strong>Collision handling</strong>
+        Because the code is the primary key, a duplicate insert returns a <code>409</code>. The worker retries with a fresh code, up to a small bounded number of attempts, before reporting failure.
+      </li>
+      <li>
+        <strong>Reply</strong>
+        On success it responds with an embed and a link button labeled Join Lobby pointing at <code>/#/lobby/CODE</code>, so a Discord channel click drops the player straight into the room.
+      </li>
+    </ul>
+
+    <!-- 7. FRONTEND -->
+    <h2 id="frontend">7. Frontend Component &amp; Workflow Map</h2>
+    <p>The app in <code>web/src/</code> is a React single page bundle built with Vite and deployed to GitHub Pages. Routing, state, and UI are split into small files with one clear owner per concern.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>File</th><th>Responsibility</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>App.tsx</code></td>
+            <td>Zero-dependency hash router. Parses <code>#/</code> and <code>#/lobby/CODE</code>, renders the home page or the lobby, and keeps routing free of any router library.</td>
+          </tr>
+          <tr>
+            <td><code>HomePage.tsx</code></td>
+            <td>Entry screen. Create a room, or type a 4-letter code to join. Handles the display name and avatar picker before the room opens.</td>
+          </tr>
+          <tr>
+            <td><code>LobbyPage.tsx</code></td>
+            <td>Top-level lobby state. Hosts the entry customization gate, the waiting room, and the 3-column stage. Subscribes to Postgres Changes and Presence. Runs the 1.5 second all-voted auto-advance and the leader election for timer expiry.</td>
+          </tr>
+          <tr>
+            <td><code>WaitingLobbyView.tsx</code></td>
+            <td>The pre-game room. Shows connected players, their avatars and ready state from Presence, plus the room code for late joiners.</td>
+          </tr>
+          <tr>
+            <td><code>LobbyHeader.tsx</code></td>
+            <td>Room code, connected count, and the Leave control. The Leave confirmation modal renders through a portal so it escapes stacking contexts.</td>
+          </tr>
+          <tr>
+            <td><code>PlayerSidebar.tsx</code></td>
+            <td>Live roster with avatars and ready indicators, driven by Presence state.</td>
+          </tr>
+          <tr>
+            <td><code>CarouselTimer.tsx</code></td>
+            <td>Countdown ring driven by <code>turnStartedAt</code> and <code>durationSec</code>. Turns amber for the final 10 seconds and applies a per-second coral shake from 5 down to 1. Pause and skip controls live here.</td>
+          </tr>
+          <tr>
+            <td><code>MediaViewer.tsx</code></td>
+            <td>Trailer and screenshot display. Autoplays HLS trailers through <code>hls.js</code>, exposes a wheel-scroll screenshot strip, and opens a portaled keyboard-navigable lightbox for full-size screenshots.</td>
+          </tr>
+          <tr>
+            <td><code>VoteBar.tsx</code></td>
+            <td>Like, dislike, and played buttons for the current candidate. Writes to <code>lobby_votes</code> and shows which players have voted.</td>
+          </tr>
+          <tr>
+            <td><code>RankingPanel.tsx</code></td>
+            <td>Renders the Top 5 from <code>computeTopRankedGames</code> and the queue summary view for items already seen.</td>
+          </tr>
+          <tr>
+            <td><code>FilterDrawer.tsx</code></td>
+            <td>Filter controls in a portaled drawer. Shows owner avatar badges next to each active filter with hover tooltips naming the player who enabled it, sourced from <code>filters.owners</code>.</td>
+          </tr>
+          <tr>
+            <td><code>ReviewsSection.tsx</code></td>
+            <td>Displays the positive and negative review samples produced by the sync job, separated by <code>voted_up</code>.</td>
+          </tr>
+          <tr>
+            <td><code>SlopBrand.tsx</code></td>
+            <td>The inline amber mascot SVG and wordmark used in the app and in this document.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Lobby workflow in sequence</h3>
+    <ol class="steps">
+      <li><strong>Entry gate.</strong> Joining shows a customization gate for display name and avatar. The values are stored locally and published to Presence.</li>
+      <li><strong>Waiting room.</strong> Players appear live as Presence updates arrive. Ready toggles are presence-only, so nothing writes to Postgres.</li>
+      <li><strong>Stage.</strong> Once the room starts, the 3-column stage shows players, the current candidate with media and timer, and the ranking panel.</li>
+      <li><strong>Advance.</strong> When all connected players have voted, the leader advances after 1.5 seconds. If the timer expires first, the leader advances on expiry. Pause freezes both paths until resumed.</li>
+      <li><strong>Result.</strong> The Top 5 leaderboard updates live from the derived scores, and the queue summary shows what has already been shown.</li>
+    </ol>
+
+    <!-- 8. TRADEOFFS -->
+    <h2 id="tradeoffs">8. Engineering Tradeoffs &amp; Key Decisions</h2>
+
+    <div class="card">
+      <h3>Hash routing instead of a router library</h3>
+      <p>GitHub Pages serves static files and does not rewrite unknown paths to <code>index.html</code>. Hash routes (<code>/#/lobby/CODE</code>) work on any static host with no configuration and no 404 fallback. The router in <code>App.tsx</code> is a small parser over <code>window.location.hash</code>, which removes a dependency and keeps deep links shareable from Discord.</p>
+    </div>
+
+    <div class="card">
+      <h3><code>hls.js</code> for Steam trailers</h3>
+      <p>Steam's store data now includes HLS manifests as <code>.m3u8</code> URLs. Safari plays HLS natively, but Chrome and Firefox do not. Loading <code>hls.js</code> only when a manifest is detected gives broad browser coverage while direct mp4 and webm trailers still play through the native video element.</p>
+    </div>
+
+    <div class="card">
+      <h3><code>createPortal</code> for modals, lightboxes, and drawers</h3>
+      <p>The Leave confirmation, the screenshot lightbox, and the filter drawer all render into <code>document.body</code> via <code>createPortal</code>. This avoids clipping inside transformed or scrolling ancestors and keeps z-index ordering predictable, which matters when the stage has its own overflow containers.</p>
+    </div>
+
+    <div class="card">
+      <h3>JSONB for ephemeral carousel sync</h3>
+      <p>Timer state changes several times per minute: pause, resume, skip votes, and advances. Modeling each as a table row would multiply writes and subscriptions. One JSONB column on <code>lobbies</code> turns every state change into a single row update and a single realtime event, at the cost of not being queryable per field. Since nothing queries carousel state server side, the trade is worth it.</p>
+    </div>
+
+    <div class="card">
+      <h3>Motion and hover discipline in <code>index.css</code></h3>
+      <p>The timer shake, panel transitions, and hover lifts are gated. <code>prefers-reduced-motion</code> disables animations globally, and hover effects are wrapped in pointer media queries so touch devices do not get stuck hover states. The timer still communicates urgency through color and position when motion is off.</p>
+    </div>
+
+    <div class="card">
+      <h3>Stateless Discord worker and daily batch sync</h3>
+      <p>Both integrations avoid always-on compute. The worker answers one HTTP request per interaction and exits, and the catalog sync runs as a scheduled GitHub Action. Together they keep the whole system on free tiers with no servers to monitor.</p>
+    </div>
+
+    <footer class="footer">
+      <p>Friendslop Time! architecture and codebase guide. Source, migrations, worker, and sync scripts live in the same repository as the web app. Run the Print / Save PDF button in the top bar to export this document.</p>
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>
