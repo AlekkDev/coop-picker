@@ -1,7 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { getSavedPlayerName, savePlayerName, isSupabaseConfigured } from '../lib/supabase';
+import {
+  getSavedPlayerName,
+  savePlayerName,
+  getSavedPlayerAvatar,
+  savePlayerAvatar,
+  isSupabaseConfigured,
+} from '../lib/supabase';
 import { createLobby, getLobby } from '../lib/lobbyStore';
-import { SlopMascot, getPlayerBadge } from '../components/SlopBrand';
+import { SlopMascot, getPlayerBadge, AvatarPicker, AVATAR_OPTIONS } from '../components/SlopBrand';
 
 interface HomePageProps {
   onNavigateLobby: (code: string) => void;
@@ -9,16 +15,24 @@ interface HomePageProps {
 
 export default function HomePage({ onNavigateLobby }: HomePageProps) {
   const [playerName, setPlayerName] = useState<string>(() => getSavedPlayerName());
+  const [avatar, setAvatar] = useState<string>(
+    () => getSavedPlayerAvatar() || AVATAR_OPTIONS[0].emoji,
+  );
   const [joinCode, setJoinCode] = useState('');
   const [creating, setCreating] = useState(false);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const badge = useMemo(() => getPlayerBadge(playerName), [playerName]);
+  const badge = useMemo(() => getPlayerBadge(playerName, avatar), [playerName, avatar]);
 
   const persistName = (value: string) => {
     const trimmed = value.trim();
     if (trimmed) savePlayerName(trimmed);
+  };
+
+  const handleSelectAvatar = (emoji: string) => {
+    setAvatar(emoji);
+    savePlayerAvatar(emoji);
   };
 
   const requireName = (): boolean => {
@@ -27,6 +41,7 @@ export default function HomePage({ onNavigateLobby }: HomePageProps) {
       return false;
     }
     persistName(playerName);
+    savePlayerAvatar(avatar);
     return true;
   };
 
@@ -121,6 +136,12 @@ export default function HomePage({ onNavigateLobby }: HomePageProps) {
                   className="w-full rounded-xl border border-[#2A2E37] bg-[#0E0F12] px-4 py-3 text-sm text-[#F3F4F6] placeholder-[#6B7280] outline-none transition-colors duration-150 focus:border-[#F5A524]"
                 />
               </div>
+            </div>
+
+            {/* Avatar picker */}
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-medium text-[#D1D5DB]">Pick a profile picture</p>
+              <AvatarPicker selected={avatar} onSelect={handleSelectAvatar} />
             </div>
 
             {error && (

@@ -1,5 +1,20 @@
 const AVATAR_EMOJIS = ['🦝', '🐸', '🦆', '👾', '🧀', '🦖', '🐙', '🦥', '🤖', '🦊', '🐝', '🍄'] as const;
 
+export const AVATAR_OPTIONS: readonly { emoji: string; label: string }[] = [
+  { emoji: '🦝', label: 'Trash Panda' },
+  { emoji: '🐸', label: 'Frog' },
+  { emoji: '🦆', label: 'Goose' },
+  { emoji: '👾', label: 'Goblin' },
+  { emoji: '🧀', label: 'Cheese' },
+  { emoji: '🦖', label: 'Dino' },
+  { emoji: '🐙', label: 'Squid' },
+  { emoji: '🦥', label: 'Sloth' },
+  { emoji: '🤖', label: 'Clanker' },
+  { emoji: '🦊', label: 'Fox' },
+  { emoji: '🐝', label: 'Bee' },
+  { emoji: '🍄', label: 'Shroom' },
+];
+
 const AVATAR_BG_CLASSES = [
   'bg-[#1F2229] border border-[#2A2E37] border-t-[#F5A524]/40',
   'bg-[#1F2229] border border-[#2A2E37] border-t-[#9CA3AF]/35',
@@ -15,11 +30,15 @@ function hashString(value: string): number {
   return hash;
 }
 
-export function getPlayerBadge(playerName: string): { emoji: string; bgClass: string } {
+export function getPlayerBadge(
+  playerName: string,
+  chosenAvatar?: string,
+): { emoji: string; bgClass: string } {
   const key = playerName.trim().toLowerCase() || 'slop';
   const hash = hashString(key);
+  const chosen = chosenAvatar?.trim() ?? '';
   return {
-    emoji: AVATAR_EMOJIS[hash % AVATAR_EMOJIS.length],
+    emoji: chosen || AVATAR_EMOJIS[hash % AVATAR_EMOJIS.length],
     bgClass: AVATAR_BG_CLASSES[(hash >>> 4) % AVATAR_BG_CLASSES.length],
   };
 }
@@ -52,6 +71,42 @@ export function getRecencyBadge(
   if (monthsAgo <= 12) return { label: 'New-ish', tone: 'recent' };
   if (monthsAgo > 24) return { label: 'Certified classic', tone: 'classic' };
   return null;
+}
+
+interface AvatarPickerProps {
+  selected: string;
+  onSelect: (emoji: string) => void;
+}
+
+export function AvatarPicker({ selected, onSelect }: AvatarPickerProps) {
+  return (
+    <div
+      className="grid grid-cols-6 gap-1.5"
+      role="group"
+      aria-label="Pick your goofy avatar"
+    >
+      {AVATAR_OPTIONS.map((opt) => {
+        const isSelected = selected === opt.emoji;
+        return (
+          <button
+            key={opt.emoji}
+            type="button"
+            title={opt.label}
+            aria-label={opt.label}
+            aria-pressed={isSelected}
+            onClick={() => onSelect(opt.emoji)}
+            className={`btn-press flex aspect-square items-center justify-center rounded-lg border text-xl leading-none ${
+              isSelected
+                ? 'border-[#F5A524] bg-[#F5A524]/15 ring-1 ring-[#F5A524]/70'
+                : 'border-[#2A2E37] bg-[#1F2229] hover:border-[#3A3F4B] hover:bg-[#232730]'
+            }`}
+          >
+            <span aria-hidden="true">{opt.emoji}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export function SlopMascot({ className = 'h-10 w-10' }: { className?: string }) {

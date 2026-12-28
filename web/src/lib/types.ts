@@ -65,6 +65,8 @@ export type LobbyVote = {
 export type PresencePlayer = {
   playerId: string;
   playerName: string;
+  avatar?: string;
+  ready?: boolean;
   onlineAt: string;
 };
 

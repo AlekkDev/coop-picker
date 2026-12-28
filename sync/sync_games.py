@@ -27,11 +27,16 @@ STEAMSPY_TAGS = [
 
 COOP_TAGS = {"Online Co-Op", "Co-op"}
 VIBE_TAGS = {"Funny", "Comedy", "Horror", "Physics", "Party"}
-COOP_CATEGORY_KEYWORDS = (
-    "online co-op",
+
+# Official Steam store category IDs for multiplayer / co-op play.
+COOP_CATEGORY_IDS = {9, 38, 39, 48}
+MULTIPLAYER_CATEGORY_IDS = {1, 36, 37, 47, 49}
+MULTIPLAYER_CATEGORY_IDS_ALL = COOP_CATEGORY_IDS | MULTIPLAYER_CATEGORY_IDS
+MULTIPLAYER_CATEGORY_KEYWORDS = (
     "co-op",
-    "lan co-op",
-    "shared/split screen co-op",
+    "coop",
+    "multi-player",
+    "multiplayer",
 )
 
 STEAMSPY_URL = "https://steamspy.com/api.php"
@@ -236,6 +241,8 @@ def compute_discovery_score(entry: Dict[str, Any]) -> int:
     vibe_hits = len(tags & VIBE_TAGS)
     if has_coop:
         score += 2500.0
+        if "Online Co-Op" in tags:
+            score += 1200.0  # extra boost for online co-op friendslop
         if vibe_hits >= 1:
             score += 1500.0 * vibe_hits  # 1500 per vibe tag
         if vibe_hits >= 2:
@@ -431,16 +438,26 @@ def extract_trailers(data: Dict[str, Any]) -> List[Dict[str, str]]:
     return trailers
 
 
-def is_coop_game(entry: Dict[str, Any], data: Dict[str, Any]) -> bool:
-    if entry.get("tags", set()) & COOP_TAGS:
-        return True
+def has_steam_multiplayer_category(data: Dict[str, Any]) -> bool:
+    """True only if Steam store categories include a multiplayer/co-op category.
+
+    This is a hard gate: SteamSpy community tags alone cannot satisfy it.
+    """
     for category in data.get("categories") or []:
         if not isinstance(category, dict):
             continue
+        cat_id = to_int(category.get("id"))
+        if cat_id in MULTIPLAYER_CATEGORY_IDS_ALL:
+            return True
         desc = (category.get("description") or "").lower()
-        if any(keyword in desc for keyword in COOP_CATEGORY_KEYWORDS):
+        if any(keyword in desc for keyword in MULTIPLAYER_CATEGORY_KEYWORDS):
             return True
     return False
+
+
+def is_coop_game(entry: Dict[str, Any], data: Dict[str, Any]) -> bool:
+    """Strict multiplayer/co-op verification from Steam store categories."""
+    return has_steam_multiplayer_category(data)
 
 
 def build_catalog_item(
@@ -504,7 +521,7 @@ def enrich_candidates(
             log.info("  skipping %s (type=%s)", appid, data.get("type"))
             continue
         if not is_coop_game(entry, data):
-            log.info("  skipping %s (not co-op)", appid)
+            log.info("  skipping %s (no Steam multiplayer/co-op category)", appid)
             continue
 
         item = build_catalog_item(entry, data)

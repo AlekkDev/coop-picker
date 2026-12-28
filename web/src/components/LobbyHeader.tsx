@@ -145,7 +145,7 @@ export default function LobbyHeader({
           ) : (
             players.map((player) => {
               const isYou = player.playerId === currentPlayerId;
-              const badge = getPlayerBadge(player.playerName);
+              const badge = getPlayerBadge(player.playerName, player.avatar);
               return (
                 <span
                   key={player.playerId}

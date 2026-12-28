@@ -396,40 +396,64 @@ export function subscribeToLobby(params: {
   code: string;
   playerId: string;
   playerName: string;
+  avatar?: string;
+  ready?: boolean;
   onLobbyChange: (lobby: Lobby) => void;
   onVotesChange: (votes: LobbyVote[]) => void;
   onPresenceChange: (players: PresencePlayer[]) => void;
-}): () => void {
+}): {
+  unsubscribe: () => void;
+  updatePresence: (next: { playerName?: string; avatar?: string; ready?: boolean }) => void;
+} {
   const { code, playerId, playerName, onLobbyChange, onVotesChange, onPresenceChange } = params;
   const normalized = normalizeCode(code);
 
-  if (!useSupabase || !supabase) {
-    const onlineAt = new Date().toISOString();
-    onPresenceChange([{ playerId, playerName, onlineAt }]);
+  const currentPresence: PresencePlayer = {
+    playerId,
+    playerName,
+    avatar: params.avatar ?? '',
+    ready: Boolean(params.ready),
+    onlineAt: new Date().toISOString(),
+  };
 
-    if (typeof BroadcastChannel === 'undefined') {
-      return () => {};
+  if (!useSupabase || !supabase) {
+    onPresenceChange([{ ...currentPresence }]);
+
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(`friendslop_lobby_${normalized}`);
+      channel.onmessage = (event: MessageEvent) => {
+        const payload = event.data as { type?: string; data?: unknown } | null;
+        if (!payload) return;
+        if (payload.type === 'lobby' && payload.data) {
+          onLobbyChange(payload.data as Lobby);
+        } else if (payload.type === 'votes' && Array.isArray(payload.data)) {
+          onVotesChange(payload.data as LobbyVote[]);
+        }
+      };
     }
 
-    const channel = new BroadcastChannel(`friendslop_lobby_${normalized}`);
-    channel.onmessage = (event: MessageEvent) => {
-      const payload = event.data as { type?: string; data?: unknown } | null;
-      if (!payload) return;
-      if (payload.type === 'lobby' && payload.data) {
-        onLobbyChange(payload.data as Lobby);
-      } else if (payload.type === 'votes' && Array.isArray(payload.data)) {
-        onVotesChange(payload.data as LobbyVote[]);
-      }
-    };
-
-    return () => {
-      channel.close();
+    return {
+      unsubscribe: () => {
+        if (channel) {
+          channel.close();
+          channel = null;
+        }
+      },
+      updatePresence: (next) => {
+        if (next.playerName !== undefined) currentPresence.playerName = next.playerName;
+        if (next.avatar !== undefined) currentPresence.avatar = next.avatar;
+        if (next.ready !== undefined) currentPresence.ready = Boolean(next.ready);
+        onPresenceChange([{ ...currentPresence }]);
+      },
     };
   }
 
   const channel = supabase.channel(`lobby:${normalized}`, {
     config: { presence: { key: playerId } },
   });
+
+  let isSubscribed = false;
 
   const handlePresence = () => {
     const state = channel.presenceState() as Record<string, Array<Record<string, unknown>>>;
@@ -441,6 +465,8 @@ export function subscribeToLobby(params: {
         seen.set(id, {
           playerId: id,
           playerName: typeof entry.playerName === 'string' ? entry.playerName : '',
+          avatar: typeof entry.avatar === 'string' ? entry.avatar : '',
+          ready: Boolean(entry.ready),
           onlineAt: typeof entry.onlineAt === 'string' ? entry.onlineAt : new Date().toISOString(),
         });
       }
@@ -481,15 +507,23 @@ export function subscribeToLobby(params: {
     .on('presence', { event: 'leave' }, handlePresence)
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') {
-        void channel.track({
-          playerId,
-          playerName,
-          onlineAt: new Date().toISOString(),
-        });
+        isSubscribed = true;
+        void channel.track(currentPresence);
       }
     });
 
-  return () => {
-    void supabase?.removeChannel(channel);
+  return {
+    unsubscribe: () => {
+      isSubscribed = false;
+      void supabase?.removeChannel(channel);
+    },
+    updatePresence: (next) => {
+      if (next.playerName !== undefined) currentPresence.playerName = next.playerName;
+      if (next.avatar !== undefined) currentPresence.avatar = next.avatar;
+      if (next.ready !== undefined) currentPresence.ready = Boolean(next.ready);
+      if (isSubscribed) {
+        void channel.track(currentPresence);
+      }
+    },
   };
 }

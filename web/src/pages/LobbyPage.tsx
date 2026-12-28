@@ -21,7 +21,14 @@ import {
   type PresencePlayer,
   type VoteOption,
 } from '../lib/types';
-import { getPlayerId, getSavedPlayerName, isSupabaseConfigured, savePlayerName } from '../lib/supabase';
+import {
+  getPlayerId,
+  getSavedPlayerAvatar,
+  getSavedPlayerName,
+  isSupabaseConfigured,
+  savePlayerAvatar,
+  savePlayerName,
+} from '../lib/supabase';
 import { extractAvailableTags, loadCatalog } from '../lib/catalog';
 import {
   closeLobby,
@@ -46,7 +53,8 @@ import VibeCheckView from '../components/VibeCheckView';
 import LockedView from '../components/LockedView';
 import CarouselTimer from '../components/CarouselTimer';
 import RankingPanel, { QueueSummaryView } from '../components/RankingPanel';
-import { SlopMascot, getPlayerBadge } from '../components/SlopBrand';
+import WaitingLobbyView from '../components/WaitingLobbyView';
+import { AvatarPicker, AVATAR_OPTIONS, SlopMascot, getPlayerBadge } from '../components/SlopBrand';
 
 interface LobbyPageProps {
   code: string;
@@ -65,11 +73,17 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   const [playerId] = useState<string>(() => getPlayerId());
   const [playerName, setPlayerName] = useState<string>(() => getSavedPlayerName());
+  const [playerAvatar, setPlayerAvatar] = useState<string>(
+    () => getSavedPlayerAvatar() || AVATAR_OPTIONS[0].emoji,
+  );
   const [nameDraft, setNameDraft] = useState('');
+  const [avatarDraft, setAvatarDraft] = useState<string>(
+    () => getSavedPlayerAvatar() || AVATAR_OPTIONS[0].emoji,
+  );
   const [nameError, setNameError] = useState<string | null>(null);
+  const [isReady, setIsReady] = useState(false);
 
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
-  const [catalogLoaded, setCatalogLoaded] = useState(false);
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [lobbyLoaded, setLobbyLoaded] = useState(false);
   const [votes, setVotes] = useState<LobbyVote[]>([]);
@@ -84,7 +98,9 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const [rightTab, setRightTab] = useState<'vote' | 'ranking'>('vote');
   const [skipVoterIds, setSkipVoterIds] = useState<string[]>([]);
 
-  const autoRolledRef = useRef(false);
+  const updatePresenceRef = useRef<
+    ((next: { playerName?: string; avatar?: string; ready?: boolean }) => void) | null
+  >(null);
   const lobbyRef = useRef<Lobby | null>(null);
   lobbyRef.current = lobby;
 
@@ -99,12 +115,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .then((items) => {
         if (cancelled) return;
         setCatalog(items);
-        setCatalogLoaded(true);
       })
       .catch(() => {
         if (cancelled) return;
         setCatalog([]);
-        setCatalogLoaded(true);
       });
     return () => {
       cancelled = true;
@@ -139,43 +153,28 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   // -------------------------------------------------------------------------
   // Realtime subscription
+  // (isReady intentionally excluded from deps — toggling ready syncs via
+  // updatePresenceRef without reconnecting the channel.)
   // -------------------------------------------------------------------------
   useEffect(() => {
     if (!normalizedCode || !hasName) return;
-    const unsubscribe = subscribeToLobby({
+    const { unsubscribe, updatePresence } = subscribeToLobby({
       code: normalizedCode,
       playerId,
       playerName: playerName.trim(),
+      avatar: playerAvatar,
+      ready: isReady,
       onLobbyChange: (next) => setLobby(next),
       onVotesChange: (next) => setVotes(next),
       onPresenceChange: (next) => setPresence(next),
     });
-    return unsubscribe;
-  }, [normalizedCode, playerId, playerName, hasName]);
-
-  // -------------------------------------------------------------------------
-  // Auto-roll first game
-  // -------------------------------------------------------------------------
-  useEffect(() => {
-    if (autoRolledRef.current) return;
-    if (!lobby || !catalogLoaded || catalog.length === 0) return;
-    if (lobby.status !== 'open' || lobby.currentItemId !== null) return;
-
-    autoRolledRef.current = true;
-    const { item: picked } = pickNextItem(catalog, lobby.seenItemIds, votes, lobby.filters, {
-      mode: lobby.mode,
-    });
-    if (!picked) return;
-
-    void updateLobby(normalizedCode, {
-      currentItemId: picked.id,
-      seenItemIds: [picked.id],
-    })
-      .then((updated) => setLobby(updated))
-      .catch(() => {
-        autoRolledRef.current = false;
-      });
-  }, [lobby, catalogLoaded, catalog, votes, normalizedCode]);
+    updatePresenceRef.current = updatePresence;
+    return () => {
+      updatePresenceRef.current = null;
+      unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [normalizedCode, playerId, playerName, playerAvatar, hasName]);
 
   // -------------------------------------------------------------------------
   // Derived data
@@ -225,11 +224,53 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         return;
       }
       savePlayerName(trimmed);
+      savePlayerAvatar(avatarDraft);
       setPlayerName(trimmed);
+      setPlayerAvatar(avatarDraft);
       setNameError(null);
     },
-    [nameDraft],
+    [nameDraft, avatarDraft],
   );
+
+  const handleToggleReady = useCallback(() => {
+    setIsReady((prev) => {
+      const next = !prev;
+      updatePresenceRef.current?.({ ready: next });
+      return next;
+    });
+  }, []);
+
+  const handleStartCarousel = useCallback(() => {
+    const current = lobbyRef.current;
+    if (!current || busy) return;
+    if (catalog.length === 0) {
+      setError('No games available to start the carousel.');
+      return;
+    }
+    setBusy(true);
+    const { item: picked } = pickNextItem(catalog, [], votes, current.filters, {
+      mode: current.mode,
+    });
+    if (!picked) {
+      setBusy(false);
+      setError('No games match these filters — try clearing a filter.');
+      return;
+    }
+    void updateLobby(normalizedCode, {
+      status: 'open',
+      currentItemId: picked.id,
+      seenItemIds: [picked.id],
+    })
+      .then((updated) => {
+        setLobby(updated);
+        setIsReady(false);
+        updatePresenceRef.current?.({ ready: false });
+        setQueueEnded(false);
+        setError(null);
+      })
+      .catch(() => setError('Failed to start carousel.'))
+      .finally(() => setBusy(false));
+  }, [catalog, votes, busy, normalizedCode]);
 
   const handleVoteForItem = useCallback(
     (itemId: string, vote: VoteOption) => {
@@ -533,7 +574,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // Render: name gate
   // -------------------------------------------------------------------------
   if (!hasName) {
-    const draftBadge = getPlayerBadge(nameDraft || 'slop');
+    const draftBadge = getPlayerBadge(avatarDraft || nameDraft || 'slop');
     return (
       <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6] flex items-center justify-center p-6">
         <form
@@ -575,6 +616,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
             />
           </div>
           {nameError && <p className="mt-2 text-xs text-[#F87171]">{nameError}</p>}
+
+          <div className="mt-4">
+            <AvatarPicker selected={avatarDraft} onSelect={setAvatarDraft} />
+          </div>
 
           <button type="submit" className={`mt-5 w-full ${PRIMARY_BTN}`}>
             Drop in
@@ -724,6 +769,30 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
             onVote={handleVoteForItem}
             onFinishVibeCheck={handleFinishVibeCheck}
             onSkip={handleFinishVibeCheck}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Render: waiting lobby (open, no item yet, queue not ended)
+  // -------------------------------------------------------------------------
+  if (lobby.status === 'open' && !lobby.currentItemId && !queueEnded) {
+    return (
+      <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6]">
+        {header}
+        <main className="mx-auto max-w-5xl px-4 py-6">
+          <WaitingLobbyView
+            code={lobby.code}
+            players={presence}
+            currentPlayerId={playerId}
+            isReady={isReady}
+            busy={busy}
+            onToggleReady={handleToggleReady}
+            onStartCarousel={handleStartCarousel}
+            onStartVibeCheck={handleStartVibeCheck}
+            onCloseLobby={handleCloseLobby}
           />
         </main>
       </div>

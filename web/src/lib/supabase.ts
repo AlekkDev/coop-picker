@@ -11,6 +11,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 
 const PLAYER_ID_KEY = 'friendslop_player_id';
 const PLAYER_NAME_KEY = 'friendslop_player_name';
+const PLAYER_AVATAR_KEY = 'friendslop_player_avatar';
 
 function generateUuid(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -46,6 +47,22 @@ export function getSavedPlayerName(): string {
 export function savePlayerName(name: string): void {
   try {
     localStorage.setItem(PLAYER_NAME_KEY, name.trim());
+  } catch {
+    // ignore storage failures
+  }
+}
+
+export function getSavedPlayerAvatar(): string {
+  try {
+    return localStorage.getItem(PLAYER_AVATAR_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function savePlayerAvatar(avatar: string): void {
+  try {
+    localStorage.setItem(PLAYER_AVATAR_KEY, avatar.trim());
   } catch {
     // ignore storage failures
   }
