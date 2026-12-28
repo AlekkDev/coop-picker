@@ -1,0 +1,12 @@
+name = "friendslop-time-bot"
+main = "src/index.ts"
+compatibility_date = "2025-02-14"
+
+[vars]
+# Override in Cloudflare dashboard or wrangler.toml before deploying
+APP_BASE_URL = "https://alekkdev.github.io/coop-picker"
+
+# Required secrets (configure via `wrangler secret put`):
+# - DISCORD_PUBLIC_KEY
+# - SUPABASE_URL
+# - SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY)
