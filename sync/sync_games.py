@@ -28,6 +28,49 @@ STEAMSPY_TAGS = [
 COOP_TAGS = {"Online Co-Op", "Co-op"}
 VIBE_TAGS = {"Funny", "Comedy", "Horror", "Physics", "Party"}
 
+# SteamSpy community tags used to build an accurate anime/NSFW/dating-sim
+# exclusion set during discovery. These are queried once and never touch
+# shooters, gore, violence, or horror games.
+BLOCKED_STEAMSPY_TAGS = [
+    "Anime",
+    "Visual Novel",
+    "Dating Sim",
+    "Hentai",
+    "Sexual Content",
+]
+
+# Steam content_descriptors.ids: reject ONLY sexual/nudity descriptors.
+# 1 = Some Nudity or Sexual Content
+# 3 = Adult Only Sexual Content
+# 4 = Frequent Nudity or Sexual Content
+# NOTE: 2 (Frequent Violence or Gore) and 5 (General Mature Content) are KEPT.
+NSFW_DESCRIPTOR_IDS = {1, 3, 4}
+
+# Case-insensitive tag/genre blocklist.
+BLOCKED_TAGS_AND_GENRES = {
+    "anime",
+    "hentai",
+    "nsfw",
+    "sexual content",
+    "nudity",
+    "dating sim",
+    "visual novel",
+    "otome",
+    "eroge",
+    "waifu",
+    "barbie",
+    "dress-up",
+    "ecchi",
+    "yuri",
+    "yaoi",
+}
+
+# Word-boundary keyword check applied to title and short description.
+BLOCKED_TEXT_PATTERN = re.compile(
+    r"\b(hentai|porn|eroge|waifu|barbie|nekopara|dating sim|visual novel|anime|nsfw|sex with|succubus)\b",
+    re.IGNORECASE,
+)
+
 # Official Steam store category IDs for multiplayer / co-op play.
 COOP_CATEGORY_IDS = {9, 38, 39, 48}
 MULTIPLAYER_CATEGORY_IDS = {1, 36, 37, 47, 49}
@@ -181,6 +224,31 @@ def discover_steamspy(
         log.info("  -> %d entries for tag %s", count, tag)
 
 
+def discover_blocked_appids(session: requests.Session) -> Set[int]:
+    """Query SteamSpy blocked-tag endpoints once to build a precise exclusion set."""
+    blocked: Set[int] = set()
+    for tag in BLOCKED_STEAMSPY_TAGS:
+        log.info("Querying SteamSpy blocklist tag: %s", tag)
+        payload = request_json(session, STEAMSPY_URL, {"request": "tag", "tag": tag})
+        if not isinstance(payload, dict):
+            log.warning("SteamSpy blocklist tag %s returned no data", tag)
+            continue
+        count = 0
+        for appid_str, info in payload.items():
+            if not isinstance(info, dict):
+                continue
+            try:
+                appid = int(appid_str)
+            except (TypeError, ValueError):
+                continue
+            if appid not in blocked:
+                blocked.add(appid)
+                count += 1
+        log.info("  -> %d new blocked appids for tag %s", count, tag)
+    log.info("Total blocklisted appids from SteamSpy: %d", len(blocked))
+    return blocked
+
+
 def discover_featured(
     session: requests.Session, candidates: Dict[int, Dict[str, Any]]
 ) -> None:
@@ -263,11 +331,16 @@ def _is_eligible(entry: Dict[str, Any]) -> bool:
 
 
 def select_candidates(
-    candidates: Dict[int, Dict[str, Any]], limit: int
+    candidates: Dict[int, Dict[str, Any]],
+    limit: int,
+    blocked_appids: Optional[Set[int]] = None,
 ) -> List[Dict[str, Any]]:
     """Select candidates with a reserved quota for featured co-op/friendslop titles."""
+    blocked = blocked_appids or set()
     eligible: List[Dict[str, Any]] = []
     for entry in candidates.values():
+        if entry["appid"] in blocked:
+            continue
         entry["score"] = compute_discovery_score(entry)
         if _is_eligible(entry):
             eligible.append(entry)
@@ -460,6 +533,79 @@ def is_coop_game(entry: Dict[str, Any], data: Dict[str, Any]) -> bool:
     return has_steam_multiplayer_category(data)
 
 
+def has_nsfw_descriptor(data: Dict[str, Any]) -> bool:
+    """True if Steam content descriptors include sexual/nudity IDs.
+
+    Descriptor 2 (Frequent Violence or Gore) and 5 (General Mature Content)
+    are intentionally kept so shooters, gore, and horror games remain.
+    """
+    descriptors = data.get("content_descriptors")
+    if not isinstance(descriptors, dict):
+        return False
+    ids = descriptors.get("ids")
+    if not isinstance(ids, list):
+        return False
+    for raw_id in ids:
+        if to_int(raw_id) in NSFW_DESCRIPTOR_IDS:
+            return True
+    return False
+
+
+def _collect_tag_and_genre_lower(data: Dict[str, Any]) -> Set[str]:
+    values: Set[str] = set()
+    for key in ("genres", "categories", "tags"):
+        for item in data.get(key) or []:
+            if isinstance(item, dict):
+                desc = item.get("description") or item.get("name")
+            else:
+                desc = item
+            if isinstance(desc, str):
+                clean = desc.strip().lower()
+                if clean:
+                    values.add(clean)
+    return values
+
+
+def is_blocked_game(
+    entry: Dict[str, Any],
+    data: Dict[str, Any],
+    blocked_appids: Optional[Set[int]] = None,
+) -> bool:
+    """Reject anime / dating-sim / barbie / dress-up / sexual NSFW games.
+
+    Shooters, gore, violence, and horror games are explicitly KEPT.
+    """
+    appid = entry["appid"]
+
+    if blocked_appids and appid in blocked_appids:
+        log.info("  blocklist: %s was tagged with a blocked SteamSpy tag", appid)
+        return True
+
+    if has_nsfw_descriptor(data):
+        log.info("  blocklist: %s has an NSFW content descriptor", appid)
+        return True
+
+    # SteamSpy matched tags for this candidate.
+    entry_tags = {str(t).strip().lower() for t in (entry.get("tags") or set()) if str(t).strip()}
+
+    # Steam genres, categories, and tags.
+    steam_values = _collect_tag_and_genre_lower(data)
+
+    all_values = entry_tags | steam_values
+    hits = all_values & BLOCKED_TAGS_AND_GENRES
+    if hits:
+        log.info("  blocklist: %s blocked tag/genre %s", appid, sorted(hits))
+        return True
+
+    title = data.get("name") or ""
+    description = data.get("short_description") or ""
+    if BLOCKED_TEXT_PATTERN.search(title) or BLOCKED_TEXT_PATTERN.search(description):
+        log.info("  blocklist: %s matched blocked text keyword", appid)
+        return True
+
+    return False
+
+
 def build_catalog_item(
     entry: Dict[str, Any], data: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -498,6 +644,7 @@ def enrich_candidates(
     session: requests.Session,
     selected: List[Dict[str, Any]],
     delay: float,
+    blocked_appids: Optional[Set[int]] = None,
 ) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     total = len(selected)
@@ -519,6 +666,8 @@ def enrich_candidates(
             continue
         if data.get("type") != "game":
             log.info("  skipping %s (type=%s)", appid, data.get("type"))
+            continue
+        if is_blocked_game(entry, data, blocked_appids):
             continue
         if not is_coop_game(entry, data):
             log.info("  skipping %s (no Steam multiplayer/co-op category)", appid)
@@ -614,12 +763,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     candidates: Dict[int, Dict[str, Any]] = {}
     discover_steamspy(session, candidates)
     discover_featured(session, candidates)
+    blocked_appids = discover_blocked_appids(session)
     log.info("Total unique candidates discovered: %d", len(candidates))
 
-    selected = select_candidates(candidates, args.limit)
+    selected = select_candidates(candidates, args.limit, blocked_appids)
     log.info("Selected %d candidates for enrichment", len(selected))
 
-    items = enrich_candidates(session, selected, args.delay)
+    items = enrich_candidates(session, selected, args.delay, blocked_appids)
     items.sort(key=lambda i: i["popularityScore"], reverse=True)
 
     if args.dry_run:

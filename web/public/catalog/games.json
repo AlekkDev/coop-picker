@@ -67,94 +67,6 @@
     "popularityScore": 14334
   },
   {
-    "id": "steam-431240",
-    "mode": "game",
-    "externalId": "431240",
-    "title": "Golf With Your Friends",
-    "shortDescription": "Why have friends if not to play Golf... With Your Friends! Nothing is out of bounds as you take on courses filled with fast paced, exciting, simultaneous mini golf for up to 12 players!",
-    "isFree": false,
-    "priceDisplay": "$1.49",
-    "releaseDate": "2020-05-19",
-    "releaseDateLabel": "May 19, 2020",
-    "rating": 8.8,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Horror",
-      "Online Co-Op",
-      "Physics",
-      "Casual",
-      "Indie",
-      "Sports"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/header.jpg?t=1797606430",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_db651179701c4c78f89448506f6fe177585d28a7.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_db651179701c4c78f89448506f6fe177585d28a7.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_ca58d6c760d172df3875d9634ca35703d73a4d05.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_ca58d6c760d172df3875d9634ca35703d73a4d05.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_91d45c28c463c2fc5d4d28f15f900e2456ccf73c.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_91d45c28c463c2fc5d4d28f15f900e2456ccf73c.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_af779fcd049a35140f47ff8781eec8d0e5d7d7bd.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_af779fcd049a35140f47ff8781eec8d0e5d7d7bd.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_435a6e64a3c523f60905dfdfc99833ae8497b1a6.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_435a6e64a3c523f60905dfdfc99833ae8497b1a6.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_c97a0f2468bc28301f678ae5260fcba2ff3ac2ae.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_c97a0f2468bc28301f678ae5260fcba2ff3ac2ae.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_eab882834b54a0a3eb89b4a658b72596f364e9e0.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_eab882834b54a0a3eb89b4a658b72596f364e9e0.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_a8fe3a7a2da5092a6948ac97db10d7c000d6646a.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_a8fe3a7a2da5092a6948ac97db10d7c000d6646a.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_65d919244a5532f916e0bff7c4db535486b313b8.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_65d919244a5532f916e0bff7c4db535486b313b8.600x338.jpg?t=1797606430"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_0937fffe6e7ce9a1b65d972df4a375430474f828.1920x1080.jpg?t=1797606430",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/431240/ss_0937fffe6e7ce9a1b65d972df4a375430474f828.600x338.jpg?t=1797606430"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/431240/750934/c844e4324a3ad8f7a5c7d0a26ac9e4dee828c0ef/1750530208/hls_264_master.m3u8?t=1725527162",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257052332/movie.293x165.jpg?t=1725527162",
-        "name": "Golf With Your Friends - Olympus Odyssey Launch Trailer"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/431240/688669/725e20656af836477dee97cf35c2f440bda8c152/1750530207/hls_264_master.m3u8?t=1713430702",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257016640/movie.293x165.jpg?t=1713430702",
-        "name": "Golf With Your Friends - Speed Golf Launch Trailer"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/431240/286788/801b4250c06e2148b5293e75d0a97457fe3171b3/1750530176/hls_264_master.m3u8?t=1589898300",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256785877/movie.293x165.jpg?t=1589898300",
-        "name": "Launch Trailer"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/431240",
-    "popularityScore": 13870
-  },
-  {
     "id": "steam-2881650",
     "mode": "game",
     "externalId": "2881650",
@@ -543,68 +455,6 @@
     ],
     "storeUrl": "https://store.steampowered.com/app/620",
     "popularityScore": 12708
-  },
-  {
-    "id": "steam-1677740",
-    "mode": "game",
-    "externalId": "1677740",
-    "title": "Stumble Guys",
-    "shortDescription": "Ready for the chaos? Stumble Guys is a 32-player, fast-paced multiplayer party royale where players dash, jump, and fall across hilarious obstacle courses in a fun race to be the last one standing.",
-    "isFree": true,
-    "priceDisplay": "Free",
-    "releaseDate": "2021-10-07",
-    "releaseDateLabel": "Oct 7, 2021",
-    "rating": 8.5,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Online Co-Op",
-      "Physics",
-      "Action",
-      "Casual",
-      "Indie",
-      "Massively Multiplayer",
-      "Racing",
-      "Free To Play"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/header.jpg?t=1795767234",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/ss_b961dd96bd793a9c66bfb30499db070bee875fc5.1920x1080.jpg?t=1795767234",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/ss_b961dd96bd793a9c66bfb30499db070bee875fc5.600x338.jpg?t=1795767234"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/ab6bcc559f2f0941ff01f097ab4c102702b8fb02/ss_ab6bcc559f2f0941ff01f097ab4c102702b8fb02.1920x1080.jpg?t=1795767234",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/ab6bcc559f2f0941ff01f097ab4c102702b8fb02/ss_ab6bcc559f2f0941ff01f097ab4c102702b8fb02.600x338.jpg?t=1795767234"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/a15d7c334801b6c95756b4b21bc51d4e15ff723a/ss_a15d7c334801b6c95756b4b21bc51d4e15ff723a.1920x1080.jpg?t=1795767234",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/a15d7c334801b6c95756b4b21bc51d4e15ff723a/ss_a15d7c334801b6c95756b4b21bc51d4e15ff723a.600x338.jpg?t=1795767234"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/afa7dabefacda9de1fcf45d8430251e43ea35801/ss_afa7dabefacda9de1fcf45d8430251e43ea35801.1920x1080.jpg?t=1795767234",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/afa7dabefacda9de1fcf45d8430251e43ea35801/ss_afa7dabefacda9de1fcf45d8430251e43ea35801.600x338.jpg?t=1795767234"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/d3a63c76339634330d5b42642ed4d80f214dfc39/ss_d3a63c76339634330d5b42642ed4d80f214dfc39.1920x1080.jpg?t=1795767234",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/d3a63c76339634330d5b42642ed4d80f214dfc39/ss_d3a63c76339634330d5b42642ed4d80f214dfc39.600x338.jpg?t=1795767234"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/cc965f741e9f9ec48d5637b35f526c0c2b5c5a2b/ss_cc965f741e9f9ec48d5637b35f526c0c2b5c5a2b.1920x1080.jpg?t=1795767234",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1677740/cc965f741e9f9ec48d5637b35f526c0c2b5c5a2b/ss_cc965f741e9f9ec48d5637b35f526c0c2b5c5a2b.600x338.jpg?t=1795767234"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/1677740/531955617/b683bc8363722bca739012682117dd2cf2e0d986/1795766499/hls_264_master.m3u8?t=1795767233",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257058509/96f2c481fc95f50f6512634be6073253fc54eab6/movie_600x337.jpg?t=1795767233",
-        "name": "Stumble Guys Trailer"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/1677740",
-    "popularityScore": 12519
   },
   {
     "id": "steam-397900",
@@ -1197,93 +1047,6 @@
     "popularityScore": 12179
   },
   {
-    "id": "steam-427730",
-    "mode": "game",
-    "externalId": "427730",
-    "title": "Who's Your Daddy?!",
-    "shortDescription": "Who's Your Daddy is a casual multiplayer game featuring a clueless father attempting to prevent his infant son from certain death. Play with up to 7 of your friends, and test your parenting skills in a competitive setup with wacky physics and over 67 potentially ominous household items.",
-    "isFree": false,
-    "priceDisplay": "$4.99",
-    "releaseDate": "2016-05-13",
-    "releaseDateLabel": "May 13, 2016",
-    "rating": 8.1,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Horror",
-      "Online Co-Op",
-      "Action",
-      "Casual",
-      "Indie"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/header.jpg?t=1797378819",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_b02c8c5fb608dac2d3e72033336011781553ec34.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_b02c8c5fb608dac2d3e72033336011781553ec34.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_7a1ac45b999abdebab725939978a6a7c3c66f614.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_7a1ac45b999abdebab725939978a6a7c3c66f614.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_849b4ec83e9f520249f89769d16609f0d6c3ea54.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_849b4ec83e9f520249f89769d16609f0d6c3ea54.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_28ed36200de1fa5d9b58a14a2357f88ccaffa9ef.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_28ed36200de1fa5d9b58a14a2357f88ccaffa9ef.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_634ac18a333c567048656cf04051ea2715b30382.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_634ac18a333c567048656cf04051ea2715b30382.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_a379c3f875e3135f2ee671e2df09214bd50d0427.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_a379c3f875e3135f2ee671e2df09214bd50d0427.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_60de0ed3b1225b3f72e3e26b7ee6b3af3343652a.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_60de0ed3b1225b3f72e3e26b7ee6b3af3343652a.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_6c3d3c24323e0310cd325c7539cb7d594e00e5ec.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_6c3d3c24323e0310cd325c7539cb7d594e00e5ec.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_7a5895b97e259cac7f95193cb0de104483a1bf8b.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_7a5895b97e259cac7f95193cb0de104483a1bf8b.600x338.jpg?t=1797378819"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_8c937ef1832ecb7f02c307e9d5237dec909bcb36.1920x1080.jpg?t=1797378819",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/427730/ss_8c937ef1832ecb7f02c307e9d5237dec909bcb36.600x338.jpg?t=1797378819"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/427730/803643237/ea13b5c51447c261966566c9e576fccfdef68683/1769570750/hls_264_master.m3u8?t=1769571664",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257018380/9be0b41e6cfa829b631bf5cb2f68cbc4d642893b/movie_600x337.jpg?t=1769571664",
-        "name": "New Trailer"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/427730/754882/810a15570b38fbdf08c7c2777991f2ba0d79269e/1750837070/hls_264_master.m3u8?t=1726183131",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257054594/movie.293x165.jpg?t=1726183131",
-        "name": "Deep Lore"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/427730/587020/e48126e3de7c2c56970019ba88c2aa7b07a38c38/1750529760/hls_264_master.m3u8?t=1689195259",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256957880/movie.293x165.jpg?t=1689195259",
-        "name": "The Baby Daddy Acadamy"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/427730",
-    "popularityScore": 12150
-  },
-  {
     "id": "steam-1939390",
     "mode": "game",
     "externalId": "1939390",
@@ -1366,94 +1129,6 @@
     "popularityScore": 12143
   },
   {
-    "id": "steam-332570",
-    "mode": "game",
-    "externalId": "332570",
-    "title": "Amazing Frog?",
-    "shortDescription": "Amazing Frog? is an openworld, sandbox, physics game. Grand Frog Auto in Swindon, with farting ragdoll frogs.",
-    "isFree": false,
-    "priceDisplay": "$13.99",
-    "releaseDate": "2014-11-21",
-    "releaseDateLabel": "Nov 21, 2014",
-    "rating": 9.4,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Party",
-      "Physics",
-      "Action",
-      "Adventure",
-      "Indie",
-      "Early Access"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/368b5b9ffedd8eaf0a26b338a27a786fcc99e292/header_alt_assets_9.jpg?t=1797687019",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/64beeb8a8806bcc7d04c028c7fa0bcf43535b520/ss_64beeb8a8806bcc7d04c028c7fa0bcf43535b520.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/64beeb8a8806bcc7d04c028c7fa0bcf43535b520/ss_64beeb8a8806bcc7d04c028c7fa0bcf43535b520.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/53a2629a24a27fb5982a6c79e245828ae10392cf/ss_53a2629a24a27fb5982a6c79e245828ae10392cf.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/53a2629a24a27fb5982a6c79e245828ae10392cf/ss_53a2629a24a27fb5982a6c79e245828ae10392cf.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/5d711543439fb36189bb37c13623feb22dec834b/ss_5d711543439fb36189bb37c13623feb22dec834b.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/5d711543439fb36189bb37c13623feb22dec834b/ss_5d711543439fb36189bb37c13623feb22dec834b.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/3c8eee6f7cb1eda75b704b31e3d3dd04fe5051b8/ss_3c8eee6f7cb1eda75b704b31e3d3dd04fe5051b8.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/3c8eee6f7cb1eda75b704b31e3d3dd04fe5051b8/ss_3c8eee6f7cb1eda75b704b31e3d3dd04fe5051b8.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/2fb52d95d5bf618b69d279129ab3c9f3c41d9a49/ss_2fb52d95d5bf618b69d279129ab3c9f3c41d9a49.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/2fb52d95d5bf618b69d279129ab3c9f3c41d9a49/ss_2fb52d95d5bf618b69d279129ab3c9f3c41d9a49.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/2d6327af3b364f330f42641cdb6c1055bb907b1c/ss_2d6327af3b364f330f42641cdb6c1055bb907b1c.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/2d6327af3b364f330f42641cdb6c1055bb907b1c/ss_2d6327af3b364f330f42641cdb6c1055bb907b1c.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/15f0a97b125a0711f322ec421d6535bc8e660846/ss_15f0a97b125a0711f322ec421d6535bc8e660846.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/15f0a97b125a0711f322ec421d6535bc8e660846/ss_15f0a97b125a0711f322ec421d6535bc8e660846.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/91af878a8760b1489bbe8840d55252267b2a96de/ss_91af878a8760b1489bbe8840d55252267b2a96de.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/91af878a8760b1489bbe8840d55252267b2a96de/ss_91af878a8760b1489bbe8840d55252267b2a96de.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/9c27e6666c47ccc1bad0844554ed57eb9a11443d/ss_9c27e6666c47ccc1bad0844554ed57eb9a11443d.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/9c27e6666c47ccc1bad0844554ed57eb9a11443d/ss_9c27e6666c47ccc1bad0844554ed57eb9a11443d.600x338.jpg?t=1797687019"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/f3afab59624f2b1d57e19cecc176fdda56f489b1/ss_f3afab59624f2b1d57e19cecc176fdda56f489b1.1920x1080.jpg?t=1797687019",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/332570/f3afab59624f2b1d57e19cecc176fdda56f489b1/ss_f3afab59624f2b1d57e19cecc176fdda56f489b1.600x338.jpg?t=1797687019"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/332570/1921064216/2cf7591005c08d07e8955dd1953cf291a02d2e05/1761698949/hls_264_master.m3u8?t=1794929788",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257223225/3115521505069313e4085efae3fa051a40a577d6/movie_600x337.jpg?t=1794929788",
-        "name": "Amazing Frog? Trailer "
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/332570/1004614126/e74db05b2ace3d329fad712302d95f8f844eeb02/1776785863/hls_264_master.m3u8?t=1776787591",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257323614/b4db1facc2cae9c7a1a181f32f4c7a9e00d69dd4/movie_600x337.jpg?t=1776787591",
-        "name": "Wildlife Update"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/332570/1187902741/1c5c7bae6387749f78ba06aba8430d9134127a0b/1760359170/hls_264_master.m3u8?t=1760362913",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257216976/689cf7b614e7063215c82be5e65100767546b998/movie_600x337.jpg?t=1760362913",
-        "name": "Gardening Update"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/332570",
-    "popularityScore": 12112
-  },
-  {
     "id": "steam-1686940",
     "mode": "game",
     "externalId": "1686940",
@@ -1513,81 +1188,6 @@
     ],
     "storeUrl": "https://store.steampowered.com/app/1686940",
     "popularityScore": 12090
-  },
-  {
-    "id": "steam-434570",
-    "mode": "game",
-    "externalId": "434570",
-    "title": "Blood and Bacon",
-    "shortDescription": "This Co-op Shooter , has Day and Night levels, multiple maps, players will take on 25 enemy types and numerous bosses, like Gargantuan Monsters and Minibosses every 10 days as you explore, shoot and run for your life against the onslaught of porcine monstrosities.",
-    "isFree": false,
-    "priceDisplay": "$0.59",
-    "releaseDate": "2016-02-01",
-    "releaseDateLabel": "Feb 1, 2016",
-    "rating": 9.6,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Horror",
-      "Online Co-Op",
-      "Action",
-      "Adventure",
-      "Casual"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/header.jpg?t=1736946173",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_5c1b2423a4e02643ee1f24fdc6a48cbc3b087d57.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_5c1b2423a4e02643ee1f24fdc6a48cbc3b087d57.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_2cc711c4f2d09ee6fb022c5026b42fa9e1181104.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_2cc711c4f2d09ee6fb022c5026b42fa9e1181104.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_5ed7bf19805954b185d732b7173c0f495850ca4a.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_5ed7bf19805954b185d732b7173c0f495850ca4a.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_c20ad347394e527b8cbaed42bdade5c4f1f6f5b2.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_c20ad347394e527b8cbaed42bdade5c4f1f6f5b2.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_81dd2f95fb4936fb1a4e7207c4b325d1dbc885d7.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_81dd2f95fb4936fb1a4e7207c4b325d1dbc885d7.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_1963f341dfaffdee913de703bb79dab46ad62db9.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_1963f341dfaffdee913de703bb79dab46ad62db9.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_d825e8f8852855e85f3e368b3a3d895547fc48fd.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_d825e8f8852855e85f3e368b3a3d895547fc48fd.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_dbee6862baf8789563efbe90660b01edd1157f7a.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_dbee6862baf8789563efbe90660b01edd1157f7a.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_16dd9d2eae2f4b15d0952672824934eb786c25fc.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_16dd9d2eae2f4b15d0952672824934eb786c25fc.600x338.jpg?t=1736946173"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_6be083b7d8d4d802654ab4e993d36b343f4c7433.1920x1080.jpg?t=1736946173",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/434570/ss_6be083b7d8d4d802654ab4e993d36b343f4c7433.600x338.jpg?t=1736946173"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/434570/50033/b0cc6d6e1050a07577e1c042b8c8de535bfd556b/1750530586/hls_264_master.m3u8?t=1482430246",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256659690/movie.293x165.jpg?t=1482430246",
-        "name": "Gameplay Trailer"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/434570",
-    "popularityScore": 11985
   },
   {
     "id": "steam-437920",
@@ -1997,166 +1597,6 @@
     "popularityScore": 11861
   },
   {
-    "id": "steam-743450",
-    "mode": "game",
-    "externalId": "743450",
-    "title": "Monster Prom",
-    "shortDescription": "You have 3 weeks to get a date for Monster Prom! Go through absurd and funny situations, raise your stats and seduce one of your classmates. Beautiful art, bold, unapologetic dialogue and hard choices make up this Multiplayer (1-4 players) Dating Sim. Be your worst self.",
-    "isFree": false,
-    "priceDisplay": "$2.39",
-    "releaseDate": "2018-04-27",
-    "releaseDateLabel": "Apr 27, 2018",
-    "rating": 9.3,
-    "tags": [
-      "Comedy",
-      "Funny",
-      "Horror",
-      "Online Co-Op",
-      "Indie",
-      "Simulation"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/header.jpg?t=1786381243",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_da398bf572dc6acc61a1eef18f521a93c1e36c1b.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_da398bf572dc6acc61a1eef18f521a93c1e36c1b.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_f71abeb355c2296460d4789ec434f2893427e770.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_f71abeb355c2296460d4789ec434f2893427e770.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_af27732669adbd2a52185f8479ad2d01ef899d81.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_af27732669adbd2a52185f8479ad2d01ef899d81.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_8b0a63a5207d3d61403c0e65d1bd70f15ab8eeb4.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_8b0a63a5207d3d61403c0e65d1bd70f15ab8eeb4.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_a6d731c0e8c7280976a5cd4fde2f184ed3642107.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_a6d731c0e8c7280976a5cd4fde2f184ed3642107.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_d472d79deb725fab20139c1b89f74b4035625fb1.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_d472d79deb725fab20139c1b89f74b4035625fb1.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_87458feed23320f7c48351976b010d3131ece80d.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_87458feed23320f7c48351976b010d3131ece80d.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_8da25752a7739d6c1f18aa916a2c79e54f0236af.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_8da25752a7739d6c1f18aa916a2c79e54f0236af.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_e1d538bcd593ddbe2a0996bae66cb94e7e8347af.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_e1d538bcd593ddbe2a0996bae66cb94e7e8347af.600x338.jpg?t=1786381243"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_040e36ccf98d25ec2329117361d9cafa165c2fc2.1920x1080.jpg?t=1786381243",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/743450/ss_040e36ccf98d25ec2329117361d9cafa165c2fc2.600x338.jpg?t=1786381243"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/743450/160462/419d6a06116a05105dc02f572f9f0f76b0e7772b/1750577302/hls_264_master.m3u8?t=1579918502",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256715463/movie.293x165.jpg?t=1579918502",
-        "name": "Release Trailer"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/743450/262914/9a01a6a6ce7d7b09d10f90bf333c0f9285a75a04/1750577333/hls_264_master.m3u8?t=1579890286",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256772978/movie.293x165.jpg?t=1579890286",
-        "name": "Chinese Localization Trailer"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/743450/209367/990560f4892b35f6b23b71d3725c3f8ca0b26ccb/1750577329/hls_264_master.m3u8?t=1550169455",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256743042/movie.293x165.jpg?t=1550169455",
-        "name": "Second Term Launch Trailer"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/743450",
-    "popularityScore": 11818
-  },
-  {
-    "id": "steam-317360",
-    "mode": "game",
-    "externalId": "317360",
-    "title": "Double Action: Boogaloo",
-    "shortDescription": "Double Action is a free stylish multiplayer game about diving, flipping, and sliding your way into action movie mayhem.",
-    "isFree": true,
-    "priceDisplay": "Free",
-    "releaseDate": "2014-10-23",
-    "releaseDateLabel": "Oct 23, 2014",
-    "rating": 9.3,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Horror",
-      "Online Co-Op",
-      "Action",
-      "Indie",
-      "Free To Play"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/header.jpg?t=1797036914",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_eb0ff5103793ea8e3985c769066bf7f78fa24f14.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_eb0ff5103793ea8e3985c769066bf7f78fa24f14.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_226821a1200b41a01e21241a696a6de4d8ca4528.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_226821a1200b41a01e21241a696a6de4d8ca4528.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_446d33ec3a1ae51f9b8cf328d474084e3553b443.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_446d33ec3a1ae51f9b8cf328d474084e3553b443.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_39480620e2bdffe9e354143bab51403417d7d5df.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_39480620e2bdffe9e354143bab51403417d7d5df.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_be0ca8872486e25d8a2dec7fa181458e9457dbb9.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_be0ca8872486e25d8a2dec7fa181458e9457dbb9.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_3d13dae474bddb4f5ad08c39f6850d8dda4b5939.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_3d13dae474bddb4f5ad08c39f6850d8dda4b5939.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_543f2f389eac5d7274483093bc51818bad2414c1.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_543f2f389eac5d7274483093bc51818bad2414c1.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_13d05adeaeaf15f7be3040fdb9aa8baeaeb784e8.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_13d05adeaeaf15f7be3040fdb9aa8baeaeb784e8.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_a8a963857761d3ed7e832cc1042f07bc2d1966a9.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_a8a963857761d3ed7e832cc1042f07bc2d1966a9.600x338.jpg?t=1797036914"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_6e085e0508cb054248ab49751a89dec9cc9e1c10.1920x1080.jpg?t=1797036914",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/317360/ss_6e085e0508cb054248ab49751a89dec9cc9e1c10.600x338.jpg?t=1797036914"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/317360/23765/fac5fce260520d4f9588c5951b9dfac9c785ceec/1751270227/hls_264_master.m3u8?t=1447363023",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2033797/movie.293x165.jpg?t=1447363023",
-        "name": "Launch Trailer"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/317360",
-    "popularityScore": 11797
-  },
-  {
     "id": "steam-440",
     "mode": "game",
     "externalId": "440",
@@ -2335,7 +1775,7 @@
       "Action",
       "Free To Play"
     ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/f9fa77ab29e5e5b1f034ef5ab74858cdfba05e00/header_alt_assets_30.jpg?t=1797341176",
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/f9fa77ab29e5e5b1f034ef5ab74858cdfba05e00/header_alt_assets_31.jpg?t=1797341176",
     "screenshots": [
       {
         "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/95f0d691f313ccd1b913c1e9c016ffaf89bcd8af/ss_95f0d691f313ccd1b913c1e9c016ffaf89bcd8af.1920x1080.jpg?t=1797341176",
@@ -2394,140 +1834,6 @@
     ],
     "storeUrl": "https://store.steampowered.com/app/359550",
     "popularityScore": 11617
-  },
-  {
-    "id": "steam-374320",
-    "mode": "game",
-    "externalId": "374320",
-    "title": "DARK SOULS™ III",
-    "shortDescription": "Dark Souls continues to push the boundaries with the latest, ambitious chapter in the critically-acclaimed and genre-defining series. Prepare yourself and Embrace The Darkness!",
-    "isFree": false,
-    "priceDisplay": "$59.99",
-    "releaseDate": "2016-04-11",
-    "releaseDateLabel": "Apr 11, 2016",
-    "rating": 9.4,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Horror",
-      "Action"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/header.jpg?t=1748630784",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_5efd318b85a3917d1c6e717f4cb813b47547cd6f.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_5efd318b85a3917d1c6e717f4cb813b47547cd6f.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_1c0fa39091901496d77cf4cecfea4ffb056d6452.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_1c0fa39091901496d77cf4cecfea4ffb056d6452.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_1318a04ef11d87f38aebe6d47a96124f8f888ca8.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_1318a04ef11d87f38aebe6d47a96124f8f888ca8.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_61524dee9ebf72d462638f21adbbbea4c93d791d.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_61524dee9ebf72d462638f21adbbbea4c93d791d.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_fe1dc6761a9004aa39c2e6e62181593b7263edf9.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_fe1dc6761a9004aa39c2e6e62181593b7263edf9.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_27397db724cfd5648655c1056ff5d184147a4c50.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_27397db724cfd5648655c1056ff5d184147a4c50.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_da36c88ae35d4f20c9d221a79592b31c080521d2.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_da36c88ae35d4f20c9d221a79592b31c080521d2.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_12c4d9a3c04d6d340ffea9335441eb2ad84e0028.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_12c4d9a3c04d6d340ffea9335441eb2ad84e0028.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_701aa9c2f62f458fd3c9a2bd9561ad5e7f41f662.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_701aa9c2f62f458fd3c9a2bd9561ad5e7f41f662.600x338.jpg?t=1748630784"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_975ca4966b9b627f8d9bb0d2c9b6743dfceac6da.1920x1080.jpg?t=1748630784",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_975ca4966b9b627f8d9bb0d2c9b6743dfceac6da.600x338.jpg?t=1748630784"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/374320/48797/e6075d14ad252fe2660a62e7c8b7eaf0afa64096/1750520094/hls_264_master.m3u8?t=1700587333",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256659154/movie.293x165.jpg?t=1700587333",
-        "name": "Dark Souls III - Pre-Order trailer (EN-ESRB)"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/374320/55427/16e21902f35c1a672b19ac4668ac02c76317f58d/1750520163/hls_264_master.m3u8?t=1700587383",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256662354/movie.293x165.jpg?t=1700587383",
-        "name": "DS3 _ The Movie (EN-ESRB)"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/374320",
-    "popularityScore": 11426
-  },
-  {
-    "id": "steam-381210",
-    "mode": "game",
-    "externalId": "381210",
-    "title": "Dead by Daylight",
-    "shortDescription": "10 years of horror. 10 years of jump scares and close calls. 10 years of brutal sacrifices and thrilling escapes. Trapped forever in a realm of eldritch evil where even death is not an escape, four determined Survivors face a bloodthirsty Killer in a vicious game of nerve and wits.",
-    "isFree": false,
-    "priceDisplay": "$7.99",
-    "releaseDate": "2016-06-14",
-    "releaseDateLabel": "Jun 14, 2016",
-    "rating": 7.9,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Horror",
-      "Online Co-Op",
-      "Action"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/header.jpg?t=1797955144",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/5355ac410e985cac27f04b877280a984be4d28a6/ss_5355ac410e985cac27f04b877280a984be4d28a6.1920x1080.jpg?t=1797955144",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/5355ac410e985cac27f04b877280a984be4d28a6/ss_5355ac410e985cac27f04b877280a984be4d28a6.600x338.jpg?t=1797955144"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/76776660827b2b6b73afc4a506c1267462cc70ff/ss_76776660827b2b6b73afc4a506c1267462cc70ff.1920x1080.jpg?t=1797955144",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/76776660827b2b6b73afc4a506c1267462cc70ff/ss_76776660827b2b6b73afc4a506c1267462cc70ff.600x338.jpg?t=1797955144"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/141a099b39afb31b864e8eda9570c344ad0c70f5/ss_141a099b39afb31b864e8eda9570c344ad0c70f5.1920x1080.jpg?t=1797955144",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/141a099b39afb31b864e8eda9570c344ad0c70f5/ss_141a099b39afb31b864e8eda9570c344ad0c70f5.600x338.jpg?t=1797955144"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/30fa7d276001c8b33a60dc1cd8683c6aae5c20b6/ss_30fa7d276001c8b33a60dc1cd8683c6aae5c20b6.1920x1080.jpg?t=1797955144",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/30fa7d276001c8b33a60dc1cd8683c6aae5c20b6/ss_30fa7d276001c8b33a60dc1cd8683c6aae5c20b6.600x338.jpg?t=1797955144"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/49c6658339950517b19f36fb49e6922cfaec8ef0/ss_49c6658339950517b19f36fb49e6922cfaec8ef0.1920x1080.jpg?t=1797955144",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/49c6658339950517b19f36fb49e6922cfaec8ef0/ss_49c6658339950517b19f36fb49e6922cfaec8ef0.600x338.jpg?t=1797955144"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/7a898338890f6e0aabf1c8c424a4f33c56c4e1e1/ss_7a898338890f6e0aabf1c8c424a4f33c56c4e1e1.1920x1080.jpg?t=1797955144",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/381210/7a898338890f6e0aabf1c8c424a4f33c56c4e1e1/ss_7a898338890f6e0aabf1c8c424a4f33c56c4e1e1.600x338.jpg?t=1797955144"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/381210/2023277386/529a037c508a565473e058ae680d112fa643cb90/1778680125/hls_264_master.m3u8?t=1778767162",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257336144/a6b5c1f58b14644a0952432bcb64fee417cd73de/movie_600x337.jpg?t=1778767162",
-        "name": "Dead by Daylight: 10th Anniversary Edition"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/381210",
-    "popularityScore": 11417
   },
   {
     "id": "steam-322330",
@@ -2617,92 +1923,6 @@
     ],
     "storeUrl": "https://store.steampowered.com/app/322330",
     "popularityScore": 11369
-  },
-  {
-    "id": "steam-3240220",
-    "mode": "game",
-    "externalId": "3240220",
-    "title": "Grand Theft Auto V Enhanced",
-    "shortDescription": "Experience entertainment blockbusters Grand Theft Auto V and Grand Theft Auto Online — now upgraded for a new generation with stunning visuals, faster loading, 3D audio, and more, plus exclusive content for GTA Online players.",
-    "isFree": false,
-    "priceDisplay": "$14.99",
-    "releaseDate": "2025-03-04",
-    "releaseDateLabel": "Mar 4, 2025",
-    "rating": 8.5,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Online Co-Op",
-      "Action",
-      "Adventure",
-      "Racing"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/header.jpg?t=1781187782",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/d61184a98c1cf2db2b08b2999c04b0519e3615bb/ss_d61184a98c1cf2db2b08b2999c04b0519e3615bb.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/d61184a98c1cf2db2b08b2999c04b0519e3615bb/ss_d61184a98c1cf2db2b08b2999c04b0519e3615bb.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/8340fd391012e12be7e4c02e65801a2648a6b60e/ss_8340fd391012e12be7e4c02e65801a2648a6b60e.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/8340fd391012e12be7e4c02e65801a2648a6b60e/ss_8340fd391012e12be7e4c02e65801a2648a6b60e.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/f2e70b5823510daa062293ff0b03821e1dee2d37/ss_f2e70b5823510daa062293ff0b03821e1dee2d37.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/f2e70b5823510daa062293ff0b03821e1dee2d37/ss_f2e70b5823510daa062293ff0b03821e1dee2d37.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/6959cc5d64cce82cb68a27457cfa46fb4d50f897/ss_6959cc5d64cce82cb68a27457cfa46fb4d50f897.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/6959cc5d64cce82cb68a27457cfa46fb4d50f897/ss_6959cc5d64cce82cb68a27457cfa46fb4d50f897.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/0231bf16835cd4f6d83523d76aa8d91cb2dfef9b/ss_0231bf16835cd4f6d83523d76aa8d91cb2dfef9b.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/0231bf16835cd4f6d83523d76aa8d91cb2dfef9b/ss_0231bf16835cd4f6d83523d76aa8d91cb2dfef9b.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/60690d0fdbd022ab1527ba6d080d42c1812a0f39/ss_60690d0fdbd022ab1527ba6d080d42c1812a0f39.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/60690d0fdbd022ab1527ba6d080d42c1812a0f39/ss_60690d0fdbd022ab1527ba6d080d42c1812a0f39.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/cf15774bb38c9b74f9e98c985228510c97df80b6/ss_cf15774bb38c9b74f9e98c985228510c97df80b6.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/cf15774bb38c9b74f9e98c985228510c97df80b6/ss_cf15774bb38c9b74f9e98c985228510c97df80b6.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/808b550269f898e227dae2c64b5e026f90da85f9/ss_808b550269f898e227dae2c64b5e026f90da85f9.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/808b550269f898e227dae2c64b5e026f90da85f9/ss_808b550269f898e227dae2c64b5e026f90da85f9.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/85ff4a9fad2064c201c00c27d8d28c28fa03c481/ss_85ff4a9fad2064c201c00c27d8d28c28fa03c481.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/85ff4a9fad2064c201c00c27d8d28c28fa03c481/ss_85ff4a9fad2064c201c00c27d8d28c28fa03c481.600x338.jpg?t=1781187782"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/f4a6f63b4f7cb42262152449ba5e5c5837f20ff4/ss_f4a6f63b4f7cb42262152449ba5e5c5837f20ff4.1920x1080.jpg?t=1781187782",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/f4a6f63b4f7cb42262152449ba5e5c5837f20ff4/ss_f4a6f63b4f7cb42262152449ba5e5c5837f20ff4.600x338.jpg?t=1781187782"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/3240220/208073939/d61bc1dd4d822b890ff453501daf280979a71ed8/1765478586/hls_264_master.m3u8?t=1765479642",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257247674/6953f3f3d5ff4750a447fd604910cb5a2eb19a35/movie_600x337.jpg?t=1765479642",
-        "name": "A Safehouse in the Hills - ESRB"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/3240220/116104983/fe16f0f0c0ef5657b97ab981a888e614fd1e8969/1750177642/hls_264_master.m3u8?t=1750182561",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257157934/bd30fb41945534af6642c4efc09f2acfc5ce86c5/movie_600x337.jpg?t=1750182561",
-        "name": "Money Fronts - EN ESRB"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/3240220/844207/973b531959db4e15682893543d6a27a70e7e1eb3/1750825075/hls_264_master.m3u8?t=1741098100",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257109733/50c6c9fd9b9e3bcac594b3b46d019076faf2dc78/movie_600x337.jpg?t=1741098100",
-        "name": "Oscar Guzman Flies Again"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/3240220",
-    "popularityScore": 11356
   },
   {
     "id": "steam-548430",
@@ -2858,65 +2078,6 @@
     ],
     "storeUrl": "https://store.steampowered.com/app/1966720",
     "popularityScore": 11242
-  },
-  {
-    "id": "steam-1665460",
-    "mode": "game",
-    "externalId": "1665460",
-    "title": "eFootball™",
-    "shortDescription": "Step up and experience the exhilarating soccer game that has now surpassed 1 billion downloads! Play eFootball™ with users around the world!",
-    "isFree": true,
-    "priceDisplay": "Free",
-    "releaseDate": "2021-09-29",
-    "releaseDateLabel": "Sep 29, 2021",
-    "rating": 5.2,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Online Co-Op",
-      "Simulation",
-      "Sports",
-      "Free To Play"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/86619d0fb7126b3d5276004175f9a62181223c0f/header.jpg?t=1796263208",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/3b0db0c05317dec6063cfcdbc1ed7d079a33c87d/ss_3b0db0c05317dec6063cfcdbc1ed7d079a33c87d.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/3b0db0c05317dec6063cfcdbc1ed7d079a33c87d/ss_3b0db0c05317dec6063cfcdbc1ed7d079a33c87d.600x338.jpg?t=1796263208"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/6c864a19497fbad11d70fd3078819e341b53e710/ss_6c864a19497fbad11d70fd3078819e341b53e710.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/6c864a19497fbad11d70fd3078819e341b53e710/ss_6c864a19497fbad11d70fd3078819e341b53e710.600x338.jpg?t=1796263208"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/19198cc1acc851a60c4f29f5b906b1e1890eaa8a/ss_19198cc1acc851a60c4f29f5b906b1e1890eaa8a.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/19198cc1acc851a60c4f29f5b906b1e1890eaa8a/ss_19198cc1acc851a60c4f29f5b906b1e1890eaa8a.600x338.jpg?t=1796263208"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/c01d066ae5981d573c0aaf1fd52392789a37cd7c/ss_c01d066ae5981d573c0aaf1fd52392789a37cd7c.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/c01d066ae5981d573c0aaf1fd52392789a37cd7c/ss_c01d066ae5981d573c0aaf1fd52392789a37cd7c.600x338.jpg?t=1796263208"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/49ce6b266cc60ed6d6c72a3284d7d58a5cb74364/ss_49ce6b266cc60ed6d6c72a3284d7d58a5cb74364.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/49ce6b266cc60ed6d6c72a3284d7d58a5cb74364/ss_49ce6b266cc60ed6d6c72a3284d7d58a5cb74364.600x338.jpg?t=1796263208"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/74a281b1ccb6b1c57c2ef6c60009fec89d4af528/ss_74a281b1ccb6b1c57c2ef6c60009fec89d4af528.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/74a281b1ccb6b1c57c2ef6c60009fec89d4af528/ss_74a281b1ccb6b1c57c2ef6c60009fec89d4af528.600x338.jpg?t=1796263208"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/e5491b8c53eba03e2323d74a92177bbf5492c7e8/ss_e5491b8c53eba03e2323d74a92177bbf5492c7e8.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/e5491b8c53eba03e2323d74a92177bbf5492c7e8/ss_e5491b8c53eba03e2323d74a92177bbf5492c7e8.600x338.jpg?t=1796263208"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/9a83fe56604eea96110201d86d5c7495e1661d07/ss_9a83fe56604eea96110201d86d5c7495e1661d07.1920x1080.jpg?t=1796263208",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1665460/9a83fe56604eea96110201d86d5c7495e1661d07/ss_9a83fe56604eea96110201d86d5c7495e1661d07.600x338.jpg?t=1796263208"
-      }
-    ],
-    "trailers": [],
-    "storeUrl": "https://store.steampowered.com/app/1665460",
-    "popularityScore": 11218
   },
   {
     "id": "steam-49520",
@@ -3557,71 +2718,6 @@
     "popularityScore": 10986
   },
   {
-    "id": "steam-447040",
-    "mode": "game",
-    "externalId": "447040",
-    "title": "Watch_Dogs® 2",
-    "shortDescription": "Welcome to San Francisco. Play as Marcus, a brilliant young hacker, and join the most notorious hacker group, DedSec. Your objective: execute the biggest hack of history.",
-    "isFree": false,
-    "priceDisplay": "$7.49",
-    "releaseDate": "2016-11-28",
-    "releaseDateLabel": "Nov 28, 2016",
-    "rating": 8.2,
-    "tags": [
-      "Co-op",
-      "Comedy",
-      "Funny",
-      "Online Co-Op",
-      "Action",
-      "Adventure"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/header.jpg?t=1751986887",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_8071f719fea2d45baa805449ec550395db700118.1920x1080.jpg?t=1751986887",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_8071f719fea2d45baa805449ec550395db700118.600x338.jpg?t=1751986887"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_b93d600b2a0372d6b5a5d191b46654ba489819d1.1920x1080.jpg?t=1751986887",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_b93d600b2a0372d6b5a5d191b46654ba489819d1.600x338.jpg?t=1751986887"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_6eb9108a5ac2f33942d15ebf0801f0e69373d4f8.1920x1080.jpg?t=1751986887",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_6eb9108a5ac2f33942d15ebf0801f0e69373d4f8.600x338.jpg?t=1751986887"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_3466ea1a9e73594961b9f73fd560f379f7f49870.1920x1080.jpg?t=1751986887",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_3466ea1a9e73594961b9f73fd560f379f7f49870.600x338.jpg?t=1751986887"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_a3787b7673e663ef78a59397eaf6b50a61ef70ff.1920x1080.jpg?t=1751986887",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/447040/ss_a3787b7673e663ef78a59397eaf6b50a61ef70ff.600x338.jpg?t=1751986887"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/447040/74662/96e99f9fc86f331d2180116660b594a89dfa36fc/1750533457/hls_264_master.m3u8?t=1475157380",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256671674/movie.293x165.jpg?t=1475157380",
-        "name": "Story trailer - EXP"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/447040/61736/82cee827a98a1f497c618bc7469f209c683a3912/1750531761/hls_264_master.m3u8?t=1465411988",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256665279/movie.293x165.jpg?t=1465411988",
-        "name": "CGI E3 2016 - US"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/447040/61737/0da95a817f7d88be0f39287763d35d169d3dda49/1750531771/hls_264_master.m3u8?t=1465412011",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256665280/movie.293x165.jpg?t=1465412011",
-        "name": "Marcus - US"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/447040",
-    "popularityScore": 10980
-  },
-  {
     "id": "steam-2567870",
     "mode": "game",
     "externalId": "2567870",
@@ -3709,88 +2805,1174 @@
     "popularityScore": 10953
   },
   {
-    "id": "steam-310950",
+    "id": "steam-674940",
     "mode": "game",
-    "externalId": "310950",
-    "title": "Street Fighter V",
-    "shortDescription": "Experience the intensity of head-to-head battles with Street Fighter® V! Choose from 16 iconic characters, then battle against friends online or offline with a robust variety of match options.",
+    "externalId": "674940",
+    "title": "Stick Fight: The Game",
+    "shortDescription": "Stick Fight is a physics-based couch/online fighting game where you battle it out as the iconic stick figures from the golden age of the internet.",
     "isFree": false,
-    "priceDisplay": "$19.99",
-    "releaseDate": "2016-02-15",
-    "releaseDateLabel": "Feb 15, 2016",
-    "rating": 7.2,
+    "priceDisplay": "$1.99",
+    "releaseDate": "2017-09-28",
+    "releaseDateLabel": "Sep 28, 2017",
+    "rating": 9.4,
     "tags": [
       "Co-op",
-      "Comedy",
       "Funny",
-      "Horror",
-      "Action"
+      "Online Co-Op",
+      "Physics",
+      "Action",
+      "Casual",
+      "Indie"
     ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/header.jpg?t=1797299184",
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/header.jpg?t=1730715399",
     "screenshots": [
       {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_592728c4d9cd25645dcd5eae866d83e966db2246.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_592728c4d9cd25645dcd5eae866d83e966db2246.600x338.jpg?t=1797299184"
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_890d28277bc419dad54157059735513ccc1cfaa7.1920x1080.jpg?t=1730715399",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_890d28277bc419dad54157059735513ccc1cfaa7.600x338.jpg?t=1730715399"
       },
       {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_881d16ef1e10f152625bd1b0d785f278f74ccb4f.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_881d16ef1e10f152625bd1b0d785f278f74ccb4f.600x338.jpg?t=1797299184"
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_6f4e51e6b1390acc89741b7d2d6e6dc50dbacf76.1920x1080.jpg?t=1730715399",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_6f4e51e6b1390acc89741b7d2d6e6dc50dbacf76.600x338.jpg?t=1730715399"
       },
       {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_6b7b8e703328f5a12fae77f42a513c8cc74006bc.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_6b7b8e703328f5a12fae77f42a513c8cc74006bc.600x338.jpg?t=1797299184"
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_22d090efb57d6f42187c7f8eb193713112237b8e.1920x1080.jpg?t=1730715399",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_22d090efb57d6f42187c7f8eb193713112237b8e.600x338.jpg?t=1730715399"
       },
       {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_30dc3cc5100e21e48be0145f27323e1559ac91e8.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_30dc3cc5100e21e48be0145f27323e1559ac91e8.600x338.jpg?t=1797299184"
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_80e2f0797564ab5949f0c13df9a57988dc81c8cf.1920x1080.jpg?t=1730715399",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_80e2f0797564ab5949f0c13df9a57988dc81c8cf.600x338.jpg?t=1730715399"
       },
       {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_c0520de6df18fef2058241ffd78123738d481903.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_c0520de6df18fef2058241ffd78123738d481903.600x338.jpg?t=1797299184"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_9b32051c92ec58fb072092b26b006094b587fa65.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_9b32051c92ec58fb072092b26b006094b587fa65.600x338.jpg?t=1797299184"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_133d7cefd5f2f582e95336162520d862a88670b2.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_133d7cefd5f2f582e95336162520d862a88670b2.600x338.jpg?t=1797299184"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_9d85b0569ffc147d929680234b096d1debf81e32.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_9d85b0569ffc147d929680234b096d1debf81e32.600x338.jpg?t=1797299184"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_3c3560ccc5f8cf39e50a0f77379304fb132d3f0e.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_3c3560ccc5f8cf39e50a0f77379304fb132d3f0e.600x338.jpg?t=1797299184"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_365acebae55ada83d43b04597dc872d6819e6b00.1920x1080.jpg?t=1797299184",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/310950/ss_365acebae55ada83d43b04597dc872d6819e6b00.600x338.jpg?t=1797299184"
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_63efc0b9a959afbbe4f450982fdd25e871669198.1920x1080.jpg?t=1730715399",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/674940/ss_63efc0b9a959afbbe4f450982fdd25e871669198.600x338.jpg?t=1730715399"
       }
     ],
     "trailers": [
       {
         "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/310950/447966/7b8b84b448fbedf95d2c46a001b4fdf54cac2380/1750505429/hls_264_master.m3u8?t=1647575790",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256878417/movie.293x165.jpg?t=1647575790",
-        "name": "SFV_22March_ESRB_Multi_FIX.mp4"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/310950/420522/9a7cd89fc692336ea858d56d250cbe68e3208597/1750505429/hls_264_master.m3u8?t=1638147613",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256862447/movie.293x165.jpg?t=1638147613",
-        "name": "SFVCE_LUKE_ESRB_Multi_final2.mp4"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/310950/393014/1375e5eb4adf36ee9e7ae8b36e9a7a39150ec92a/1750505415/hls_264_master.m3u8?t=1629081421",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256846990/movie.293x165.jpg?t=1629081421",
-        "name": "SFVCE_Akira Trailer_ESRB_Multi_FINAL.mp4"
+        "url": "https://video.akamai.steamstatic.com/store_trailers/674940/122208/e83ec61ca718435c29506f71c428ddb18a56b8f8/1750569660/hls_264_master.m3u8?t=1506615966",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256694999/movie.293x165.jpg?t=1506615966",
+        "name": "Stick Fight Release Trailer"
       }
     ],
-    "storeUrl": "https://store.steampowered.com/app/310950",
-    "popularityScore": 10929
+    "storeUrl": "https://store.steampowered.com/app/674940",
+    "popularityScore": 10892
+  },
+  {
+    "id": "steam-211500",
+    "mode": "game",
+    "externalId": "211500",
+    "title": "RaceRoom Racing Experience",
+    "shortDescription": "A free-to-play racing simulator. Start with 14 free cars and 6 free tracks, race ranked online against drivers of your level and test-drive every paid car before you buy it. DTM, touring cars, GT3 and historic legends, with physics developed with KW Automotive.",
+    "isFree": true,
+    "priceDisplay": "Free",
+    "releaseDate": "2013-02-12",
+    "releaseDateLabel": "Feb 12, 2013",
+    "rating": 7.6,
+    "tags": [
+      "Co-op",
+      "Horror",
+      "Online Co-Op",
+      "Physics",
+      "Racing",
+      "Simulation",
+      "Sports",
+      "Free To Play"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/012ec96f1060dc6dc2cfa123ad073ba41c3bd6fa/header.jpg?t=1797083287",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/1357b594f0367bf88a61a970d80b03e779ab0235/ss_1357b594f0367bf88a61a970d80b03e779ab0235.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/1357b594f0367bf88a61a970d80b03e779ab0235/ss_1357b594f0367bf88a61a970d80b03e779ab0235.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/1ebe90518eb5b0d5b9e562a177e20016e624538a/ss_1ebe90518eb5b0d5b9e562a177e20016e624538a.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/1ebe90518eb5b0d5b9e562a177e20016e624538a/ss_1ebe90518eb5b0d5b9e562a177e20016e624538a.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/273151d56ef9079a59b6abfea9ec5ec53f48a59b/ss_273151d56ef9079a59b6abfea9ec5ec53f48a59b.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/273151d56ef9079a59b6abfea9ec5ec53f48a59b/ss_273151d56ef9079a59b6abfea9ec5ec53f48a59b.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/4d79ba9a98a2b4a2d9716d710bc70a053c335f81/ss_4d79ba9a98a2b4a2d9716d710bc70a053c335f81.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/4d79ba9a98a2b4a2d9716d710bc70a053c335f81/ss_4d79ba9a98a2b4a2d9716d710bc70a053c335f81.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/b08e137dc66e3d47b14e34accc4312b11ce2a785/ss_b08e137dc66e3d47b14e34accc4312b11ce2a785.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/b08e137dc66e3d47b14e34accc4312b11ce2a785/ss_b08e137dc66e3d47b14e34accc4312b11ce2a785.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/baa9cf5f1c5494a9d3cfbdc204882beca69845f9/ss_baa9cf5f1c5494a9d3cfbdc204882beca69845f9.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/baa9cf5f1c5494a9d3cfbdc204882beca69845f9/ss_baa9cf5f1c5494a9d3cfbdc204882beca69845f9.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/cf19fe5d2d5f5f56ac1c4aae8a01e056ae824f6e/ss_cf19fe5d2d5f5f56ac1c4aae8a01e056ae824f6e.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/cf19fe5d2d5f5f56ac1c4aae8a01e056ae824f6e/ss_cf19fe5d2d5f5f56ac1c4aae8a01e056ae824f6e.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/be20855f0e6bdd9ee02b5427e0ad47c9461e97b8/ss_be20855f0e6bdd9ee02b5427e0ad47c9461e97b8.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/be20855f0e6bdd9ee02b5427e0ad47c9461e97b8/ss_be20855f0e6bdd9ee02b5427e0ad47c9461e97b8.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/d1d8ae8598ffbf49c50fafcc05e0479a9851e522/ss_d1d8ae8598ffbf49c50fafcc05e0479a9851e522.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/d1d8ae8598ffbf49c50fafcc05e0479a9851e522/ss_d1d8ae8598ffbf49c50fafcc05e0479a9851e522.600x338.jpg?t=1797083287"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/b8006398da91aa682afc62967e1b554a9d5b7686/ss_b8006398da91aa682afc62967e1b554a9d5b7686.1920x1080.jpg?t=1797083287",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211500/b8006398da91aa682afc62967e1b554a9d5b7686/ss_b8006398da91aa682afc62967e1b554a9d5b7686.600x338.jpg?t=1797083287"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/211500/579621101/e7800a31fdc5dd3e6c8ed17973e3e0bf8d93d524/1758786598/hls_264_master.m3u8?t=1796198043",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257205984/3da10603df600f41936f08f02f6916c7f7cdd52d/movie_600x337.jpg?t=1796198043",
+        "name": "Super Touring Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/211500/1480620855/8d32037e88510a302946e023097f9a1089399f4e/1758784308/hls_264_master.m3u8?t=1796198042",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257205969/c264204f5edd8ff9cbfe7935ca1ffc60480b6a03/movie_600x337.jpg?t=1796198042",
+        "name": "Hypercars Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/211500/750909/8c77dd18de53eaf5804c1358147e81e22de37a20/1750493608/hls_264_master.m3u8?t=1725441039",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257052316/movie.293x165.jpg?t=1725441039",
+        "name": "DTM 1995 Car Pack"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/211500",
+    "popularityScore": 10875
+  },
+  {
+    "id": "steam-206420",
+    "mode": "game",
+    "externalId": "206420",
+    "title": "Saints Row IV: Re-Elected",
+    "shortDescription": "Experience the insane antics of Saints Row IV. The Saints have gone from the Penthouse to the White House - but Earth has been invaded and it’s up to you to save it with an arsenal of superpowers and strange weapons, in the wildest open world game ever.",
+    "isFree": false,
+    "priceDisplay": "$2.99",
+    "releaseDate": "2013-08-19",
+    "releaseDateLabel": "Aug 19, 2013",
+    "rating": 8.8,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Action",
+      "Adventure"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/header.jpg?t=1764670979",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_10f32f4ca88b479648cc08a4b7af269f3cb905ca.1920x1080.jpg?t=1764670979",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_10f32f4ca88b479648cc08a4b7af269f3cb905ca.600x338.jpg?t=1764670979"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_92e54253c19f9536c3932caa7b8b581cea74e665.1920x1080.jpg?t=1764670979",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_92e54253c19f9536c3932caa7b8b581cea74e665.600x338.jpg?t=1764670979"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_3750989bb2f99fb0ab07da509441bf47f1c88c7b.1920x1080.jpg?t=1764670979",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_3750989bb2f99fb0ab07da509441bf47f1c88c7b.600x338.jpg?t=1764670979"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_34178411d350c6895c2a21554db1b0f17e1381bc.1920x1080.jpg?t=1764670979",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_34178411d350c6895c2a21554db1b0f17e1381bc.600x338.jpg?t=1764670979"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_ccb7413366f9a3eab3d7870ff8ca25aa15fa20ac.1920x1080.jpg?t=1764670979",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_ccb7413366f9a3eab3d7870ff8ca25aa15fa20ac.600x338.jpg?t=1764670979"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_c06ff90946fdc8b192023fe8309d21e8b3bf0137.1920x1080.jpg?t=1764670979",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/206420/ss_c06ff90946fdc8b192023fe8309d21e8b3bf0137.600x338.jpg?t=1764670979"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/206420/519497/450c8c3f7a892e082a7f8858eaa3eee8857b179a/1750493084/hls_264_master.m3u8?t=1670513847",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256919500/movie.293x165.jpg?t=1670513847",
+        "name": "Re-Elected Update Trailer ESRB"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/206420",
+    "popularityScore": 10810
+  },
+  {
+    "id": "steam-3097560",
+    "mode": "game",
+    "externalId": "3097560",
+    "title": "Liar's Bar",
+    "shortDescription": "Dive into this multiplayer online experience set in a sketchy bar where the games are as dangerous as the patrons. Join a table of 4 and test your skills in Liar's Dice and Liar's Deck, where lying and bluffing are key to victory. Ready for a night at Liar's Bar?",
+    "isFree": false,
+    "priceDisplay": "$3.49",
+    "releaseDate": "2024-10-02",
+    "releaseDateLabel": "Oct 2, 2024",
+    "rating": 8.9,
+    "tags": [
+      "Co-op",
+      "Funny",
+      "Horror",
+      "Online Co-Op",
+      "Casual",
+      "Indie",
+      "Simulation",
+      "Strategy",
+      "Early Access"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/43adac2409c561d6cd5d1e15b303c41bbf9a4980/header.jpg?t=1798116827",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/c60c40ba98123b4cbc6fb02184eb23bdefdaecf1/ss_c60c40ba98123b4cbc6fb02184eb23bdefdaecf1.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/c60c40ba98123b4cbc6fb02184eb23bdefdaecf1/ss_c60c40ba98123b4cbc6fb02184eb23bdefdaecf1.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/bd5a66c1045fa8d93bd329d952bffb3e6c1b01d5/ss_bd5a66c1045fa8d93bd329d952bffb3e6c1b01d5.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/bd5a66c1045fa8d93bd329d952bffb3e6c1b01d5/ss_bd5a66c1045fa8d93bd329d952bffb3e6c1b01d5.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/4da12455cb9ea3dc9c5450cfff1cb965fe937b3e/ss_4da12455cb9ea3dc9c5450cfff1cb965fe937b3e.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/4da12455cb9ea3dc9c5450cfff1cb965fe937b3e/ss_4da12455cb9ea3dc9c5450cfff1cb965fe937b3e.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/314b98119c9b61abd085cf8428eb31f36ec6153f/ss_314b98119c9b61abd085cf8428eb31f36ec6153f.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/314b98119c9b61abd085cf8428eb31f36ec6153f/ss_314b98119c9b61abd085cf8428eb31f36ec6153f.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/499a9f989e779b6096123d9c6966611bb0983193/ss_499a9f989e779b6096123d9c6966611bb0983193.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/499a9f989e779b6096123d9c6966611bb0983193/ss_499a9f989e779b6096123d9c6966611bb0983193.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/ss_0216226b59d5938a3265d877ae32925daaf78597.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/ss_0216226b59d5938a3265d877ae32925daaf78597.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/df8aa529526ee6a9d4180f7a5e254ba4de6bd346/ss_df8aa529526ee6a9d4180f7a5e254ba4de6bd346.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/df8aa529526ee6a9d4180f7a5e254ba4de6bd346/ss_df8aa529526ee6a9d4180f7a5e254ba4de6bd346.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/ss_add1e92cc5212e0fe5bbe813ebeac317b3fda56d.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/ss_add1e92cc5212e0fe5bbe813ebeac317b3fda56d.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/8288e66a60512491170479006bb1e9c78ba0f8fb/ss_8288e66a60512491170479006bb1e9c78ba0f8fb.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/8288e66a60512491170479006bb1e9c78ba0f8fb/ss_8288e66a60512491170479006bb1e9c78ba0f8fb.600x338.jpg?t=1798116827"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/ss_984feac071f3a42a8eac27c81e80dfe77dc8e2ec.1920x1080.jpg?t=1798116827",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3097560/ss_984feac071f3a42a8eac27c81e80dfe77dc8e2ec.600x338.jpg?t=1798116827"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/3097560/1060471306/c697feb76a3b55d12f03ffb74d71db8fe2209e5a/1750950245/hls_264_master.m3u8?t=1750961635",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257161835/40910f2b940d711e66c3a5031579c91a87042479/movie_600x337.jpg?t=1750961635",
+        "name": "Liar's Poker"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/3097560/754135/c7ab971eb2084eecd2fad62f7fa06904b8a75023/1750823614/hls_264_master.m3u8?t=1726652021",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257054157/movie.293x165.jpg?t=1726652021",
+        "name": "Announcement Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/3097560",
+    "popularityScore": 10808
+  },
+  {
+    "id": "steam-386940",
+    "mode": "game",
+    "externalId": "386940",
+    "title": "Ultimate Chicken Horse",
+    "shortDescription": "Ultimate Chicken Horse is a party platformer game where you build the level as you play, placing traps and hazards to screw your friends over, but trying not to screw yourself.",
+    "isFree": false,
+    "priceDisplay": "$5.24",
+    "releaseDate": "2016-03-04",
+    "releaseDateLabel": "Mar 4, 2016",
+    "rating": 9.6,
+    "tags": [
+      "Co-op",
+      "Funny",
+      "Online Co-Op",
+      "Party",
+      "Action",
+      "Casual",
+      "Indie"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/header.jpg?t=1765298731",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_37241b90656a823b63934ee996bb81efd9fc8468.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_37241b90656a823b63934ee996bb81efd9fc8468.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_808712896e499b291b913abf5cf30c736f0d6ea0.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_808712896e499b291b913abf5cf30c736f0d6ea0.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_eebaadf226741a95895e07edebab32b9416aa20b.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_eebaadf226741a95895e07edebab32b9416aa20b.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_c69d36aea0cc8e9a6168734104efdd34ef14ebd4.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_c69d36aea0cc8e9a6168734104efdd34ef14ebd4.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_686fa20defe8aef5068db8237c5c25b1ce5258f9.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_686fa20defe8aef5068db8237c5c25b1ce5258f9.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_61edb3f0e1956596523b5870279233246730f091.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_61edb3f0e1956596523b5870279233246730f091.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_0446c14aabed53206fbe493e5650d30ea73ae563.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_0446c14aabed53206fbe493e5650d30ea73ae563.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_7e7ebc6e52e020afab1e692d7355cc1402e9eb7b.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_7e7ebc6e52e020afab1e692d7355cc1402e9eb7b.600x338.jpg?t=1765298731"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_a64a14eb4daa04c1ba2c3ab6fc1625ef5cdfe19b.1920x1080.jpg?t=1765298731",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386940/ss_a64a14eb4daa04c1ba2c3ab6fc1625ef5cdfe19b.600x338.jpg?t=1765298731"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/386940/53675/840a81d7bb06ec65b2ce272294a83c6d5b752b78/1750523143/hls_264_master.m3u8?t=1692053208",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256661425/movie.293x165.jpg?t=1692053208",
+        "name": "Ultimate Chicken Horse Launch Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/386940/699537/c7d88ceb17993736ee02f85f60d6c3b0a267eef6/1750523286/hls_264_master.m3u8?t=1715620802",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257022851/movie.293x165.jpg?t=1715620802",
+        "name": "Pandamonium Update Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/386940/545485/47a6980c8f81d0092931a3cb746e8b6e6867f546/1750523285/hls_264_master.m3u8?t=1692053212",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256934213/movie.293x165.jpg?t=1692053212",
+        "name": "Shellebration Update Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/386940",
+    "popularityScore": 10805
+  },
+  {
+    "id": "steam-341800",
+    "mode": "game",
+    "externalId": "341800",
+    "title": "Keep Talking and Nobody Explodes",
+    "shortDescription": "Find yourself trapped alone in a room with a ticking time bomb. Your friends have the manual to defuse it, but they can't see the bomb, so you're going to have to talk it out – fast!",
+    "isFree": false,
+    "priceDisplay": "$4.94",
+    "releaseDate": "2015-10-08",
+    "releaseDateLabel": "Oct 8, 2015",
+    "rating": 9.7,
+    "tags": [
+      "Co-op",
+      "Funny",
+      "Horror",
+      "Party",
+      "Indie"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/header.jpg?t=1797889593",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_55f22f9996c327c281d241ed09d43c74337d7e30.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_55f22f9996c327c281d241ed09d43c74337d7e30.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_cfaf92410612fef91cde9fe27f3cdcbdcf5a1380.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_cfaf92410612fef91cde9fe27f3cdcbdcf5a1380.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_11c9963bc5d93a2c31857c94760305208fc9b023.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_11c9963bc5d93a2c31857c94760305208fc9b023.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_4c429dd69d9682727f15b87549bbee6b7a11df77.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_4c429dd69d9682727f15b87549bbee6b7a11df77.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_fef5ac6e44c7192d686b340d757b02430470630d.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_fef5ac6e44c7192d686b340d757b02430470630d.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_2a83404e46ded9a0fb5641b0d43308a570ec783e.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_2a83404e46ded9a0fb5641b0d43308a570ec783e.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_ca98fad6ae804aa8e17bab7b7843c585225a5cf6.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_ca98fad6ae804aa8e17bab7b7843c585225a5cf6.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_3eddedbf2fc00a93ef649d29cf68e7c93d0c5bf9.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_3eddedbf2fc00a93ef649d29cf68e7c93d0c5bf9.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_e8b4076ad2c30f1b18fcb8e9a7ea21b3b12fc692.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_e8b4076ad2c30f1b18fcb8e9a7ea21b3b12fc692.600x338.jpg?t=1797889593"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_6a596f16bfba54dae4b0c095e74a207cebb6e32d.1920x1080.jpg?t=1797889593",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/341800/ss_6a596f16bfba54dae4b0c095e74a207cebb6e32d.600x338.jpg?t=1797889593"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/341800/248222/4b91a997c6531281ecd4d80634eef03bcf560e22/1750512513/hls_264_master.m3u8?t=1571943664",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256764724/movie.293x165.jpg?t=1571943664",
+        "name": "Keep Talking and Nobody Explodes Main Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/341800",
+    "popularityScore": 10800
+  },
+  {
+    "id": "steam-238460",
+    "mode": "game",
+    "externalId": "238460",
+    "title": "BattleBlock Theater®",
+    "shortDescription": "Welcome to BattleBlock Theater! You’ve got no where to go but up...on stage. Play single player or co-op to free your friends and save Hatty Hattington! Jump, solve and battle your way through a mysterious theater inhabited by highly technological felines.",
+    "isFree": false,
+    "priceDisplay": "$4.49",
+    "releaseDate": "2014-05-15",
+    "releaseDateLabel": "May 15, 2014",
+    "rating": 9.7,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Action",
+      "Adventure",
+      "Casual",
+      "Indie"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/header.jpg?t=1779296698",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_b5a52d1a1db2642255f95263c0f41860e2985556.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_b5a52d1a1db2642255f95263c0f41860e2985556.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_12f325ff88e27bc6b8dd2656000737ed3fa5fb13.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_12f325ff88e27bc6b8dd2656000737ed3fa5fb13.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_c79b2cd3cb90999f98dcc45b9f35b914daa12674.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_c79b2cd3cb90999f98dcc45b9f35b914daa12674.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_924cfbd177600bb7de2c6079df019efb2fe93880.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_924cfbd177600bb7de2c6079df019efb2fe93880.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_be0bf2d71121a8e9e59bd6fb6f433d53c8b4eb3b.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_be0bf2d71121a8e9e59bd6fb6f433d53c8b4eb3b.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_bb7feef857544b25f9891690b047b8c3b11968ef.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_bb7feef857544b25f9891690b047b8c3b11968ef.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_dae5a503dbed530b2abfa2e48f524b2cc3c21613.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_dae5a503dbed530b2abfa2e48f524b2cc3c21613.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_ee6c7efe0c65b31f4d6a0f4702f1552cef5504dc.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_ee6c7efe0c65b31f4d6a0f4702f1552cef5504dc.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_0455c20f7e6ddbe808bad3a7a87cc34b7c2e9c5e.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_0455c20f7e6ddbe808bad3a7a87cc34b7c2e9c5e.600x338.jpg?t=1779296698"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_e4f99e86f9ed8adf5a22d7b89a324f8171e3f46c.1920x1080.jpg?t=1779296698",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/238460/ss_e4f99e86f9ed8adf5a22d7b89a324f8171e3f46c.600x338.jpg?t=1779296698"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/238460/539941/13f84b28c1ec479f21573f685ca292121aa6ad32/1750483385/hls_264_master.m3u8?t=1676588710",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256931064/movie.293x165.jpg?t=1676588710",
+        "name": "BattleBlock Theater - Launch Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/238460/18027/5b31ae31bf4c1211425c3ee174c804e58fa3e358/1750483379/hls_264_master.m3u8?t=1447360699",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2031288/movie.293x165.jpg?t=1447360699",
+        "name": "BattleBlock Theater Steam Announcement Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/238460/20938/09c8c8bcd2ec740cd0d8e451f8fd6568783f80d1/1750483384/hls_264_master.m3u8?t=1447361931",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2032428/movie.293x165.jpg?t=1447361931",
+        "name": "BattleBlock Theater Steam - Launch Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/238460",
+    "popularityScore": 10799
+  },
+  {
+    "id": "steam-249130",
+    "mode": "game",
+    "externalId": "249130",
+    "title": "LEGO® Marvel™ Super Heroes",
+    "shortDescription": "LEGO® Marvel™ Super Heroes features an original story crossing the entire Marvel Universe. Players take control of Iron Man, Spider-Man, the Hulk, Captain America, Wolverine and many more Marvel characters as they unite to stop Loki and a host of other Marvel villains from assembling a super-weapon capable of destroying the world.",
+    "isFree": false,
+    "priceDisplay": "$3.99",
+    "releaseDate": "2013-10-22",
+    "releaseDateLabel": "Oct 22, 2013",
+    "rating": 9.5,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Action",
+      "Adventure"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/header.jpg?t=1794607445",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_ae02f99f0c999910d7615adc299ebeb311882b8e.1920x1080.jpg?t=1794607445",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_ae02f99f0c999910d7615adc299ebeb311882b8e.600x338.jpg?t=1794607445"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_ab3a235ddbddfd740e34271a508a6afd6ff099d2.1920x1080.jpg?t=1794607445",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_ab3a235ddbddfd740e34271a508a6afd6ff099d2.600x338.jpg?t=1794607445"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_1a16e90d51f02fd022b071d00b286e71234cea4f.1920x1080.jpg?t=1794607445",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_1a16e90d51f02fd022b071d00b286e71234cea4f.600x338.jpg?t=1794607445"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_03aa85cb0f02f9631accbd3714a02d55205eb70e.1920x1080.jpg?t=1794607445",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_03aa85cb0f02f9631accbd3714a02d55205eb70e.600x338.jpg?t=1794607445"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_1d081b323a47e43e801675c7c722fc2c5e492700.1920x1080.jpg?t=1794607445",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/249130/ss_1d081b323a47e43e801675c7c722fc2c5e492700.600x338.jpg?t=1794607445"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/249130/13811/66e8e950132c67e247b9d3288f85fe9a46ef9a26/1750487618/hls_264_master.m3u8?t=1447358906",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2029507/movie.293x165.jpg?t=1447358906",
+        "name": "LEGO Marvel Super Heroes - Gamescom Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/249130",
+    "popularityScore": 10766
+  },
+  {
+    "id": "steam-335240",
+    "mode": "game",
+    "externalId": "335240",
+    "title": "Transformice",
+    "shortDescription": "Transformice is an MMO platformer about dozens of mice running to bring back the cheese! Will the almighty Shaman help you or just ruin everything? Millions of levels, hectic physics, skill trees, and more importantly... hats!",
+    "isFree": true,
+    "priceDisplay": "Free",
+    "releaseDate": "2015-01-30",
+    "releaseDateLabel": "Jan 30, 2015",
+    "rating": 8.8,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Free To Play",
+      "Indie",
+      "Massively Multiplayer"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/header.jpg?t=1684425951",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_59c6e2d7220d4ca2af4c1ee12934a8ac641794a9.1920x1080.jpg?t=1684425951",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_59c6e2d7220d4ca2af4c1ee12934a8ac641794a9.600x338.jpg?t=1684425951"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_23f0beeaf8590af346d698948f95ca694f01f0c2.1920x1080.jpg?t=1684425951",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_23f0beeaf8590af346d698948f95ca694f01f0c2.600x338.jpg?t=1684425951"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_9ed09db67a3a13a4df3e7e1e94f47b67c152f69a.1920x1080.jpg?t=1684425951",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_9ed09db67a3a13a4df3e7e1e94f47b67c152f69a.600x338.jpg?t=1684425951"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_ce92bea130f23a6a6940bf4a26ba81be4b7225a4.1920x1080.jpg?t=1684425951",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_ce92bea130f23a6a6940bf4a26ba81be4b7225a4.600x338.jpg?t=1684425951"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_4d1acae3961d6dd2a7f7c372614b4dd183753dd7.1920x1080.jpg?t=1684425951",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_4d1acae3961d6dd2a7f7c372614b4dd183753dd7.600x338.jpg?t=1684425951"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_dd7519fbd9b248042a46247b99d82ad8df0a90d5.1920x1080.jpg?t=1684425951",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/335240/ss_dd7519fbd9b248042a46247b99d82ad8df0a90d5.600x338.jpg?t=1684425951"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/335240/30204/082275bed851f750be965968deca4ba99c1b0088/1750510418/hls_264_master.m3u8?t=1447367836",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2036696/movie.293x165.jpg?t=1447367836",
+        "name": "Transformice - Steam Release Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/335240",
+    "popularityScore": 10760
+  },
+  {
+    "id": "steam-1250",
+    "mode": "game",
+    "externalId": "1250",
+    "title": "Killing Floor",
+    "shortDescription": "6-player co-op survival horror at its finest! Free updates, free special events and a ridiculous amount of fun!",
+    "isFree": false,
+    "priceDisplay": "$1.99",
+    "releaseDate": "2009-05-14",
+    "releaseDateLabel": "May 14, 2009",
+    "rating": 9.6,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Horror",
+      "Online Co-Op",
+      "Action"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/header.jpg?t=1789667388",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_8ef6aff2ca7bb5d85d0b24f7ca2bac9a71f91eb5.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_8ef6aff2ca7bb5d85d0b24f7ca2bac9a71f91eb5.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_58fd17be62eaa51a89ae878faffdc318eeae47c5.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_58fd17be62eaa51a89ae878faffdc318eeae47c5.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_2aa4fdf4e94ce829cc278ff623477b38ca91e713.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_2aa4fdf4e94ce829cc278ff623477b38ca91e713.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_4f97e4934642e537d01bf0362c29a405343a2596.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_4f97e4934642e537d01bf0362c29a405343a2596.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_4489bc4df8f9d36235b2a39e89c9ec6896fdddad.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_4489bc4df8f9d36235b2a39e89c9ec6896fdddad.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_9315559da6ae2965ccf01339f0e277fc1109b886.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_9315559da6ae2965ccf01339f0e277fc1109b886.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_5db2ea725e7868f6e970cdfdc673bc882774a740.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_5db2ea725e7868f6e970cdfdc673bc882774a740.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_8070f4cd82f86d94d7faca6259190a700d9bc27e.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_8070f4cd82f86d94d7faca6259190a700d9bc27e.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_130ad534efa8b4ec09893f824b26e3e77a1a8fc0.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_130ad534efa8b4ec09893f824b26e3e77a1a8fc0.600x338.jpg?t=1789667388"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_335239dccda08f386747dde457ec0d800e4ecfad.1920x1080.jpg?t=1789667388",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1250/ss_335239dccda08f386747dde457ec0d800e4ecfad.600x338.jpg?t=1789667388"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/1250/1890/bff2359d4493fd434a4b35f685c1b510bcb4529a/1750483898/hls_264_master.m3u8?t=1529340856",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5243/movie.jpg?t=1529340856",
+        "name": "Killing Floor Launch Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/1250/12207/37ea4dc0b27fc2a2c0ebc9c5239bdf5890095fad/1750483940/hls_264_master.m3u8?t=1529340860",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2028888/movie.293x165.jpg?t=1529340860",
+        "name": "Killing Floor Pier of Pain Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/1250",
+    "popularityScore": 10715
+  },
+  {
+    "id": "steam-261640",
+    "mode": "game",
+    "externalId": "261640",
+    "title": "Borderlands: The Pre-Sequel",
+    "shortDescription": "Launch into the Borderlands universe and shoot ‘n’ loot your way through a brand new adventure that rockets you onto Pandora’s moon in Borderlands: The Pre-Sequel!",
+    "isFree": false,
+    "priceDisplay": "$3.99",
+    "releaseDate": "2014-10-13",
+    "releaseDateLabel": "Oct 13, 2014",
+    "rating": 7.9,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Action",
+      "RPG"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/header.jpg?t=1795638477",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_d7c5a2288d1f74f0f93c27d1cd3353651625f664.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_d7c5a2288d1f74f0f93c27d1cd3353651625f664.600x338.jpg?t=1795638477"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_745fe6fcb9074caeeddbfabcef1264c36c375860.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_745fe6fcb9074caeeddbfabcef1264c36c375860.600x338.jpg?t=1795638477"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_620a08475148f81b056f36e964335b2eeba3406f.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_620a08475148f81b056f36e964335b2eeba3406f.600x338.jpg?t=1795638477"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_881d88fcc6055fcb7703673bc1815ab349c57133.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_881d88fcc6055fcb7703673bc1815ab349c57133.600x338.jpg?t=1795638477"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_96816f173442d4c22d1009355891f627af67c6ae.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_96816f173442d4c22d1009355891f627af67c6ae.600x338.jpg?t=1795638477"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_a04737488d400bf8cc140c6b1a12b0e4aaeece5b.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_a04737488d400bf8cc140c6b1a12b0e4aaeece5b.600x338.jpg?t=1795638477"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_67fccbac39b495b4b8dfeac8456dfc9955495614.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_67fccbac39b495b4b8dfeac8456dfc9955495614.600x338.jpg?t=1795638477"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_88f5b0bf52bb9238d0ff1a35b5133d70617cfb37.1920x1080.jpg?t=1795638477",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261640/ss_88f5b0bf52bb9238d0ff1a35b5133d70617cfb37.600x338.jpg?t=1795638477"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/261640/26392/7601f107e3d8fa9f076027d92f7b68f2c0fa578c/1750497839/hls_264_master.m3u8?t=1447364247",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2035009/movie.293x165.jpg?t=1447364247",
+        "name": "Launch Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/261640/25883/b4dd8628e13150d31bec9a4e11b47f2cbb61d6c0/1750497826/hls_264_master.m3u8?t=1447363979",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2034755/movie.293x165.jpg?t=1447363979",
+        "name": "Introduction by Sir Hammerlock & Mister Torgue"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/261640/25168/d8ab79509aefba86fdb7fe25db9949ee60fcd6d3/1750497816/hls_264_master.m3u8?t=1447363668",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2034481/movie.293x165.jpg?t=1447363668",
+        "name": "Pre-Order Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/261640",
+    "popularityScore": 10710
+  },
+  {
+    "id": "steam-585420",
+    "mode": "game",
+    "externalId": "585420",
+    "title": "Trailmakers",
+    "shortDescription": "Build the ultimate vehicle and explore a vast open world filled with challenges and adventure. Play solo or team up with friends in multiplayer to conquer the toughest obstacles. With a thrilling campaign mode and endless creative possibilities, Trailmakers is the ultimate sandbox for adventurers.",
+    "isFree": false,
+    "priceDisplay": "$4.99",
+    "releaseDate": "2019-09-18",
+    "releaseDateLabel": "Sep 18, 2019",
+    "rating": 9.2,
+    "tags": [
+      "Co-op",
+      "Funny",
+      "Online Co-Op",
+      "Physics",
+      "Action",
+      "Adventure",
+      "Indie",
+      "Racing",
+      "Simulation"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/007e3884b218b63a0fdcd10a278bd07e179b4db1/header.jpg?t=1796906313",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/af362eef21db14f3987060f4172ca2072a9f189b/ss_af362eef21db14f3987060f4172ca2072a9f189b.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/af362eef21db14f3987060f4172ca2072a9f189b/ss_af362eef21db14f3987060f4172ca2072a9f189b.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/18acda062d6655a6009574b98d9d0240290d08a1/ss_18acda062d6655a6009574b98d9d0240290d08a1.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/18acda062d6655a6009574b98d9d0240290d08a1/ss_18acda062d6655a6009574b98d9d0240290d08a1.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/61498b93278244fdc6be160a9544c20ddffc2023/ss_61498b93278244fdc6be160a9544c20ddffc2023.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/61498b93278244fdc6be160a9544c20ddffc2023/ss_61498b93278244fdc6be160a9544c20ddffc2023.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/e1f3f638855efe76d613605caebf30c5a7f4bc9b/ss_e1f3f638855efe76d613605caebf30c5a7f4bc9b.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/e1f3f638855efe76d613605caebf30c5a7f4bc9b/ss_e1f3f638855efe76d613605caebf30c5a7f4bc9b.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/3756542ffd2713cba303f3baa0a3adbfd1d598d2/ss_3756542ffd2713cba303f3baa0a3adbfd1d598d2.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/3756542ffd2713cba303f3baa0a3adbfd1d598d2/ss_3756542ffd2713cba303f3baa0a3adbfd1d598d2.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/42b174322109e920bfdb08b5816b258a6133f171/ss_42b174322109e920bfdb08b5816b258a6133f171.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/42b174322109e920bfdb08b5816b258a6133f171/ss_42b174322109e920bfdb08b5816b258a6133f171.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/5031d84cefd89fa934771778c99f95ba68dade93/ss_5031d84cefd89fa934771778c99f95ba68dade93.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/5031d84cefd89fa934771778c99f95ba68dade93/ss_5031d84cefd89fa934771778c99f95ba68dade93.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/0debaa6a62c19ecfb049f999bfb9860518aa664b/ss_0debaa6a62c19ecfb049f999bfb9860518aa664b.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/0debaa6a62c19ecfb049f999bfb9860518aa664b/ss_0debaa6a62c19ecfb049f999bfb9860518aa664b.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/74ce031a35c29a6a13dbf150f2e14261f411e5d9/ss_74ce031a35c29a6a13dbf150f2e14261f411e5d9.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/74ce031a35c29a6a13dbf150f2e14261f411e5d9/ss_74ce031a35c29a6a13dbf150f2e14261f411e5d9.600x338.jpg?t=1796906313"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/f2d542bf5df20f23828fdb5ff096a63f4e58ab16/ss_f2d542bf5df20f23828fdb5ff096a63f4e58ab16.1920x1080.jpg?t=1796906313",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/585420/f2d542bf5df20f23828fdb5ff096a63f4e58ab16/ss_f2d542bf5df20f23828fdb5ff096a63f4e58ab16.600x338.jpg?t=1796906313"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/585420/1516103881/d00d43315ba974553c7999741167552832f41896/1783505044/hls_264_master.m3u8?t=1783506141",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257372894/9ae71841ec7541d822c8f57f2f7258e249aabd51/movie_600x337.jpg?t=1783506141",
+        "name": "Trailmakers | PVP & Sandbox for Engineers"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/585420/238821646/ae9059b3debf1b88baadf5574f30f92728e3c1d2/1750556552/hls_264_master.m3u8?t=1777024044",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257139128/9529581164225b43f19780c3a7db9954aca4cec3/movie_600x337.jpg?t=1777024044",
+        "name": "Trailmakers Trailer 2025"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/585420/1102548012/28b4beb7d469467beabfca434655badc5773f94b/1777018277/hls_264_master.m3u8?t=1777025967",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257325554/a375bce24684882019d7b8afa6944261fc613baa/movie_600x337.jpg?t=1777025967",
+        "name": "What is Trailmakers? 2026"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/585420",
+    "popularityScore": 10709
+  },
+  {
+    "id": "steam-225840",
+    "mode": "game",
+    "externalId": "225840",
+    "title": "Sven Co-op",
+    "shortDescription": "Sven Co-op is a co-operative game originally based around Valve Software's Half-Life. In this game players must work together against computer controlled enemies and solve puzzles as a team.",
+    "isFree": true,
+    "priceDisplay": "Free",
+    "releaseDate": "2016-01-22",
+    "releaseDateLabel": "Jan 22, 2016",
+    "rating": 9.4,
+    "tags": [
+      "Co-op",
+      "Funny",
+      "Horror",
+      "Online Co-Op",
+      "Action",
+      "Casual",
+      "Indie",
+      "Free To Play"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/header.jpg?t=1794376667",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_501f2735d9ba5155c20e10faee664a21e0085b6a.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_501f2735d9ba5155c20e10faee664a21e0085b6a.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_fb39db9eef7b305d7da85e019392ab646271ed9c.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_fb39db9eef7b305d7da85e019392ab646271ed9c.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d2190f2432b98180c712cf1fd445ebdf500ca365.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d2190f2432b98180c712cf1fd445ebdf500ca365.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_60462b45bc72cbf2cb5764f00c6273dc21b1bff4.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_60462b45bc72cbf2cb5764f00c6273dc21b1bff4.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_8b20fdbce6a40afa1f3b13bf88e2af5f67e91b99.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_8b20fdbce6a40afa1f3b13bf88e2af5f67e91b99.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d21b03b755587cd53520731e49537f8f54e74b67.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_d21b03b755587cd53520731e49537f8f54e74b67.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_a3b2ff7d30b75f460f1220a8319f3ad8fff466ef.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_a3b2ff7d30b75f460f1220a8319f3ad8fff466ef.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_2f31bf8c7b38c2552ea6d8122c1f954978a431c4.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_2f31bf8c7b38c2552ea6d8122c1f954978a431c4.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_df2da293138d45876b736faa249aaf730653301c.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_df2da293138d45876b736faa249aaf730653301c.600x338.jpg?t=1794376667"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_65d9dc2e72e7364d32390d725dd5eff9112cc9d2.1920x1080.jpg?t=1794376667",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/225840/ss_65d9dc2e72e7364d32390d725dd5eff9112cc9d2.600x338.jpg?t=1794376667"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/225840/44337/ba1aa9cb4930563b728159c559cbc70dbdb0328a/1751258918/hls_264_master.m3u8?t=1453227070",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256657114/movie.293x165.jpg?t=1453227070",
+        "name": "5.0 Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/225840",
+    "popularityScore": 10691
+  },
+  {
+    "id": "steam-300",
+    "mode": "game",
+    "externalId": "300",
+    "title": "Day of Defeat: Source",
+    "shortDescription": "Valve's WWII Multiplayer Classic - Now available for Mac.",
+    "isFree": false,
+    "priceDisplay": "$1.99",
+    "releaseDate": "2010-07-12",
+    "releaseDateLabel": "Jul 12, 2010",
+    "rating": 9.1,
+    "tags": [
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Action"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/header.jpg?t=1763407002",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000023.1920x1080.jpg?t=1763407002",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000023.600x338.jpg?t=1763407002"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000042.1920x1080.jpg?t=1763407002",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000042.600x338.jpg?t=1763407002"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000043.1920x1080.jpg?t=1763407002",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000043.600x338.jpg?t=1763407002"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000044.1920x1080.jpg?t=1763407002",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000044.600x338.jpg?t=1763407002"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000045.1920x1080.jpg?t=1763407002",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/300/0000000045.600x338.jpg?t=1763407002"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/300/273/f2a418c762c12abc244116eb03a17bd11d175857/1750483918/hls_264_master.m3u8?t=1447350834",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/901/movie.jpg?t=1447350834",
+        "name": "Day of Defeat: Prelude to Victory"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/300/318/9271c1720dce850e12dfee4e7f985ba138131302/1750483884/hls_264_master.m3u8?t=1447350859",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/917/movie.jpg?t=1447350859",
+        "name": "Day of Defeat: Jagd Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/300/319/f68b98f2987e4eba70e5f40df9a5cb568d01f957/1750483891/hls_264_master.m3u8?t=1447350860",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/918/movie.jpg?t=1447350860",
+        "name": "Day of Defeat: Colmar Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/300",
+    "popularityScore": 10690
+  },
+  {
+    "id": "steam-394510",
+    "mode": "game",
+    "externalId": "394510",
+    "title": "HELLDIVERS™ Dive Harder Edition",
+    "shortDescription": "HELLDIVERS™ is a hardcore, cooperative, twin stick shooter. As part of the elite unit called the HELLDIVERS, players must work together to protect SUPER EARTH and defeat the enemies of mankind in an intense intergalactic war.",
+    "isFree": false,
+    "priceDisplay": "$3.99",
+    "releaseDate": "2015-12-07",
+    "releaseDateLabel": "Dec 7, 2015",
+    "rating": 9.1,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Action"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/header.jpg?t=1750950223",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_487d792377661b10a8ed2a5765cfcfc6893f7dbb.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_487d792377661b10a8ed2a5765cfcfc6893f7dbb.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_94349e90aae9500d3c5b7f46018540e34e7e6239.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_94349e90aae9500d3c5b7f46018540e34e7e6239.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_fbd3f7b54e52a4b4ecd361d975008b4b152dee27.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_fbd3f7b54e52a4b4ecd361d975008b4b152dee27.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_d2438b7c6cc9a59e9adbc6acddf263c025f44f75.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_d2438b7c6cc9a59e9adbc6acddf263c025f44f75.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_1e2dd538ead2a2b0920065127e49e83bc1048c88.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_1e2dd538ead2a2b0920065127e49e83bc1048c88.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_f6075b6b574caaaed53905ed75160100486f307d.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_f6075b6b574caaaed53905ed75160100486f307d.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_5c23061c02f10d4a4ac580aa5e2e7d1177e4c00c.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_5c23061c02f10d4a4ac580aa5e2e7d1177e4c00c.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_81f9d4daf96e60f4076147e91a2771c44051eedf.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_81f9d4daf96e60f4076147e91a2771c44051eedf.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_62aab7834b7539fe02a91f7fe845d94f264dcf18.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_62aab7834b7539fe02a91f7fe845d94f264dcf18.600x338.jpg?t=1750950223"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_f7dc1a3299cb614797029b0d52894849c4ceafd2.1920x1080.jpg?t=1750950223",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/394510/ss_f7dc1a3299cb614797029b0d52894849c4ceafd2.600x338.jpg?t=1750950223"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/394510/44357/548a7cf72a915f3944af54f6efcf0d7e7c83727f/1750525345/hls_264_master.m3u8?t=1449504283",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256657122/movie.293x165.jpg?t=1449504283",
+        "name": "HELLDIVERS™ Launch Trailer (Available December 2015)"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/394510",
+    "popularityScore": 10660
+  },
+  {
+    "id": "steam-41070",
+    "mode": "game",
+    "externalId": "41070",
+    "title": "Serious Sam 3: BFE",
+    "shortDescription": "Serious Sam 3: BFE is a prequel to the original indie fast action FPS and Game of the Year sensation - Serious Sam: The First Encounter!",
+    "isFree": false,
+    "priceDisplay": "$2.99",
+    "releaseDate": "2011-11-22",
+    "releaseDateLabel": "Nov 22, 2011",
+    "rating": 8.8,
+    "tags": [
+      "Co-op",
+      "Comedy",
+      "Funny",
+      "Online Co-Op",
+      "Action",
+      "Indie"
+    ],
+    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/header.jpg?t=1793703251",
+    "screenshots": [
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_7b281512d67a5220d4eef494234943771ddca71b.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_7b281512d67a5220d4eef494234943771ddca71b.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_7c27d177655d862036f028d0975a1e5b89916bda.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_7c27d177655d862036f028d0975a1e5b89916bda.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_63713b15a386bfe26f9d363f14b77cfe9ef4104f.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_63713b15a386bfe26f9d363f14b77cfe9ef4104f.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_2f3400682e6387d3a1f14ead5b8598013be3e791.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_2f3400682e6387d3a1f14ead5b8598013be3e791.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_fbcbf87ac76aaad5f9a6948cd2ec055b0d0d18d1.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_fbcbf87ac76aaad5f9a6948cd2ec055b0d0d18d1.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_ddfc10669e8c4fc401b1252343bc5b9d1ca458ce.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_ddfc10669e8c4fc401b1252343bc5b9d1ca458ce.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_bc5d5bab949346b0e1511e2b4e1d5eb536c3d57e.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_bc5d5bab949346b0e1511e2b4e1d5eb536c3d57e.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_4ad3d5a2123c1e02d308a5c01f2857ece55ee12a.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_4ad3d5a2123c1e02d308a5c01f2857ece55ee12a.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_02c659fad6a20d4c5e31d308cbf8a3809bc1b8b9.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_02c659fad6a20d4c5e31d308cbf8a3809bc1b8b9.600x338.jpg?t=1793703251"
+      },
+      {
+        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_d4674370a08e3325f22a29f2e9fcbdf94e50c2da.1920x1080.jpg?t=1793703251",
+        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/41070/ss_d4674370a08e3325f22a29f2e9fcbdf94e50c2da.600x338.jpg?t=1793703251"
+      }
+    ],
+    "trailers": [
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/41070/6390/b39e0537ac8f31a70b7d960581e80c95aa935f0e/1751246326/hls_264_master.m3u8?t=1447355067",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/81294/movie.293x165.jpg?t=1447355067",
+        "name": "Serious Sam 3: BFE Launch Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/41070/5238/438712190130fe1af3e4b252018bdb11b173fbc9/1751246322/hls_264_master.m3u8?t=1447354293",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/80888/movie.293x165.jpg?t=1447354293",
+        "name": "Serious Sam 3 BFE Teaser Trailer"
+      },
+      {
+        "type": "steam",
+        "url": "https://video.akamai.steamstatic.com/store_trailers/41070/5488/60103eec261d38473959077a579ca8ce9f9ffd39/1751246323/hls_264_master.m3u8?t=1447354455",
+        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/80959/movie.293x165.jpg?t=1447354455",
+        "name": "Serious Sam 3: Headless Kamikaze Trailer"
+      }
+    ],
+    "storeUrl": "https://store.steampowered.com/app/41070",
+    "popularityScore": 10627
   },
   {
     "id": "steam-2406770",
@@ -3873,89 +4055,6 @@
     ],
     "storeUrl": "https://store.steampowered.com/app/2406770",
     "popularityScore": 10537
-  },
-  {
-    "id": "steam-1086940",
-    "mode": "game",
-    "externalId": "1086940",
-    "title": "Baldur's Gate 3",
-    "shortDescription": "Baldur’s Gate 3 is a story-rich, party-based RPG set in the universe of Dungeons &amp; Dragons, where your choices shape a tale of fellowship and betrayal, survival and sacrifice, and the lure of absolute power.",
-    "isFree": false,
-    "priceDisplay": "$38.99",
-    "releaseDate": "2023-08-03",
-    "releaseDateLabel": "Aug 3, 2023",
-    "rating": 9.7,
-    "tags": [
-      "Online Co-Op",
-      "Adventure",
-      "RPG",
-      "Strategy"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1797422384",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_c73bc54415178c07fef85f54ee26621728c77504.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_c73bc54415178c07fef85f54ee26621728c77504.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_73d93bea842b93914d966622104dcb8c0f42972b.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_73d93bea842b93914d966622104dcb8c0f42972b.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_cf936d31061b58e98e0c646aee00e6030c410cda.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_cf936d31061b58e98e0c646aee00e6030c410cda.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_b6a6ee6e046426d08ceea7a4506a1b5f44181543.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_b6a6ee6e046426d08ceea7a4506a1b5f44181543.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_6b8faba0f6831a406ce015648958da9612d14dbb.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_6b8faba0f6831a406ce015648958da9612d14dbb.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_8fc5eba770b4a1639b31666908bdd2bbc1aa2ae4.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_8fc5eba770b4a1639b31666908bdd2bbc1aa2ae4.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_31c13d137706fb4d9a4210513274a3ed9c3c7c96.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_31c13d137706fb4d9a4210513274a3ed9c3c7c96.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_0efa1a469a37beeb4fd0cb8e16dc99bd36357dc4.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_0efa1a469a37beeb4fd0cb8e16dc99bd36357dc4.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_387896248b42a15239a9256844b3e4bff72fbc2a.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_387896248b42a15239a9256844b3e4bff72fbc2a.600x338.jpg?t=1797422384"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_44d30da9c3e4622b46f2978e89bda0515856eaf4.1920x1080.jpg?t=1797422384",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/ss_44d30da9c3e4622b46f2978e89bda0515856eaf4.600x338.jpg?t=1797422384"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/1086940/637951/59ca25b847b0e471638d1e2474acf71b068d57f0/1750615003/hls_264_master.m3u8?t=1797422383",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256987424/b0e79681bb96e55c73a780d9be64735d77f8e77e/movie_600x337.jpg?t=1797422383",
-        "name": "Baldur's Gate 3 - Accolades Trailer"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/1086940/593544/008e33be9c000c5fdb38e630f13b1d5917d4561d/1750615002/hls_264_master.m3u8?t=1695393579",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256961600/movie.293x165.jpg?t=1695393579",
-        "name": "Baldur's Gate 3 - Launch Trailer"
-      },
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/1086940/586640/b3d5692dc27af2874f96d23ff281523f26bd5476/1750614981/hls_264_master.m3u8?t=1692294107",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/256957679/movie.293x165.jpg?t=1692294107",
-        "name": "Baldur's Gate 3 - Release Teaser"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/1086940",
-    "popularityScore": 8333
   },
   {
     "id": "steam-1245620",
@@ -4117,73 +4216,6 @@
     ],
     "storeUrl": "https://store.steampowered.com/app/1203620",
     "popularityScore": 7865
-  },
-  {
-    "id": "steam-2215430",
-    "mode": "game",
-    "externalId": "2215430",
-    "title": "Ghost of Tsushima DIRECTOR'S CUT",
-    "shortDescription": "A storm is coming. Venture into the complete Ghost of Tsushima DIRECTOR’S CUT on PC; forge your own path through this open-world action adventure and uncover its hidden wonders. Brought to you by Sucker Punch Productions, Nixxes Software and PlayStation Studios.",
-    "isFree": false,
-    "priceDisplay": "$29.99",
-    "releaseDate": "2024-05-16",
-    "releaseDateLabel": "May 16, 2024",
-    "rating": 9.4,
-    "tags": [
-      "Co-op",
-      "Online Co-Op",
-      "Action",
-      "Adventure"
-    ],
-    "headerImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg?t=1763409398",
-    "screenshots": [
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_51eb1a47a41271abb0aa781de576f704d95b601b.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_51eb1a47a41271abb0aa781de576f704d95b601b.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_d60e16422fc1605181e0fedee3e2cfc1e02c750e.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_d60e16422fc1605181e0fedee3e2cfc1e02c750e.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_11409331d57966ef193d66ffcded569d02a4e034.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_11409331d57966ef193d66ffcded569d02a4e034.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_bd593bab36968778b95ed4a1a12ec82d2350d351.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_bd593bab36968778b95ed4a1a12ec82d2350d351.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_63cc7ea967bf808c73129792d9ae8e3fdb2962bf.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_63cc7ea967bf808c73129792d9ae8e3fdb2962bf.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_b94e296457324be29466facc1fd93a91b6189a9b.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_b94e296457324be29466facc1fd93a91b6189a9b.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_21d0dcbd4c37f7d3fadfafad3c6cd729d616ec7d.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_21d0dcbd4c37f7d3fadfafad3c6cd729d616ec7d.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_461f13ee2717ddf401e2c0c2320d8e847935e65b.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_461f13ee2717ddf401e2c0c2320d8e847935e65b.600x338.jpg?t=1763409398"
-      },
-      {
-        "full": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_4fe2e0938135765483d8ee5942be5562d8f31912.1920x1080.jpg?t=1763409398",
-        "thumb": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_4fe2e0938135765483d8ee5942be5562d8f31912.600x338.jpg?t=1763409398"
-      }
-    ],
-    "trailers": [
-      {
-        "type": "steam",
-        "url": "https://video.akamai.steamstatic.com/store_trailers/2215430/698141/03040bb2f64897340d437089399b9815d399e2e2/1750809557/hls_264_master.m3u8?t=1716411558",
-        "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257022043/movie.293x165.jpg?t=1716411558",
-        "name": "Launch Trailer (EN-US)"
-      }
-    ],
-    "storeUrl": "https://store.steampowered.com/app/2215430",
-    "popularityScore": 7741
   },
   {
     "id": "steam-5561670",
