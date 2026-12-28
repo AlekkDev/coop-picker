@@ -470,6 +470,19 @@
       }
     }
 
+  
+    html {
+      scroll-padding-top: 88px;
+      scroll-behavior: smooth;
+    }
+    section[id], h2[id], h3[id] {
+      scroll-margin-top: 88px;
+    }
+    .topbar-actions, .topbar a, .topbar button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
   </style>
 </head>
 <body>
@@ -491,7 +504,11 @@
     <a class="btn" href="./">Open app</a>
     <a class="btn" id="btn-pdf-link" href="./how-it-works.pdf">Download PDF</a>
     <button class="btn btn-amber" type="button" onclick="window.print()">Print / Save PDF</button>
-  </nav>
+  
+          <a href="#deep-dive-lobby">Deep Dive: Lobby System</a>
+          <a href="#deep-dive-backend">Deep Dive: Workers &amp; Security</a>
+          <a href="#deep-dive-frontend">Deep Dive: Frontend Stack</a>
+        </nav>
 </header>
 
 <div class="shell">
@@ -1721,7 +1738,1365 @@
       <p>Friendslop Time! architecture and codebase guide. Source, migrations, worker, and sync scripts live in the same repository as the web app. Run the Print / Save PDF button in the top bar to export this document.</p>
     </footer>
 
-  </main>
+  
+<section id="deep-dive-lobby">
+  <h2>9. Deep Dive: How the Multiplayer Lobby System Really Works</h2>
+
+  <p>
+    This chapter is for the developer who wants to stop treating the lobby like a black box and actually
+    <em>understand</em> every moving part. By the end, you will be able to read any file in
+    <code>src/lib/lobby.ts</code> and <code>src/hooks/useLobby.ts</code> and know exactly <em>why</em> each
+    line exists. We will cover identity without accounts, the difference between HTTP and WebSockets,
+    optimistic UI with rollback, and the deterministic math that keeps every browser in sync without a
+    central game server.
+  </p>
+
+  <h3>9.1 Identity Without Accounts: <code>localStorage</code> vs <code>sessionStorage</code></h3>
+
+  <p>
+    Friendslop Time has <strong>no login screen</strong>. Nobody makes an account, nobody types a password.
+    Instead, your browser IS your identity. The very first thing the app does on load is call
+    <code>getPlayerId()</code>:
+  </p>
+
+  <pre><code>// src/lib/identity.ts
+export function getPlayerId(): string {
+  const KEY = "friendslop:playerId";
+  let id = localStorage.getItem(KEY);
+  if (!id) {
+    id = crypto.randomUUID();   // e.g. "9f3c1a2e-4b7d-4f2a-9c1e-6a8b0d3f7e21"
+    localStorage.setItem(KEY, id);
+  }
+  return id;
+}</code></pre>
+
+  <p>
+    This generates a random <strong>UUID</strong> exactly once and stores it in
+    <strong><code>localStorage</code></strong>. Because <code>localStorage</code> persists across page refreshes,
+    tab closes, and even browser restarts, that UUID stays the same forever on this device. That matters because
+    all votes, lobby ownership, pause attribution (<code>pausedBy</code>), and skip votes are keyed by this ID.
+    If the ID changed on every reload, the server would treat you as a brand new stranger every time you refreshed.
+  </p>
+
+  <p>
+    So why does the app use two different web storage APIs? They solve two very different lifetimes:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Storage</th><th>Lifetime</th><th>What Friendslop stores here</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>localStorage</code></td>
+        <td>Forever (until cleared)</td>
+        <td><code>playerId</code>, saved <code>displayName</code>, saved <code>avatar</code> emoji, saved <code>avatarColor</code></td>
+        <td>Remembers <em>who you are</em>. Come back tomorrow, and your goofy avatar is already pre-filled.</td>
+      </tr>
+      <tr>
+        <td><code>sessionStorage</code></td>
+        <td>This tab, until closed</td>
+        <td>A flag like <code>friendslop:profileConfirmed:CODE</code> = <code>"true"</code></td>
+        <td>Remembers whether you already walked through the <strong>Entry Customization Gate</strong> for this specific room tab.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Here is the crucial UX trick. When you click a Discord link like
+    <code>https://friendslop.time/room/AB12</code>, you should <strong>always</strong> see the Entry Customization
+    Gate first: a modal showing your saved name and avatar, pre-filled, where you press <strong>Join</strong>.
+    You do not want to be dumped straight into the lobby as a disembodied UUID before you get a chance to
+    type your name or switch your avatar.
+  </p>
+
+  <p>
+    <code>sessionStorage</code> makes that possible. On page load the app checks
+    <code>sessionStorage.getItem("friendslop:profileConfirmed:AB12")</code>. If it is <em>not</em> set, the gate
+    appears (pre-filled from <code>localStorage</code>). When you confirm, the app sets that flag. Now
+    <strong>refreshing the tab</strong> keeps you inside the room without re-prompting, because the flag survives
+    reloads within the same tab. But <strong>opening a fresh link in a new tab</strong> starts a new
+    <code>sessionStorage</code>, so the gate appears again. That is exactly the behavior we want.
+  </p>
+
+  <div class="callout callout-note">
+    <strong>Rule of thumb:</strong> <code>localStorage</code> = "my identity as a human" (long-lived).
+    <code>sessionStorage</code> = "what I am doing in this tab right now" (ephemeral).
+  </div>
+
+  <h3>9.2 HTTP REST vs WebSockets: How Supabase Realtime Actually Connects</h3>
+
+  <p>
+    A common confusion is thinking "Supabase Realtime" replaces all database access. It does not. Friendslop
+    Time uses <strong>two complementary transports</strong> and they do completely different jobs.
+  </p>
+
+  <h4>One-shot HTTP calls (the "verbs")</h4>
+
+  <p>
+    These are ordinary request/response HTTP calls. The browser sends a message, the server answers once, and
+    the connection is done. They are used for <strong>writes</strong> and <strong>intentional actions</strong>:
+  </p>
+
+  <ul>
+    <li><code>createLobby()</code>: inserts a new row into the <code>lobbies</code> table and returns its generated 4-character code.</li>
+    <li><code>updateLobby(filters)</code>: updates the settings JSON (timer duration, rotation, collection toggles).</li>
+    <li><code>toggleVote(gameId)</code>: upserts or deletes a row in <code>lobby_votes</code>.</li>
+    <li><code>kickPlayer()</code>, <code>startGame()</code>, <code>skipVote()</code>: every user-initiated command.</li>
+  </ul>
+
+  <p>
+    HTTP is the right tool here because these are <strong>discrete transactions</strong>. You want to know if the
+    write succeeded (so you can roll back optimistic UI, see section 9.3). You do not want a permanent channel
+    just to change one setting.
+  </p>
+
+  <h4>The persistent WebSocket channel (the "nervous system")</h4>
+
+  <p>
+    <code>subscribeToLobby(code)</code> opens a <strong>single long-lived WebSocket</strong> and subscribes to a
+    named channel: <code>lobby:CODE</code> (for example <code>lobby:AB12</code>). This socket stays open for the
+    entire time you are in the room. Over that one connection, Supabase multiplexes <strong>two distinct
+    realtime streams</strong>:
+  </p>
+
+  <ol>
+    <li>
+      <strong>Postgres Changes.</strong> The server watches specific tables and pushes a message to your socket
+      whenever a matching row changes. Friendslop subscribes to:
+      <ul>
+        <li><code>lobbies</code> with a server-side filter <code>code=eq.AB12</code></li>
+        <li><code>lobby_votes</code> with the same filter</li>
+      </ul>
+      When <em>any</em> player runs <code>toggleVote()</code> or <code>updateLobby()</code>, Postgres fires a change
+      event, and Supabase Realtime broadcasts that row to <strong>every connected socket</strong> in
+      <code>lobby:AB12</code>. This is a pub/sub fan-out: one write becomes many pushes. Your React state updates
+      from the pushed payload, so every browser sees the same vote count within a few milliseconds.
+    </li>
+    <li>
+      <strong>Presence.</strong> Presence is <em>ephemeral</em>: it never touches the database. It is in-memory
+      state held on the realtime server for as long as a socket is connected. Each client announces its own
+      presence payload (for example <code>{ playerId, displayName, avatar, avatarColor, ready: true }</code>).
+      The server keeps a roster of everyone currently connected to <code>lobby:AB12</code> and pushes the full
+      roster whenever anything changes. The beauty of Presence is <strong>automatic cleanup</strong>: when
+      someone closes their tab, the socket drops, and the server removes them from the roster and notifies the
+      rest. No heartbeat cron job, no "leave room" button required. This powers the online avatar strip, the
+      green <code>ready</code> checkmarks, and the <code>onlineCount</code> used by skip consensus (section 9.4).
+    </li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr><th>Transport</th><th>Direction</th><th>Lifetime</th><th>Used for</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>HTTP</td>
+        <td>Request then response</td>
+        <td>One round trip</td>
+        <td>Commands and writes: <code>createLobby</code>, <code>toggleVote</code>, <code>updateLobby</code></td>
+      </tr>
+      <tr>
+        <td>WebSocket (Postgres Changes)</td>
+        <td>Server pushes to all clients</td>
+        <td>Whole session</td>
+        <td>Syncing durable DB state: lobby settings, votes, timer fields, player rows</td>
+      </tr>
+      <tr>
+        <td>WebSocket (Presence)</td>
+        <td>Server pushes roster to all clients</td>
+        <td>Whole session (auto-cleaned)</td>
+        <td>Who is online right now, avatars, <code>ready</code> status, <code>onlineCount</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>9.3 Optimistic UI Updates and Rollback</h3>
+
+  <p>
+    If every click on <strong>Like</strong> waited for a full HTTP round trip and a WebSocket broadcast before the
+    heart lit up, the app would feel laggy. Our rule: <strong>the UI reacts at 0 milliseconds, and the network
+    catches up</strong>. This is called an optimistic update, and it is safe only if we can undo it when something
+    goes wrong. Here is the millisecond-by-millisecond trace when you click Like on a game:
+  </p>
+
+  <ol>
+    <li>
+      <strong>0 ms, optimistic local state.</strong> The click handler immediately flips the vote in React
+      state: the game's vote count goes up by one and the heart turns amber. The browser repaints almost
+      instantly. No spinner, no waiting.
+    </li>
+    <li>
+      <strong>~1 ms, fire and forget.</strong> The handler kicks off
+      <code>await toggleVote(lobbyCode, gameId)</code>. If you had not voted yet, this performs an
+      <strong>upsert</strong> into <code>lobby_votes</code> keyed on
+      <code>(lobby_code, game_id, player_id)</code>. If you had already voted, it performs a
+      <strong>delete</strong> instead. Upsert-or-delete in one call makes the toggle idempotent from the UI's point
+      of view.
+    </li>
+    <li>
+      <strong>~20 to 80 ms, Postgres commits.</strong> The row write lands. Postgres emits a change event.
+    </li>
+    <li>
+      <strong>~80 to 150 ms, WebSocket broadcast.</strong> Supabase Realtime pushes the row change to every socket
+      in <code>lobby:AB12</code>. The local client receives its own echo and confirms its optimistic guess was
+      correct; other clients update their counts from the pushed payload.
+    </li>
+    <li>
+      <strong>On failure, rollback.</strong> If <code>toggleVote()</code> rejects (network dropped, RLS rejection,
+      validation error), the <code>catch</code> block does not guess. It calls
+      <code>const fresh = await getLobbyVotes(code)</code> and replaces local vote state with the authoritative
+      snapshot. The UI snaps back to the truth. No phantom votes are left behind.
+    </li>
+  </ol>
+
+  <p>
+    Why refetch instead of "decrement by one"? Because a blind decrement is fragile: maybe someone else toggled a
+    vote in the same window, or a retry happened. Refetching from the source of truth is one extra round trip but
+    guarantees convergence. Optimistic for speed, authoritative refetch for correctness.
+  </p>
+
+  <h3>9.4 Synced Timer Math, Pause Attribution, Skip Consensus, and Leader Election</h3>
+
+  <p>
+    This is the heart of the app: how 2, 3, or 4 browsers stay perfectly in sync on a countdown without a game
+    server pulsing messages every second.
+  </p>
+
+  <h4>What the timer state looks like</h4>
+
+  <p>
+    All carousel timing lives in a single JSON column, <code>lobbies.filters.carousel</code>. Here is a real
+    example while the timer is paused at 18 seconds remaining:
+  </p>
+
+  <pre><code>{
+  "carousel": {
+    "turnStartedAt": "2025-01-14T21:03:07.482Z",
+    "durationSec": 30,
+    "paused": true,
+    "pausedRemainingSec": 18,
+    "pausedBy": "9f3c1a2e-4b7d-4f2a-9c1e-6a8b0d3f7e21",
+    "skipVoterIds": ["b2d4...", "9f3c..."]
+  }
+}</code></pre>
+
+  <p>
+    Each field has one job:
+  </p>
+  <ul>
+    <li><code>turnStartedAt</code>: an ISO timestamp of when the current turn began.</li>
+    <li><code>durationSec</code>: how many seconds this turn should last.</li>
+    <li><code>paused</code>: boolean, is the clock frozen.</li>
+    <li><code>pausedRemainingSec</code>: exact seconds left at the moment pause was pressed.</li>
+    <li><code>pausedBy</code>: the <code>playerId</code> who hit pause, so everyone can see "Paused by Alex" in orange.</li>
+    <li><code>skipVoterIds</code>: the array of players who have voted to skip this game.</li>
+  </ul>
+
+  <h4>The countdown formula: timestamps beat ticking packets</h4>
+
+  <p>
+    Every browser runs a <code>setInterval</code> at <strong>250 ms</strong>. On each tick it computes the
+    remaining time from the timestamp:
+  </p>
+
+  <pre><code>const startedAtMs = Date.parse(carousel.turnStartedAt);
+const elapsedSec  = (Date.now() - startedAtMs) / 1000;
+const remaining   = Math.ceil(carousel.durationSec - elapsedSec);
+// clamp to 0 so the display never shows a negative number
+const display = Math.max(0, remaining);</code></pre>
+
+  <p>
+    Why this design is superior to sending an "update" packet every second: a network timer packet is a
+    guaranteed source of drift and latency. If the host sends <code>remaining = 20</code> but it arrives 300 ms
+    late, clients render stale numbers and disagree. With a shared timestamp, the only thing that travels the
+    wire is a single write when the turn starts (or resumes). After that, every browser derives the same value
+    locally from its own wall clock. The 250 ms polling interval gives a smooth countdown, and <code>Math.ceil</code>
+    makes it hit <code>30</code> immediately and tick down to <code>0</code> cleanly. Drift between machines is
+    bounded only by clock skew, which for synced desktop clocks is small.
+  </p>
+
+  <h4>Pause and resume without losing precision</h4>
+
+  <p>
+    Pressing <strong>Pause</strong> must not just set a boolean; it must remember exactly how much time was left,
+    because wall-clock time keeps moving while paused. The pause handler:
+  </p>
+
+  <pre><code>async function pauseTurn(by: string) {
+  const remaining = Math.max(
+    0,
+    Math.ceil(
+      carousel.durationSec -
+      (Date.now() - Date.parse(carousel.turnStartedAt)) / 1000
+    )
+  );
+  await updateLobby({ carousel: {
+    ...carousel,
+    paused: true,
+    pausedRemainingSec: remaining,
+    pausedBy: by
+  }});
+}</code></pre>
+
+  <p>
+    When paused, the UI does not run the countdown formula; it simply displays
+    <code>pausedRemainingSec</code>. Resuming re-anchors the clock to "now" and treats the remaining time as the
+    new full duration:
+  </p>
+
+  <pre><code>async function resumeTurn() {
+  await updateLobby({ carousel: {
+    ...carousel,
+    paused: false,
+    turnStartedAt: new Date().toISOString(),
+    durationSec: carousel.pausedRemainingSec,
+    pausedBy: null
+  }});
+}</code></pre>
+
+  <p>
+    That is the whole trick: <strong>reset the origin timestamp, fold the leftover into the duration</strong>. The
+    countdown formula works unchanged, and the displayed number never jumps.
+  </p>
+
+  <h4>Skip consensus: how many "skip" votes are enough?</h4>
+
+  <p>
+    A single person should not be able to nuke a game the whole group is enjoying. So skip requires a
+    <strong>majority</strong> of currently online players:
+  </p>
+
+  <pre><code>const skipThreshold = Math.floor(onlineCount / 2) + 1;</code></pre>
+
+  <p>
+    Trace it for each lobby size:
+  </p>
+  <ul>
+    <li><strong>2 online:</strong> <code>Math.floor(2 / 2) + 1 = 1 + 1 = 2</code>. Both players must agree.</li>
+    <li><strong>3 online:</strong> <code>Math.floor(3 / 2) + 1 = 1 + 1 = 2</code>. Two of three.</li>
+    <li><strong>4 online:</strong> <code>Math.floor(4 / 2) + 1 = 2 + 1 = 3</code>. Three of four.</li>
+  </ul>
+
+  <p>
+    The counter shown on the button reads <code>skipVoterIds.length / skipThreshold</code>, so players literally
+    watch <strong>1/2</strong> turn into <strong>2/2</strong> as a friend clicks. When
+    <code>skipVoterIds.length &gt;= skipThreshold</code>, the game is skipped.
+  </p>
+
+  <h4>Leader election: why only one browser advances the game</h4>
+
+  <p>
+    Here is a subtle bug that destroys naive realtime apps: when the timer hits zero, <strong>every</strong>
+    browser notices at the same instant and tries to "advance to the next game." With 4 players, that is 4
+    <code>updateLobby</code> writes and potentially 4 skipped games. The same race happens when skip consensus is
+    reached.
+
+    The fix is <strong>deterministic leader election</strong>. Every browser computes the same sorted list of
+    online player IDs and checks whether it is first:
+  </p>
+
+  <pre><code>const sortedPlayerIds = onlinePlayers.map(p =&gt; p.playerId).sort();
+const isLeader = sortedPlayerIds[0] === myPlayerId;
+
+if (remaining &lt;= 0 &amp;&amp; isLeader) {
+  await advanceCarousel();   // only the lexicographically smallest ID acts
+}</code></pre>
+
+  <p>
+    Because <code>Array.prototype.sort()</code> on identical string sets is deterministic, every browser agrees
+    on the winner. No election messages are exchanged; the election is a pure function of shared state. If the
+    leader disconnects, Presence updates the roster, the sort reshuffles, and a new leader emerges automatically.
+    This is the same principle as "lowest ID wins" leader election in distributed systems, scaled down to a
+    game night for four friends.
+  </p>
+
+  <h3>9.5 The Full Picture: A 2-Player Millisecond Timeline</h3>
+
+  <p>
+    Let us put every concept together. Two players, Alex (browser A) and Blair (browser B), are looking at the
+    same game. Alex clicks <strong>Like</strong>. The diagram below maps out what happens across both browsers and
+    the Supabase backend.
+  </p>
+
+  <svg viewBox="0 0 760 240" width="100%" role="img" aria-label="Two player millisecond timeline showing optimistic UI update, Postgres write, WebSocket broadcast, and leader advancing the carousel">
+    <rect x="0" y="0" width="760" height="240" fill="#0E0F12" rx="8"/>
+    <!-- Lane labels -->
+    <text x="16" y="58" fill="#9CA3AF" font-size="12" font-family="monospace">Browser A</text>
+    <text x="16" y="118" fill="#9CA3AF" font-size="12" font-family="monospace">Supabase</text>
+    <text x="16" y="178" fill="#9CA3AF" font-size="12" font-family="monospace">Browser B</text>
+    <!-- Lanes -->
+    <line x1="90" y1="54" x2="744" y2="54" stroke="#2A2E37" stroke-width="1"/>
+    <line x1="90" y1="114" x2="744" y2="114" stroke="#2A2E37" stroke-width="1"/>
+    <line x1="90" y1="174" x2="744" y2="174" stroke="#2A2E37" stroke-width="1"/>
+
+    <!-- 0ms: Optimistic -->
+    <circle cx="120" cy="54" r="7" fill="#F5A524"/>
+    <text x="104" y="30" fill="#F3F4F6" font-size="11" font-family="monospace">0ms</text>
+    <text x="90" y="86" fill="#F5A524" font-size="11" font-family="monospace">Click Like</text>
+    <text x="90" y="100" fill="#9CA3AF" font-size="10" font-family="monospace">optimistic state</text>
+
+    <!-- Arrow A to Supabase: Postgres write -->
+    <line x1="128" y1="58" x2="330" y2="108" stroke="#60A5FA" stroke-width="1.5"/>
+    <polygon points="330,108 320,104 322,96" fill="#60A5FA"/>
+    <text x="200" y="90" fill="#60A5FA" font-size="10" font-family="monospace">toggleVote() HTTP</text>
+
+    <!-- Postgres write point -->
+    <circle cx="340" cy="114" r="7" fill="#60A5FA"/>
+    <text x="300" y="150" fill="#60A5FA" font-size="11" font-family="monospace">INSERT lobby_votes</text>
+
+    <!-- Broadcast to A and B -->
+    <line x1="348" y1="110" x2="520" y2="60" stroke="#34D399" stroke-width="1.5"/>
+    <polygon points="520,60 510,60 512,52" fill="#34D399"/>
+    <line x1="348" y1="118" x2="520" y2="170" stroke="#34D399" stroke-width="1.5"/>
+    <polygon points="520,170 512,178 510,170" fill="#34D399"/>
+    <text x="380" y="132" fill="#34D399" font-size="10" font-family="monospace">WebSocket lobby:CODE broadcast</text>
+
+    <!-- 1.5s all voted on both browsers -->
+    <circle cx="560" cy="54" r="7" fill="#F5A524"/>
+    <text x="532" y="30" fill="#F3F4F6" font-size="11" font-family="monospace">~150ms</text>
+    <text x="528" y="86" fill="#F5A524" font-size="11" font-family="monospace">All Voted 1/2</text>
+    <circle cx="560" cy="174" r="7" fill="#34D399"/>
+    <text x="528" y="206" fill="#34D399" font-size="11" font-family="monospace">All Voted 2/2</text>
+
+    <!-- Leader advances -->
+    <line x1="588" y1="54" x2="700" y2="54" stroke="#F87171" stroke-width="1.5"/>
+    <polygon points="700,54 690,50 690,58" fill="#F87171"/>
+    <circle cx="712" cy="54" r="7" fill="#F87171"/>
+    <text x="620" y="30" fill="#F3F4F6" font-size="11" font-family="monospace">Leader Advances</text>
+    <text x="604" y="86" fill="#F87171" font-size="10" font-family="monospace">sortedIds[0] acts</text>
+    <text x="604" y="100" fill="#9CA3AF" font-size="10" font-family="monospace">turnStartedAt = now</text>
+  </svg>
+
+  <p>
+    Read the diagram in order: Alex's click updates his own screen at 0 ms (amber dot), the HTTP
+    <code>toggleVote()</code> write lands in Postgres (blue dot), and the WebSocket fans the row change out to
+    both browsers (green arrows). Both browsers converge on the same vote state. When the votes reach consensus,
+    only the elected leader calls <code>advanceCarousel()</code> and writes a fresh <code>turnStartedAt</code>,
+    resetting everyone's local countdown in lockstep.
+  </p>
+
+  <div class="callout callout-note">
+    <strong>Takeaway:</strong> Identity is browser-local, durable state (settings) travels over HTTP, live state
+    (rows and presence) travels over one WebSocket, the UI guesses optimistically and self-corrects, and time is
+    derived from shared timestamps so nobody needs a stopwatch packet every second. Master those four ideas and
+    you have mastered the lobby.
+  </div>
+</section>
+
+<section id="deep-dive-backend">
+  <h2>10. Deep Dive: Serverless Workers, Ed25519 Crypto, &amp; Postgres Security</h2>
+
+  <p>
+    Friendslop Time! has no bot host to babysit, no database user to sign in with, and no API secret stored in your browser.
+    Everything that usually requires a server, a login, and a rotating credential is replaced by three small, boring, verifiable ideas:
+    an edge Worker that runs only when a request arrives, a cryptographic signature that proves a request really came from Discord,
+    and a Postgres database that enforces its own rules even when the client is a liar. This section walks through all three.
+  </p>
+
+  <h3>10.1 Cloudflare Workers: Why a V8 Isolate Beats a 24/7 Bot Server</h3>
+
+  <p>
+    The traditional architecture for a Discord bot looks like this: you rent a small server (or a container) and keep it running constantly.
+    That process opens a WebSocket connection to Discord's gateway, listens for events, and stays connected around the clock.
+    It works, but the cost model is brutal for a game that only gets used on Friday night: you pay for 168 hours of uptime to serve maybe two hours of traffic,
+    and if the process crashes at 2 a.m., nobody notices until the next friend group tries to play.
+  </p>
+
+  <p>
+    Friendslop Time! takes the HTTP interaction route instead. Instead of a persistent socket, Discord sends an HTTPS <code>POST</code> to a public URL
+    each time a slash command is used. That URL is served by a <strong>Cloudflare Worker</strong>. The differences matter:
+  </p>
+
+  <div class="diagram">
+<pre>
+                    TRADITIONAL GATEWAY BOT               FRIENDSLOP WORKER
+                    -----------------------               ------------------
+Connection          One long-lived WebSocket              One HTTPS POST per command
+Uptime needed       24/7 (process must stay alive)        None (nothing runs while idle)
+Idle cost           Full server rental                    $0.00 (zero requests, zero cost)
+Cold start          n/a, always warm                      Milliseconds (V8 isolate reuse)
+Scaling             One shard, one process                Automatic, every edge PoP
+Region              One datacenter                        Nearest edge location to Discord
+</pre>
+  </div>
+
+  <p>
+    The engine underneath is not a container and not a Node.js process. Cloudflare Workers run your JavaScript inside a
+    <strong>V8 isolate</strong>, which is the same lightweight sandbox that Chrome uses to run one tab of JavaScript.
+    An isolate is roughly a single executable context: it holds your compiled code and a small amount of memory, with no OS process and no virtual machine boot.
+    Cloudflare keeps isolates warm across many customers at once and reuses them when traffic returns, which is why a cold request that has to
+    boot your code from scratch still completes in a few milliseconds rather than seconds.
+  </p>
+
+  <p>
+    Because the Worker is purely request-driven, its lifecycle is simple and stateless:
+  </p>
+
+  <ol>
+    <li>Discord opens an HTTPS connection to the Worker's route and sends a <code>POST</code> with a JSON body.</li>
+    <li>The Worker's <code>fetch()</code> handler is invoked with a <code>Request</code> object. If no isolate exists yet at that edge location, Cloudflare boots one in milliseconds.</li>
+    <li>The Worker verifies the cryptographic signature, parses the command, and makes one Supabase call using the secret <code>service_role</code> key.</li>
+    <li>The Worker returns a JSON response. The isolate is then free to be reused or parked. Between requests, the isolate costs nothing.</li>
+  </ol>
+
+  <p>
+    A useful mental model: a traditional bot is a <em>night-shift security guard</em> paid to sit in a chair for 168 hours a week, while a Cloudflare Worker
+    is a <em>doorbell</em>. It does nothing until someone presses it, then it answers instantly, then it does nothing again.
+  </p>
+
+  <h3>10.2 Ed25519 Signatures in Plain English</h3>
+
+  <p>
+    If your bot's URL is public, anyone can send an HTTPS <code>POST</code> to it and pretend to be Discord.
+    Without verification, an attacker could create fake votes, spam lobbies, or poison your catalog.
+    Discord's answer to this is <strong>open webhook signatures</strong>: every interaction request is signed with Discord's private key,
+    and the matching public key is published in the Developer Portal for you to embed in your Worker.
+  </p>
+
+  <p>
+    The algorithm is <strong>Ed25519</strong>, a modern elliptic-curve signature scheme. It has three properties that make it ideal here:
+  </p>
+
+  <ul>
+    <li><strong>Asymmetric:</strong> Discord signs with a private key that never leaves their servers; your Worker verifies with a public key that anyone can read.</li>
+    <li><strong>Tamper-evident:</strong> changing a single byte of the signed message invalidates the signature. There is no "close enough."</li>
+    <li><strong>Deterministic and fast:</strong> verification takes microseconds and is available natively in the browser-standard <strong>Web Crypto API</strong>, which Cloudflare Workers expose as <code>crypto.subtle</code>.</li>
+  </ul>
+
+  <p>
+    A signature does not encrypt anything. The payload is still readable. What Ed25519 proves is <em>authenticity</em> and <em>integrity</em>:
+    only the holder of Discord's private key could have produced this signature over this exact message.
+  </p>
+
+  <h4>What Exactly Gets Signed?</h4>
+
+  <p>
+    Discord signs the concatenation of two things, in this order:
+  </p>
+
+  <div class="diagram">
+<pre>
+signed_message = X-Signature-Timestamp  +  raw_request_body
+                 (HTTP header value)        (exact bytes, as received)
+</pre>
+  </div>
+
+  <p>
+    The timestamp comes from the <code>X-Signature-Timestamp</code> header. The signature itself comes from the <code>X-Signature-Ed25519</code> header,
+    encoded as a 128-character hexadecimal string (64 bytes). For a valid request, the Worker performs this sequence:
+  </p>
+
+  <ol>
+    <li>Read the <code>X-Signature-Ed25519</code> header and decode it from hex into a <code>Uint8Array</code>.</li>
+    <li>Read the <code>X-Signature-Timestamp</code> header as a string.</li>
+    <li>Read the body as <strong>exact text</strong> with <code>await request.text()</code>.</li>
+    <li>Build the signed message by concatenating the timestamp string and the raw body text, then UTF-8 encode it.</li>
+    <li>Import Discord's public key into Web Crypto as an <code>Ed25519</code> key, then call <code>crypto.subtle.verify('Ed25519', key, signature, message)</code>.</li>
+    <li>If verification returns <code>false</code> or the headers are missing, immediately return <code>401 Unauthorized</code>. Otherwise, and only then, handle the request.</li>
+  </ol>
+
+  <h4>The Classic Pitfall: Never JSON.parse Before You Verify</h4>
+
+  <p>
+    This is the single most common bug in Discord webhooks, and it fails in a sneaky way: everything looks fine in development, because your test client
+    signs the same string it sends, and both sides re-serialize identically. In production it breaks on real Discord traffic, and the error message is just
+    "invalid request signature," with no hint about why.
+  </p>
+
+  <p>
+    The problem is that a JSON document is <em>bytes</em>, but <code>JSON.parse()</code> turns those bytes into a JavaScript object and throws away the original formatting.
+    When you later do <code>JSON.stringify()</code> to rebuild a string for verification, the result is often <strong>not byte-identical</strong> to what arrived:
+  </p>
+
+  <div class="diagram">
+<pre>
+What Discord signed (exact raw bytes):
+  {"type":2,"data":{"name":"lobby","options":[{"name":"code","value":"ABCD"}]}}
+
+What JSON.stringify(JSON.parse(...)) often produces:
+  {"type": 2, "data": {"name": "lobby", "options": [{"name": "code", "value": "ABCD"}]}}
+
+Differences introduced by the round-trip:
+  - spaces after colons and commas
+  - escaped characters: "\u0041" becomes "A"
+  - numeric forms: 1.0 becomes 1, 1e2 becomes 100
+  - key order can change if the serializer reorders properties
+</pre>
+  </div>
+
+  <p>
+    Even a single changed byte changes the message hash, and the Ed25519 signature becomes invalid. The rule is therefore absolute and non-negotiable:
+  </p>
+
+  <p>
+    <strong>Read <code>await request.text()</code> exactly once. Verify the signature against that exact string. Only after the signature passes, call <code>JSON.parse(rawBody)</code> to work with the data.</strong>
+  </p>
+
+  <p>
+    In practical terms, this means you cannot use <code>await request.json()</code> before verification, because that method consumes the body stream and
+    gives you a parsed object with no access to the original bytes. A second consequence is that the request body can only be consumed once,
+    so cache the raw text in a local variable and reuse it.
+  </p>
+
+  <p>
+    A minimal, correct verification sketch in a Worker looks like this:
+  </p>
+
+  <div class="diagram">
+<pre>
+const encoder = new TextEncoder();
+
+// Public key hex string, embedded as a Worker secret or env var.
+// This is NOT a secret: it is Discord's public key, published openly.
+const PUBLIC_KEY_HEX = env.DISCORD_PUBLIC_KEY;
+
+async function verifyDiscordSignature(request) {
+  const signatureHex = request.headers.get('X-Signature-Ed25519');
+  const timestamp    = request.headers.get('X-Signature-Timestamp');
+
+  if (!signatureHex || !timestamp) return { ok: false };
+
+  // Step 1: read raw body ONCE, before any parsing
+  const rawBody = await request.text();
+
+  // Step 2: hex to bytes
+  const signatureBytes = hexToBytes(signatureHex);          // 64 bytes
+  const publicKeyBytes = hexToBytes(PUBLIC_KEY_HEX);        // 32 bytes
+
+  // Step 3: import public key as Ed25519
+  const publicKey = await crypto.subtle.importKey(
+    'raw',
+    publicKeyBytes,
+    { name: 'Ed25519' },
+    false,
+    ['verify']
+  );
+
+  // Step 4: signed message = timestamp string + raw body text
+  const signedMessage = encoder.encode(timestamp + rawBody);
+
+  // Step 5: verify. Returns true or false, never throws on a bad signature.
+  const valid = await crypto.subtle.verify(
+    'Ed25519',
+    publicKey,
+    signatureBytes,
+    signedMessage
+  );
+
+  return { ok: valid, rawBody };
+}
+</pre>
+  </div>
+
+  <p>
+    Note the ordering in the code: <code>request.text()</code> is called before anything else touches the body, and <code>JSON.parse</code> does not appear
+    inside the verification function at all. In the handler, the raw body is passed forward so it can be parsed only after <code>ok</code> is <code>true</code>.
+  </p>
+
+  <h4>The PING Handshake and the 401 Gate</h4>
+
+  <p>
+    Before Discord will let your bot respond to real commands, it performs a handshake to prove your endpoint is alive and correctly configured.
+    It sends a signed request whose JSON body has <code>"type": 1</code> (the <code>PING</code> interaction type).
+    Your Worker must respond with the same value:
+  </p>
+
+  <div class="diagram">
+<pre>
+Discord sends (signed):
+  POST /interactions
+  X-Signature-Ed25519: <128 hex chars>
+  X-Signature-Timestamp: <unix seconds>
+  {"type":1}
+
+Worker responds (200 OK):
+  {"type":1}
+</pre>
+  </div>
+
+  <p>
+    The handshake is also where the security posture is established. Any request that fails signature verification, or arrives missing either header,
+    receives <code>401 Unauthorized</code> immediately. The <code>PING</code> case is only answered after verification succeeds, because Discord's handshake
+    request is itself signed. An unsigned or forged <code>PING</code> gets the same 401 as any other bogus request.
+  </p>
+
+  <p>
+    A useful debugging tip: if the Developer Portal's endpoint check fails, the usual cause is that the deployed Worker is returning 401 on the PING,
+    which almost always means the public key in the Worker's environment does not match the one in the portal, or the raw body handling is wrong.
+    Verify the key character by character, and make sure no code path parses JSON before the signature check runs.
+  </p>
+
+  <h3>10.3 Database Security Without Logins</h3>
+
+  <p>
+    Friendslop Time! has no user accounts. There is no signup, no password, and no session cookie. Players open the web page, type a four-letter lobby code,
+    and start voting. This raises an obvious question: if nobody logs in, how do you stop the internet from deleting your data?
+  </p>
+
+  <p>
+    The answer is that there are two different kinds of callers, and Postgres is configured to treat them very differently.
+  </p>
+
+  <h4>The Two Supabase Roles</h4>
+
+  <p>
+    Supabase exposes every table through an auto-generated REST API. Every request to that API carries a key, and that key determines which Postgres role the request runs as.
+    Friendslop Time! uses exactly two roles:
+  </p>
+
+  <div class="diagram">
+<pre>
+ROLE            KEY                      WHERE IT LIVES                    WHAT IT CAN DO
+----            ---                      ---------------                   --------------
+anon            Publishable / anon key   Embedded in the frontend SPA      Read catalog, create/update
+                                         (visible to anyone, by design)    lobbies, add/remove votes
+
+service_role    Secret service key       Cloudflare Worker env var and     Full admin access to every
+                                         GitHub Actions repository secret  table, bypasses RLS entirely
+</pre>
+  </div>
+
+  <p>
+    The <code>anon</code> key is intentionally public. It is shipped in the JavaScript bundle that every browser downloads, so treating it as a secret would be
+    security theater. The design decision is to assume the <code>anon</code> key is compromised, and to make sure that holding it grants only the few operations
+    a normal player needs. The <code>service_role</code> key is the opposite: it must never appear in client code, logs, or commit history. It lives in the Cloudflare Worker's
+    encrypted environment variables and in GitHub Actions repository secrets, and it is used only for privileged work such as seeding or modifying the catalog.
+  </p>
+
+  <h4>Row Level Security: Rules Attached to Rows</h4>
+
+  <p>
+    Supabase tables enable <strong>Row Level Security (RLS)</strong>, a Postgres feature that filters every query against a policy before returning rows or accepting writes.
+    With RLS enabled, the default is deny: if no policy matches, the row is invisible for reads and the write is rejected.
+  </p>
+
+  <p>
+    Friendslop Time! uses simple, explicit policies that describe the app's actual rules:
+  </p>
+
+  <ul>
+    <li><strong><code>catalog_items</code>:</strong> the <code>anon</code> role may <code>SELECT</code> only. Players need the list of games to vote on, and nothing else. Insert, update, and delete are refused for <code>anon</code>; those operations are reserved for <code>service_role</code>, which is used by the Worker and by seeding scripts.</li>
+    <li><strong><code>lobbies</code>:</strong> <code>anon</code> may <code>SELECT</code>, <code>INSERT</code>, and <code>UPDATE</code>. Creating a lobby and joining it are normal player actions. <code>DELETE</code> is not granted to <code>anon</code>, so a stray request cannot wipe a lobby.</li>
+    <li><strong><code>lobby_votes</code>:</strong> <code>anon</code> may <code>SELECT</code>, <code>INSERT</code>, and <code>DELETE</code>, which is exactly what "toggle my vote" requires. <code>UPDATE</code> is not granted, because a vote is a binary membership, not an editable row.</li>
+  </ul>
+
+  <h4>Explicit GRANT Statements: Defense in Depth</h4>
+
+  <p>
+    RLS filters rows, but it operates on top of Postgres privileges. Supabase projects give the <code>anon</code> and <code>authenticated</code> roles a broad default
+    grant on the <code>public</code> schema, which is convenient but loose. Friendslop Time! tightens this by revoking the defaults and issuing explicit
+    <code>GRANT</code> statements that name each table and each allowed verb. The result is two overlapping controls:
+  </p>
+
+  <div class="diagram">
+<pre>
+Layer 1: GRANT  (table-level privilege)
+   "Is the anon role allowed to run DELETE on catalog_items at all?"
+   If no, Postgres rejects the statement before any row is considered.
+
+Layer 2: RLS    (row-level policy)
+   "Given the role can run this verb, which rows does the policy allow?"
+   If no policy matches, the query returns zero rows or fails.
+</pre>
+  </div>
+
+  <p>
+    A useful consequence of this two-layer setup is that a misconfiguration in one layer is usually caught by the other.
+    If someone forgets to revoke a grant, RLS still blocks the write. If someone writes a too-permissive policy, the missing grant still blocks the statement.
+    Neither control relies on the frontend behaving itself.
+  </p>
+
+  <h4>Constraints: Integrity That Survives Buggy Clients</h4>
+
+  <p>
+    RLS answers "who may do this?" Constraints answer a different question: "is this data even valid?" These checks live in the schema, so they apply to
+    every caller, including the <code>service_role</code> and any future admin script. Two constraints do most of the heavy lifting in Friendslop Time!.
+  </p>
+
+  <p>
+    <strong>Uniqueness of a vote.</strong> The <code>lobby_votes</code> table carries a constraint:
+  </p>
+
+  <div class="diagram">
+<pre>
+UNIQUE (lobby_code, item_id, player_id)
+</pre>
+  </div>
+
+  <p>
+    One player can vote for a given item in a given lobby exactly once. If a client double-clicks the vote button, or a retried request arrives twice,
+    the second insert is rejected by the database rather than producing a duplicate vote that skews the tally. This is also why the vote toggle is implemented as
+    insert plus delete: the database enforces the "at most one" invariant, so the application code can stay simple.
+  </p>
+
+  <p>
+    <strong>Lobby code shape.</strong> The <code>lobbies</code> table carries a check constraint:
+  </p>
+
+  <div class="diagram">
+<pre>
+CHECK (code ~ '^[A-Z]{4}
+</div>
+
+</body>
+</html>
+)
+</pre>
+  </div>
+
+  <p>
+    A lobby code must be exactly four uppercase ASCII letters. This prevents an attacker or a buggy client from creating lobbies with codes like
+    <code>"../../etc"</code>, empty strings, enormous strings, or lowercase lookalikes, all of which would cause confusion in the UI or in logs.
+    The regex runs in Postgres, so it applies no matter who sends the request.
+  </p>
+
+  <p>
+    Together, these constraints mean the Worker and the frontend can be written on the assumption that stored data is well-formed:
+    duplicate votes cannot exist, and every lobby code is four uppercase letters. The application does not need to defend against every malformed shape at runtime,
+    because the database refuses to store it in the first place.
+  </p>
+
+  <h4>Putting It Together</h4>
+
+  <p>
+    The full request path for a Discord slash command is short, and every step is independently checkable:
+  </p>
+
+  <div class="diagram">
+<pre>
+Discord
+  |
+  |  HTTPS POST, signed with Ed25519
+  v
+Cloudflare Worker (V8 isolate, edge location)
+  |
+  |  1. Read X-Signature-Ed25519 and X-Signature-Timestamp
+  |  2. await request.text()  <- raw body, before any parsing
+  |  3. crypto.subtle.verify('Ed25519', publicKey, sig, timestamp + raw)
+  |  4. If invalid: return 401
+  |  5. If type === 1 (PING): return {"type": 1}
+  |  6. JSON.parse(rawBody) now that it is trusted
+  |  7. Call Supabase with service_role key
+  v
+Postgres (RLS + GRANTs + CHECK / UNIQUE constraints)
+  |
+  |  Returns data or rejects the write
+  v
+Cloudflare Worker
+  |
+  |  JSON response (ephemeral message for the user)
+  v
+Discord
+</pre>
+  </div>
+
+  <p>
+    Meanwhile, the browser never touches that path. It uses the public <code>anon</code> key, and the only operations it can perform are the ones RLS and the explicit
+    <code>GRANT</code> statements allow: reading the catalog, creating and updating lobbies, and toggling votes. The <code>service_role</code> key exists in exactly two places,
+    and neither of them is a web page.
+  </p>
+
+  <p>
+    That combination is the core of the security model: no server to keep alive, no password to leak, no client key to protect, and no trust placed in any request
+    that has not been cryptographically verified.
+  </p>
+</section>
+
+<section id="deep-dive-frontend">
+  <h2>11. Deep Dive: Frontend Stack (React, Vite, Hash Routing, HLS Video, &amp; Portals)</h2>
+
+  <p>
+    This section walks through the frontend mechanics behind <strong>Friendslop Time!</strong> at a level deep enough
+    that you could rebuild the app from scratch. We cover what the Vite build actually emits, why the app uses hash
+    routing instead of path routing on GitHub Pages, how HLS adaptive trailers are played across browsers, why modals
+    are rendered through React Portals, and a few accessibility and event-handling details that are easy to get wrong.
+  </p>
+
+  <h3>11.1 The Static SPA and Hash Routing on GitHub Pages</h3>
+
+  <p>
+    Friendslop Time! is a <strong>pure static single page application</strong>. There is no Node server, no API process,
+    and no server-side rendering. GitHub Pages simply serves files from a folder. Everything the app needs is produced
+    by one <code>vite build</code> command.
+  </p>
+
+  <h4>What <code>vite build</code> produces</h4>
+
+  <p>
+    When you run <code>npm run build</code> in the <code>web/</code> folder, Vite bundles the source into a single
+    output directory (<code>dist/</code>). That directory contains, in practice:
+  </p>
+
+  <ul>
+    <li><strong><code>index.html</code></strong>: a single HTML shell containing a <code>&lt;div id="root"&gt;&lt;/div&gt;</code>, a
+      <code>&lt;script type="module"&gt;</code> tag pointing at the hashed JS bundle, and a
+      <code>&lt;link rel="stylesheet"&gt;</code> tag pointing at the hashed CSS bundle. Vite rewrites these references
+      automatically.</li>
+    <li><strong>One CSS bundle</strong>, for example <code>assets/index-4f9a2c1e.css</code>: every stylesheet imported from
+      <code>index.css</code> and its imports is concatenated, minified, and content-hashed.</li>
+    <li><strong>One JS bundle</strong>, for example <code>assets/index-b71d0c93.js</code>: React, ReactDOM, the router,
+      <code>hls.js</code>, and all application code are bundled, tree-shaken, minified, and content-hashed.</li>
+    <li><strong>Static files copied from <code>web/public/</code></strong>: anything placed in <code>public/</code> is copied
+      verbatim to the root of <code>dist/</code>. This includes <code>catalog/games.json</code>,
+      <code>how-it-works.html</code>, the favicon, and any images or social preview assets.</li>
+  </ul>
+
+  <p>
+    A typical resulting tree looks like this:
+  </p>
+
+  <pre><code>dist/
+  index.html
+  how-it-works.html
+  catalog/
+    games.json
+  assets/
+    index-4f9a2c1e.css
+    index-b71d0c93.js
+  favicon.svg</code></pre>
+
+  <p>
+    The important takeaway is that <strong>there is exactly one HTML entry point for the app</strong>. There is no
+    <code>lobby/index.html</code>, no <code>game/index.html</code>, and no server logic that could create one. Any URL
+    that looks like a room or a game detail page must therefore be handled entirely in the browser.
+  </p>
+
+  <h4>Why <code>/#/lobby/CODE</code> instead of <code>/lobby/CODE</code></h4>
+
+  <p>
+    GitHub Pages is a <strong>static file server</strong>. When a browser requests a URL, Pages looks for a matching file
+    on disk. If the file does not exist, Pages returns a <code>404</code> page. It does not know about client-side routing
+    and it will never rewrite unknown paths back to <code>index.html</code> unless you ship your own <code>404.html</code>
+    workaround.
+  </p>
+
+  <p>
+    Consider what happens with path routing:
+  </p>
+
+  <ol>
+    <li>A user shares the link <code>https://alekkdev.github.io/coop-picker/lobby/ABCD12</code>.</li>
+    <li>The friend opens it in a fresh tab. The browser requests <code>/coop-picker/lobby/ABCD12</code> from GitHub Pages.</li>
+    <li>Pages looks for a file at <code>lobby/ABCD12</code>. No such file exists. Pages responds with <code>404</code>.</li>
+    <li>The user never reaches the React app, so React Router never gets a chance to render the lobby.</li>
+  </ol>
+
+  <p>
+    Now consider what happens with hash routing:
+  </p>
+
+  <ol>
+    <li>Teammates share the link <code>https://alekkdev.github.io/coop-picker/#/lobby/ABCD12</code>.</li>
+    <li>The browser requests <code>/coop-picker/</code> from GitHub Pages. That path maps to <code>index.html</code>, which exists, so Pages returns <code>200</code>.</li>
+    <li>Everything after the <code>#</code> (the <em>fragment</em> or <em>hash</em>) is <strong>never sent to the server</strong>. It stays entirely inside the browser.</li>
+    <li>The React app boots, reads <code>window.location.hash</code>, and renders the lobby route.</li>
+  </ol>
+
+  <p>
+    Hash changes also fire the native <code>hashchange</code> event on <code>window</code>. A router built on hash
+    routing listens for that event:
+  </p>
+
+  <pre><code>window.addEventListener('hashchange', handleRouteChange);
+
+function handleRouteChange() {
+  // Re-parse window.location.hash and re-render the matching route.
+  const route = parseHash(window.location.hash);
+  renderRoute(route);
+}</code></pre>
+
+  <p>
+    Because the fragment is never transmitted to the server, <strong>refreshing on a lobby, a game detail page, or any
+    other route always works</strong>. The browser sends a request for the root <code>index.html</code>, which returns
+    <code>200</code>, and the app rehydrates from the hash. This eliminates the entire class of 404 errors that static
+    hosts cause for SPAs.
+  </p>
+
+  <p>
+    A small trade-off: hash URLs contain a <code>#</code>, which looks slightly less polished than clean paths and is not
+    indexed by most search engines beyond the root URL. For an internal co-op game picker that is an easy trade.
+  </p>
+
+  <h4>Why <code>base: './'</code> in <code>vite.config.ts</code></h4>
+
+  <p>
+    GitHub Pages project sites are served from a <strong>subpath</strong>, not from the domain root. For a repository
+    named <code>coop-picker</code> under the user <code>alekkdev</code>, the live URL is:
+  </p>
+
+  <pre><code>https://alekkdev.github.io/coop-picker/</code></pre>
+
+  <p>
+    By default Vite emits absolute asset paths such as <code>/assets/index-b71d0c93.js</code>. On the live site that
+    would resolve to <code>https://alekkdev.github.io/assets/...</code>, which is the wrong location and returns a 404.
+    Setting <code>base: './'</code> in <code>vite.config.ts</code> tells Vite to emit <strong>relative</strong> paths
+    like <code>./assets/index-b71d0c93.js</code>.
+  </p>
+
+  <p>
+    Relative paths work identically at both deployment targets:
+  </p>
+
+  <ul>
+    <li>Locally, at <code>http://localhost:5173/</code>.</li>
+    <li>In production, at <code>https://alekkdev.github.io/coop-picker/</code>.</li>
+  </ul>
+
+  <p>
+    This is also why runtime fetches use relative URLs. The app requests <code>./catalog/games.json</code> and links to
+    <code>./how-it-works.html</code> rather than <code>/catalog/games.json</code> or <code>/how-it-works.html</code>.
+    Both resolve correctly from the app's current base directory, whether that is the dev server root or the
+    <code>/coop-picker/</code> subpath on GitHub Pages.
+  </p>
+
+  <p>
+    One nuance worth remembering: because routing lives in the hash, the browser does not change the base URL when
+    navigating between lobby, detail, and other views. The document URL remains
+    <code>https://alekkdev.github.io/coop-picker/#/...</code>, so relative fetches always resolve against
+    <code>/coop-picker/</code>. That is exactly the behavior we want.
+  </p>
+
+  <h3>11.2 How HLS Adaptive Video Streaming (<code>hls.js</code>) Works</h3>
+
+  <p>
+    Game detail pages embed Steam trailers. Steam serves these trailers as <strong>HLS</strong> (HTTP Live Streaming)
+    manifests with the <code>.m3u8</code> extension rather than as single <code>.mp4</code> files.
+  </p>
+
+  <h4>Why <code>.m3u8</code> instead of a single <code>.mp4</code></h4>
+
+  <p>
+    A single <code>.mp4</code> file forces the browser to download one monolithic stream. If the connection is slow, or
+    if the user is on a mobile connection, playback either stalls or forces the user to wait while enough of the file
+    buffers. Adaptive bitrate streaming solves this by splitting the video into many tiny segments, each a few seconds
+    long, typically <code>.m4s</code> fragments inside a container, indexed by a playlist file.
+  </p>
+
+  <p>
+    The <code>.m3u8</code> file is a <strong>text playlist</strong> of segments. In an adaptive stream there are usually
+    several variants, one for each quality level (for example 360p, 720p, and 1080p). Each variant points at its own
+    playlist of <code>.m4s</code> chunks. The player reads the master playlist, selects an initial variant, and then
+    downloads segments one by one.
+  </p>
+
+  <pre><code>master.m3u8
+  ├── 720p/index.m3u8
+  │     ├── seg-000.m4s
+  │     ├── seg-001.m4s
+  │     └── seg-002.m4s
+  ├── 1080p/index.m3u8
+  │     ├── seg-000.m4s
+  │     └── seg-001.m4s
+  └── 360p/index.m3u8
+        └── seg-000.m4s</code></pre>
+
+  <p>
+    Two practical benefits follow directly from this design:
+  </p>
+
+  <ul>
+    <li><strong>Fast startup</strong>: the player only needs the first few segments before it can begin playback. There is
+      no need to buffer an entire multi-megabyte file first.</li>
+    <li><strong>Adaptive quality</strong>: the player measures how fast each segment downloads and switches to a
+      higher or lower quality variant for the next segment. On a good connection the user gets 1080p; on a weak
+      connection, playback continues at 360p instead of stalling.</li>
+  </ul>
+
+  <h4>Browser differences: native HLS vs. <code>hls.js</code> and MSE</h4>
+
+  <p>
+    Support for HLS is not uniform across browsers:
+  </p>
+
+  <ul>
+    <li><strong>Safari</strong> (desktop and iOS) plays <code>.m3u8</code> <strong>natively</strong>. You can set
+      <code>video.src = url</code> and the browser handles the manifest, variant selection, and segment fetching on its
+      own.</li>
+    <li><strong>Chrome, Edge, and Firefox</strong> do not support native HLS playback. They expose the
+      <strong>Media Source Extensions (MSE)</strong> API instead, which allows JavaScript to feed raw media bytes into a
+      <code>&lt;video&gt;</code> element. The <code>hls.js</code> library sits on top of MSE. It parses the
+      <code>.m3u8</code>, fetches the <code>.m4s</code> segments, appends them into an MSE <code>SourceBuffer</code>, and
+      keeps the buffer healthy as playback progresses.</li>
+  </ul>
+
+  <p>
+    The standard integration pattern uses <code>Hls.isSupported()</code> to detect MSE support and falls back to native
+    playback otherwise. The following is a representative pattern, not a verbatim copy of our source, that covers all
+    three cases (MSE browsers, native HLS browsers, and no support at all):
+  </p>
+
+  <pre><code>import Hls from 'hls.js';
+
+function attachHls(video: HTMLVideoElement, url: string): (() =&gt; void) {
+  if (Hls.isSupported()) {
+    const hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+    hls.loadSource(url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.ERROR, (_event, data) =&gt; {
+      if (data.fatal) {
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+        else hls.destroy();
+      }
+    });
+    // Return a teardown function so React can clean up on unmount.
+    return () =&gt; hls.destroy();
+  }
+
+  if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    // Safari and iOS Safari: native HLS.
+    video.src = url;
+    return () =&gt; { video.removeAttribute('src'); video.load(); };
+  }
+
+  // No HLS support at all: show a static poster or hide the player.
+  return () =&gt; {};
+}</code></pre>
+
+  <p>
+    Two details matter in practice:
+  </p>
+
+  <ul>
+    <li><strong>Always call <code>hls.destroy()</code> on cleanup</strong>. React StrictMode and route changes will mount
+      and unmount the detail view repeatedly. Leaking an <code>Hls</code> instance keeps network requests alive and ties
+      up a Media Source instance, which browsers limit.</li>
+    <li><strong>Check <code>Hls.isSupported()</code> before native support.</strong> Safari supports both MSE and native
+      HLS. In that case <code>hls.js</code> works, but native playback is cheaper and more battle-tested on iOS, so
+      preferring native when present is the common recommendation. Either order works, provided you only attach once.</li>
+  </ul>
+
+  <h4>Autoplay policy and the muted fallback</h4>
+
+  <p>
+    Modern browsers block unmuted autoplay unless the page has <strong>user activation</strong>, meaning the user has
+    already clicked or tapped somewhere on the page. The rule is enforced by the browser, not by our code, and
+    <code>video.play()</code> returns a Promise that <em>rejects</em> when autoplay is not allowed.
+  </p>
+
+  <p>
+    Friendslop Time! follows the standard pattern: try unmuted playback first, and only mute if the browser refuses.
+    In most cases the user has already clicked through to a game detail page from a button, so the page has user
+    activation and the unmuted <code>play()</code> succeeds. When it does not, the muted fallback lets the video start
+    immediately so the page still feels alive.
+  </p>
+
+  <pre><code>async function tryPlay(video: HTMLVideoElement) {
+  video.muted = false;
+  try {
+    await video.play();
+  } catch {
+    // Autoplay was blocked. Fall back to muted playback.
+    video.muted = true;
+    try {
+      await video.play();
+    } catch {
+      // Still blocked (for example, no codec support). Leave the poster visible.
+    }
+  }
+}</code></pre>
+
+  <p>
+    Because we call <code>play()</code> inside a click handler after the user pressed Ready, Start, or Skip, the first
+    attempt succeeds more often than you might expect. Still, always wiring the fallback keeps the experience robust
+    when the user lands on a detail page through a direct link or a refresh, where there is no user activation yet.
+  </p>
+
+  <h3>11.3 Why React Portals (<code>createPortal</code>) Matter for Modals, Drawers, and Lightboxes</h3>
+
+  <p>
+    React Portals allow a component to render its DOM output somewhere else in the document tree while keeping the
+    normal React parent-child relationship for props and context. In Friendslop Time! the <strong>Lightbox</strong>,
+    the <strong>FilterDrawer</strong>, and the <strong>Leave modal</strong> are all mounted through
+    <code>createPortal(..., document.body)</code> rather than rendered inline inside the component tree.
+  </p>
+
+  <h4>The CSS containing-block bug we actually hit and fixed</h4>
+
+  <p>
+    A nearly universal CSS fact bites anyone who builds overlays inside a styled card:
+    <strong>an ancestor with <code>transform</code>, <code>filter</code>, or <code>backdrop-filter</code> becomes the
+    containing block for <code>position: fixed</code> descendants</strong>. That means a fullscreen overlay that uses
+    <code>position: fixed; inset: 0;</code> will be positioned relative to that card, not relative to the viewport.
+  </p>
+
+  <p>
+    The app originally rendered the Lightbox and the FilterDrawer inside the page content, which sits under a container
+    that applies a subtle <code>transform</code> and <code>backdrop-filter</code> for its glass effect. When a user
+    opened a screenshot in the Lightbox, the overlay did not cover the full screen. It was trapped inside the card,
+    sizing itself to the card's box, which broke the entire viewer. Likewise the FilterDrawer would slide in only
+    within the card rather than over the whole page, and it sat <em>underneath</em> the sticky header instead of above
+    it. This is exactly the surprise that the CSS spec calls out.
+  </p>
+
+  <p>
+    The fix was to move these overlays out of the card and render them at the document root using a Portal:
+  </p>
+
+  <pre><code>import { createPortal } from 'react-dom';
+
+export function Lightbox(props: LightboxProps) {
+  const { images, index, onClose, onNext, onPrev } = props;
+  return createPortal(
+    &lt;div className="lightbox" role="dialog" aria-modal="true" onKeyDown={handleKey}&gt;
+      &lt;!-- Overlay content --&gt;
+    &lt;/div&gt;,
+    document.body
+  );
+}</code></pre>
+
+  <p>
+    The <code>document.body</code> element has no <code>transform</code>, <code>filter</code>, or
+    <code>backdrop-filter</code> on it, so <code>position: fixed</code> children inside the portal are positioned
+    against the viewport. The overlay covers the whole screen regardless of what the surrounding cards do. Because
+    Portals preserve the React tree, context, hooks, and event bubbling still work as expected, so the Lightbox can
+    still read state from its parent while its DOM lives at the top of the document.
+  </p>
+
+  <p>
+    A note on stacking: because the portal is the last child of <code>body</code>, it paints above anything that
+    precedes it in the DOM, including sticky headers. Combined with an explicit
+    <code>z-index</code> on the overlay, this guarantees the Lightbox, FilterDrawer, and Leave modal always appear
+    above the rest of the interface.
+  </p>
+
+  <h3>11.4 Accessible Motion and Event Details</h3>
+
+  <h4>Non-passive wheel listener for the screenshot strip</h4>
+
+  <p>
+    The screenshot strip on each game detail page is a horizontal row of thumbnails. Users with a mouse usually expect
+    vertical mouse-wheel scrolling to move horizontally through the strip. Browsers, however, treat a wheel event as
+    <strong>passive by default</strong> when it is added with plain <code>addEventListener('wheel', handler)</code>.
+    Passive listeners are an optimization: the browser assumes the handler will not call <code>preventDefault()</code>
+    and scrolls the page immediately. If your handler calls <code>preventDefault()</code> on a passive listener, the
+    browser ignores it with a warning.
+  </p>
+
+  <p>
+    To take over vertical wheel input and turn it into horizontal scrolling, the handler needs
+    <code>{ passive: false }</code>:
+  </p>
+
+  <pre><code>useEffect(() =&gt; {
+  const el = stripRef.current;
+  if (!el) return;
+
+  function onWheel(event: WheelEvent) {
+    // Convert vertical wheel movement into horizontal scrolling.
+    if (Math.abs(event.deltaY) &gt; Math.abs(event.deltaX)) {
+      el.scrollLeft += event.deltaY;
+      event.preventDefault();
+    }
+  }
+
+  el.addEventListener('wheel', onWheel, { passive: false });
+  return () =&gt; el.removeEventListener('wheel', onWheel);
+}, []);</code></pre>
+
+  <p>
+    <code>event.preventDefault()</code> then stops the page from scrolling vertically at the same time, and the strip
+    moves horizontally by exactly the delta the user produced. The teardown captures the same handler reference so it
+    removes cleanly on unmount.
+  </p>
+
+  <h4><code>@media (prefers-reduced-motion: reduce)</code></h4>
+
+  <p>
+    Users can set an operating system preference to reduce motion. This is meaningful for people with vestibular
+    disorders, migraine sensitivity, or simple discomfort with animation. In <code>index.css</code> we honor that
+    preference by turning off decorative motion and transitions while keeping functional state changes intact:
+  </p>
+
+  <pre><code>@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}</code></pre>
+
+  <p>
+    Collapsing durations to effectively zero, rather than setting <code>animation: none</code>, keeps animations that
+    are being observed for <code>animationend</code> events working, while removing the motion itself. Smooth scroll
+    becomes instant. The interface is still fully usable; it just does not bounce or slide.
+  </p>
+
+  <h4><code>@media (hover: hover) and (pointer: fine)</code></h4>
+
+  <p>
+    Not every user has a mouse. On touchscreens and many hybrid devices, <code>:hover</code> styles can stick after a
+    tap and mislead the user about the current state. Our stylesheets wrap hover-driven effects (tooltip reveals,
+    hover lifts, hover colors) inside a media query that only applies on devices that genuinely have a fine pointer
+    and support hover:
+  </p>
+
+  <pre><code>@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: #F5A524;
+  }
+}</code></pre>
+
+  <p>
+    On a touch device the rule does not match at all, so cards do not pretend to be hovered. Focus styles, active
+    styles, and touch interactions remain intact for keyboard and touchscreen users.
+  </p>
+
+  <h3>11.5 Summary Checklist</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Concern</th>
+        <th>Solution</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Static hosting has no server-side routing</td>
+        <td>Hash routing (<code>/#/lobby/CODE</code>) with <code>hashchange</code> listener</td>
+        <td>Refreshing on any route returns <code>200</code> from <code>index.html</code></td>
+      </tr>
+      <tr>
+        <td>Assets must work at both <code>/</code> and <code>/coop-picker/</code></td>
+        <td><code>base: './'</code> in <code>vite.config.ts</code> and relative runtime fetches</td>
+        <td>Same build runs locally and on GitHub Pages subpath</td>
+      </tr>
+      <tr>
+        <td>Steam trailers are <code>.m3u8</code> adaptive streams</td>
+        <td><code>hls.js</code> on MSE browsers, native <code>&lt;video&gt;</code> on Safari</td>
+        <td>Fast start, quality adapts to bandwidth</td>
+      </tr>
+      <tr>
+        <td>Browsers block unmuted autoplay</td>
+        <td>Try unmuted <code>play()</code>, catch rejection, fall back to <code>muted = true</code></td>
+        <td>Trailer still starts when the page has no user activation</td>
+      </tr>
+      <tr>
+        <td>Overlays trapped inside transformed cards</td>
+        <td><code>createPortal(..., document.body)</code></td>
+        <td>Lightbox, FilterDrawer, Leave modal always cover the viewport above headers</td>
+      </tr>
+      <tr>
+        <td>Vertical wheel should scroll screenshots horizontally</td>
+        <td><code>wheel</code> listener added with <code>{ passive: false }</code></td>
+        <td>Handler can call <code>preventDefault()</code> and adjust <code>scrollLeft</code></td>
+      </tr>
+      <tr>
+        <td>Motion sensitivity and touch devices</td>
+        <td><code>prefers-reduced-motion</code> and <code>hover: hover / pointer: fine</code> queries</td>
+        <td>Calmer UI on request; no sticky hover states on touch</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+      </main>
 </div>
 
 </body>
