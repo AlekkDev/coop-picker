@@ -61,6 +61,7 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
 
   const activeTrailer = trailers[trailerIndex] ?? trailers[0];
   const activeScreenshot = screenshots[screenshotIndex] ?? screenshots[0];
+  const isTrailerStage = activeTab === 'trailer' && !!activeTrailer;
 
   useEffect(() => {
     if (activeTab !== 'trailer' || !activeTrailer || activeTrailer.type !== 'steam') return;
@@ -123,6 +124,15 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
     setLightboxOpen(true);
   };
 
+  const handleThumbClick = (i: number) => {
+    if (activeTab === 'screenshots' && screenshotIndex === i) {
+      openLightbox();
+      return;
+    }
+    setScreenshotIndex(i);
+    setActiveTab('screenshots');
+  };
+
   const tabBase =
     'btn-press inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150';
   const tabActive = 'bg-[#F5A524] text-[#111215] font-semibold';
@@ -155,63 +165,48 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
             <span className="tabular-nums text-xs opacity-70">{screenshots.length}</span>
           </button>
         </div>
+
+        {activeTab === 'screenshots' && hasScreenshots && (
+          <button
+            type="button"
+            onClick={openLightbox}
+            className="btn-press inline-flex items-center gap-1.5 rounded-md border border-[#2A2E37] bg-[#16181D] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] transition-colors duration-150 hover:text-[#F3F4F6]"
+          >
+            <Expand className="h-3.5 w-3.5" />
+            Expand
+          </button>
+        )}
       </div>
 
-      {activeTab === 'trailer' && activeTrailer && (
-        <div>
-          <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#2A2E37] bg-black">
-            {activeTrailer.type === 'steam' ? (
-              <video
-                key={activeTrailer.url}
-                ref={videoRef}
-                controls
-                playsInline
-                preload="metadata"
-                poster={activeTrailer.poster || headerImage}
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <iframe
-                key={activeTrailer.url}
-                src={toYouTubeEmbed(activeTrailer.url)}
-                title={activeTrailer.name || `${title} trailer`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-                className="h-full w-full"
-              />
-            )}
-          </div>
-
-          {trailers.length > 1 && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {trailers.map((trailer, i) => (
-                <button
-                  key={`${trailer.url}-${i}`}
-                  type="button"
-                  onClick={() => setTrailerIndex(i)}
-                  aria-pressed={i === trailerIndex}
-                  className={`btn-press rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
-                    i === trailerIndex
-                      ? 'border-[#F5A524] bg-[#F5A524]/15 text-[#F5A524]'
-                      : 'border-[#2A2E37] bg-[#16181D] text-[#9CA3AF] hover:text-[#F3F4F6]'
-                  }`}
-                >
-                  {trailer.name || `Trailer ${i + 1}`}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeTab === 'screenshots' && (
-        <div>
+      <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#2A2E37] bg-black">
+        {isTrailerStage ? (
+          activeTrailer!.type === 'steam' ? (
+            <video
+              key={activeTrailer!.url}
+              ref={videoRef}
+              controls
+              playsInline
+              preload="metadata"
+              poster={activeTrailer!.poster || headerImage}
+              className="h-full w-full object-contain"
+            />
+          ) : (
+            <iframe
+              key={activeTrailer!.url}
+              src={toYouTubeEmbed(activeTrailer!.url)}
+              title={activeTrailer!.name || `${title} trailer`}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="h-full w-full"
+            />
+          )
+        ) : (
           <button
             type="button"
             onClick={openLightbox}
             disabled={!hasScreenshots}
-            className="media-zoom group relative block aspect-video w-full overflow-hidden rounded-xl border border-[#2A2E37] bg-black disabled:cursor-default"
+            className="media-zoom group relative block h-full w-full overflow-hidden bg-black disabled:cursor-default"
           >
             <img
               src={activeScreenshot?.full || headerImage}
@@ -225,30 +220,50 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
               </span>
             )}
           </button>
+        )}
+      </div>
 
-          {hasScreenshots && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-              {screenshots.map((shot, i) => (
-                <button
-                  key={`${shot.thumb}-${i}`}
-                  type="button"
-                  onClick={() => setScreenshotIndex(i)}
-                  aria-pressed={i === screenshotIndex}
-                  className={`h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-[#2A2E37] bg-black transition-[opacity,box-shadow] duration-150 ease-out ${
-                    i === screenshotIndex
-                      ? 'opacity-100 ring-2 ring-[#F5A524]'
-                      : 'opacity-55 hover:opacity-90'
-                  }`}
-                >
-                  <img
-                    src={shot.thumb}
-                    alt={`${title} thumbnail ${i + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
-          )}
+      {isTrailerStage && trailers.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {trailers.map((trailer, i) => (
+            <button
+              key={`${trailer.url}-${i}`}
+              type="button"
+              onClick={() => setTrailerIndex(i)}
+              aria-pressed={i === trailerIndex}
+              className={`btn-press rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
+                i === trailerIndex
+                  ? 'border-[#F5A524] bg-[#F5A524]/15 text-[#F5A524]'
+                  : 'border-[#2A2E37] bg-[#16181D] text-[#9CA3AF] hover:text-[#F3F4F6]'
+              }`}
+            >
+              {trailer.name || `Trailer ${i + 1}`}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {hasScreenshots && (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {screenshots.map((shot, i) => (
+            <button
+              key={`${shot.thumb}-${i}`}
+              type="button"
+              onClick={() => handleThumbClick(i)}
+              aria-pressed={activeTab === 'screenshots' && i === screenshotIndex}
+              className={`h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-[#2A2E37] bg-black transition-[opacity,box-shadow] duration-150 ease-out ${
+                activeTab === 'screenshots' && i === screenshotIndex
+                  ? 'opacity-100 ring-2 ring-[#F5A524]'
+                  : 'opacity-80 hover:opacity-100'
+              }`}
+            >
+              <img
+                src={shot.thumb}
+                alt={`${title} thumbnail ${i + 1}`}
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ))}
         </div>
       )}
 
@@ -308,7 +323,7 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
               <img
                 src={lightboxImages[screenshotIndex]}
                 alt={`${title} screenshot ${screenshotIndex + 1}`}
-                className="max-h-[90vh] max-w-[90vw] rounded-lg border border-[#2A2E37] object-contain"
+                className="max-h-[90vh] max-w-[90vw] rounded-lg border border-[#2A2E37] object-contain transition-none"
               />
             </div>
           </div>,

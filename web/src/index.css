@@ -125,6 +125,59 @@ h3,
   }
 }
 
+/* ---------- Carousel timer urgency ---------- */
+@keyframes timer-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  65% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-timer-nudge {
+  animation: timer-nudge 280ms var(--ease-out) both;
+}
+
+@keyframes timer-shake {
+  0%,
+  100% {
+    transform: translateX(0) scale(1);
+  }
+  20% {
+    transform: translateX(-5px) scale(1.03);
+  }
+  45% {
+    transform: translateX(5px) scale(1.03);
+  }
+  70% {
+    transform: translateX(-3px) scale(1.01);
+  }
+}
+
+.animate-timer-shake {
+  animation: timer-shake 320ms var(--ease-out) both;
+}
+
+@keyframes countdown-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-countdown-pop {
+  animation: countdown-pop 220ms var(--ease-out) both;
+}
+
 /* ---------- Reduced motion ---------- */
 @keyframes fade-only {
   from {
@@ -132,6 +185,16 @@ h3,
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes fade-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
   }
 }
 
@@ -143,6 +206,12 @@ h3,
 
   .animate-lightbox-backdrop {
     animation: fade-only 140ms var(--ease-out) both;
+  }
+
+  .animate-timer-nudge,
+  .animate-timer-shake,
+  .animate-countdown-pop {
+    animation: fade-pulse 320ms ease-in-out both;
   }
 
   .btn-press:active:not(:disabled) {

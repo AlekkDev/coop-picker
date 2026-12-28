@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Dices, ExternalLink, Lock, RotateCcw, Sparkles, Star, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  Dices,
+  ExternalLink,
+  Flag,
+  Lock,
+  RotateCcw,
+  SkipForward,
+  Sparkles,
+  Star,
+  Trophy,
+  X,
+} from 'lucide-react';
 import {
   DEFAULT_FILTERS,
   type CatalogItem,
@@ -20,19 +32,28 @@ import {
   toggleVote,
   updateLobby,
 } from '../lib/lobbyStore';
-import { filterCatalog, pickNextItem, pickVibeCheckItems } from '../lib/recommender';
+import {
+  computeTopRankedGames,
+  filterCatalog,
+  pickNextItem,
+  pickVibeCheckItems,
+} from '../lib/recommender';
 import LobbyHeader from '../components/LobbyHeader';
 import FilterPanel from '../components/FilterPanel';
 import MediaViewer from '../components/MediaViewer';
 import VoteBar from '../components/VoteBar';
 import VibeCheckView from '../components/VibeCheckView';
 import LockedView from '../components/LockedView';
+import CarouselTimer from '../components/CarouselTimer';
+import RankingPanel, { QueueSummaryView } from '../components/RankingPanel';
 import { SlopMascot, getPlayerBadge } from '../components/SlopBrand';
 
 interface LobbyPageProps {
   code: string;
   onLeave: () => void;
 }
+
+const CAROUSEL_SECONDS = 30;
 
 const PRIMARY_BTN =
   'inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A524] px-4 py-2.5 text-sm font-semibold text-[#111215] btn-press hover:bg-[#fbbf49] disabled:opacity-50 disabled:cursor-not-allowed';
@@ -55,6 +76,13 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const [presence, setPresence] = useState<PresencePlayer[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Carousel + ranking UI state
+  const [secondsLeft, setSecondsLeft] = useState(CAROUSEL_SECONDS);
+  const [timerPaused, setTimerPaused] = useState(false);
+  const [queueEnded, setQueueEnded] = useState(false);
+  const [rightTab, setRightTab] = useState<'vote' | 'ranking'>('vote');
+  const [skipVoterIds, setSkipVoterIds] = useState<string[]>([]);
 
   const autoRolledRef = useRef(false);
   const lobbyRef = useRef<Lobby | null>(null);
@@ -172,6 +200,18 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     const byId = new Map(catalog.map((item) => [item.id, item]));
     return ids.map((id) => byId.get(id)).filter((item): item is CatalogItem => Boolean(item));
   }, [lobby, catalog]);
+
+  const topRankedGames = useMemo(
+    () => computeTopRankedGames(catalog, votes, 5),
+    [catalog, votes],
+  );
+
+  const currentHistoryIndex =
+    currentItem && lobby ? lobby.seenItemIds.lastIndexOf(currentItem.id) : -1;
+  const canGoBack = currentHistoryIndex > 0;
+
+  const skipThreshold = presence.length <= 1 ? 1 : Math.floor(presence.length / 2) + 1;
+  const hasVotedSkip = skipVoterIds.includes(playerId);
 
   // -------------------------------------------------------------------------
   // Handlers
@@ -315,6 +355,39 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .finally(() => setBusy(false));
   }, [catalog, votes, busy, normalizedCode]);
 
+  const handleGoBack = useCallback(() => {
+    const current = lobbyRef.current;
+    if (!current || busy) return;
+    const idx = current.currentItemId
+      ? current.seenItemIds.lastIndexOf(current.currentItemId)
+      : -1;
+    if (idx <= 0) return;
+    const prevId = current.seenItemIds[idx - 1];
+    if (!prevId) return;
+    setBusy(true);
+    void updateLobby(normalizedCode, { currentItemId: prevId })
+      .then((updated) => {
+        setLobby(updated);
+        setError(null);
+      })
+      .catch(() => setError('Failed to go back.'))
+      .finally(() => setBusy(false));
+  }, [busy, normalizedCode]);
+
+  const handleVoteSkip = useCallback(() => {
+    if (busy) return;
+    const alreadyVoted = skipVoterIds.includes(playerId);
+    const nextIds = alreadyVoted
+      ? skipVoterIds.filter((id) => id !== playerId)
+      : [...skipVoterIds, playerId];
+    setSkipVoterIds(nextIds);
+
+    if (!alreadyVoted && nextIds.length >= skipThreshold) {
+      setSkipVoterIds([]);
+      handleReroll();
+    }
+  }, [busy, skipVoterIds, playerId, skipThreshold, handleReroll]);
+
   const handleLockIn = useCallback(() => {
     const current = lobbyRef.current;
     if (!current || !current.currentItemId || busy) return;
@@ -324,6 +397,38 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .catch(() => setError('Failed to lock in.'))
       .finally(() => setBusy(false));
   }, [busy, normalizedCode]);
+
+  const handleLockInGame = useCallback(
+    (itemId: string) => {
+      if (busy) return;
+      setBusy(true);
+      void updateLobby(normalizedCode, { currentItemId: itemId, status: 'locked' })
+        .then((updated) => {
+          setLobby(updated);
+          setQueueEnded(false);
+          setError(null);
+        })
+        .catch(() => setError('Failed to lock in.'))
+        .finally(() => setBusy(false));
+    },
+    [busy, normalizedCode],
+  );
+
+  const handleSelectRankedGame = useCallback(
+    (itemId: string) => {
+      if (busy) return;
+      setBusy(true);
+      void updateLobby(normalizedCode, { currentItemId: itemId })
+        .then((updated) => {
+          setLobby(updated);
+          setRightTab('vote');
+          setError(null);
+        })
+        .catch(() => setError('Failed to select game.'))
+        .finally(() => setBusy(false));
+    },
+    [busy, normalizedCode],
+  );
 
   const handleStartVibeCheck = useCallback(() => {
     const current = lobbyRef.current;
@@ -339,7 +444,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       status: 'vibe_check',
       vibeCheckItemIds: items.map((item) => item.id),
     })
-      .then((updated) => setLobby(updated))
+      .then((updated) => {
+        setLobby(updated);
+        setQueueEnded(false);
+      })
       .catch(() => setError('Failed to start vibe check.'))
       .finally(() => setBusy(false));
   }, [catalog, busy, normalizedCode]);
@@ -372,6 +480,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .then((updated) => {
         setLobby(updated);
         setVotes([]);
+        setQueueEnded(false);
         setError(null);
       })
       .catch(() => setError('Failed to reset round.'))
@@ -389,6 +498,36 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       .catch(() => setError('Failed to close lobby.'))
       .finally(() => setBusy(false));
   }, [busy, normalizedCode]);
+
+  // -------------------------------------------------------------------------
+  // Carousel timer: reset on item change
+  // -------------------------------------------------------------------------
+  const currentItemId = lobby?.currentItemId ?? null;
+  useEffect(() => {
+    setSecondsLeft(CAROUSEL_SECONDS);
+    setSkipVoterIds([]);
+  }, [currentItemId]);
+
+  // -------------------------------------------------------------------------
+  // Carousel timer: 1s tick, auto-advance at 0
+  // -------------------------------------------------------------------------
+  useEffect(() => {
+    if (lobby?.status !== 'open') return;
+    if (timerPaused || queueEnded || !currentItem || busy) return;
+
+    const interval = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(interval);
+          handleReroll();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [lobby?.status, timerPaused, queueEnded, currentItem, busy, handleReroll]);
 
   // -------------------------------------------------------------------------
   // Render: name gate
@@ -616,7 +755,14 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
           </div>
         )}
 
-        {!currentItem ? (
+        {queueEnded ? (
+          <QueueSummaryView
+            rankedGames={topRankedGames}
+            onLockInGame={handleLockInGame}
+            onResumeQueue={() => setQueueEnded(false)}
+            onNewRound={handleResetRound}
+          />
+        ) : !currentItem ? (
           <div className="rounded-2xl border border-[#2A2E37] bg-[#16181D] p-10 text-center">
             <SlopMascot className="mx-auto h-10 w-10" />
             <p className="mt-3 text-sm text-[#9CA3AF]">
@@ -643,137 +789,235 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
             </div>
           </div>
         ) : (
-          <div
-            key={currentItem.id}
-            className="animate-stage-enter grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
-          >
-            {/* Left: unboxed media stage */}
-            <div className="min-w-0">
-              <MediaViewer
-                title={currentItem.title}
-                headerImage={currentItem.headerImage}
-                trailers={currentItem.trailers}
-                screenshots={currentItem.screenshots}
-              />
-            </div>
+          <>
+            <CarouselTimer
+              secondsLeft={secondsLeft}
+              totalSeconds={CAROUSEL_SECONDS}
+              paused={timerPaused}
+              onTogglePause={() => setTimerPaused((p) => !p)}
+            />
 
-            {/* Right: flat decision rail */}
-            <aside className="min-w-0 rounded-xl border border-[#2A2E37] bg-[#16181D] p-5 space-y-4">
-              <div className="space-y-3">
-                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
-                  {currentItem.title}
-                </h2>
+            <div
+              key={currentItem.id}
+              className="animate-stage-enter grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
+            >
+              {/* Left: unboxed media stage */}
+              <div className="min-w-0">
+                <MediaViewer
+                  title={currentItem.title}
+                  headerImage={currentItem.headerImage}
+                  trailers={currentItem.trailers}
+                  screenshots={currentItem.screenshots}
+                />
+              </div>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#9CA3AF]">
-                  {currentItem.releaseDateLabel && (
-                    <span>{currentItem.releaseDateLabel}</span>
-                  )}
-                  <span className={currentItem.isFree ? 'text-[#34D399]' : 'text-[#9CA3AF]'}>
-                    {currentItem.isFree ? 'Free' : currentItem.priceDisplay}
-                  </span>
-                  {currentItem.rating !== null && (
-                    <span className="inline-flex items-center gap-1 tabular-nums">
-                      <Star className="h-3.5 w-3.5 fill-[#F5A524] text-[#F5A524]" aria-hidden="true" />
-                      {currentItem.rating.toFixed(1)}
-                    </span>
-                  )}
-                  {currentItem.storeUrl && (
-                    <a
-                      href={currentItem.storeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#9CA3AF] underline-offset-2 transition-colors duration-150 hover:text-[#F3F4F6] hover:underline"
+              {/* Right: flat decision rail */}
+              <aside className="min-w-0 rounded-xl border border-[#2A2E37] bg-[#16181D] p-5 space-y-4">
+                {/* Segmented tab bar */}
+                <div
+                  role="tablist"
+                  aria-label="Decision rail view"
+                  className="grid grid-cols-2 gap-1 rounded-lg border border-[#2A2E37] bg-[#0E0F12] p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={rightTab === 'vote'}
+                    onClick={() => setRightTab('vote')}
+                    className={`btn-press inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
+                      rightTab === 'vote'
+                        ? 'bg-[#1F2229] text-[#F3F4F6]'
+                        : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+                    }`}
+                  >
+                    Current game
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={rightTab === 'ranking'}
+                    onClick={() => setRightTab('ranking')}
+                    className={`btn-press inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold ${
+                      rightTab === 'ranking'
+                        ? 'bg-[#1F2229] text-[#F3F4F6]'
+                        : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+                    }`}
+                  >
+                    <Trophy
+                      className={`h-3.5 w-3.5 ${
+                        topRankedGames.length > 0 ? 'text-[#F5A524]' : 'text-[#9CA3AF]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    Top 5
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 font-mono-code text-[10px] tabular-nums ${
+                        topRankedGames.length > 0
+                          ? 'bg-[#F5A524]/15 text-[#F5A524]'
+                          : 'bg-[#1F2229] text-[#9CA3AF]'
+                      }`}
                     >
-                      View on Steam
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
-                  )}
+                      {topRankedGames.length}
+                    </span>
+                  </button>
                 </div>
 
-                {currentItem.shortDescription && (
-                  <p className="text-sm leading-relaxed text-[#D1D5DB] max-w-[65ch]">
-                    {currentItem.shortDescription}
-                  </p>
-                )}
+                {rightTab === 'ranking' ? (
+                  <RankingPanel
+                    rankedGames={topRankedGames}
+                    currentItemId={currentItem.id}
+                    onSelectGame={handleSelectRankedGame}
+                    onLockInGame={handleLockInGame}
+                  />
+                ) : (
+                  <>
+                    <div className="space-y-3">
+                      <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
+                        {currentItem.title}
+                      </h2>
 
-                {currentItem.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {currentItem.tags.slice(0, 5).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-md bg-[#1F2229] px-2 py-0.5 text-xs text-[#9CA3AF]"
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#9CA3AF]">
+                        {currentItem.releaseDateLabel && (
+                          <span>{currentItem.releaseDateLabel}</span>
+                        )}
+                        <span className={currentItem.isFree ? 'text-[#34D399]' : 'text-[#9CA3AF]'}>
+                          {currentItem.isFree ? 'Free' : currentItem.priceDisplay}
+                        </span>
+                        {currentItem.rating !== null && (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Star
+                              className="h-3.5 w-3.5 fill-[#F5A524] text-[#F5A524]"
+                              aria-hidden="true"
+                            />
+                            {currentItem.rating.toFixed(1)}
+                          </span>
+                        )}
+                        {currentItem.storeUrl && (
+                          <a
+                            href={currentItem.storeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[#9CA3AF] underline-offset-2 transition-colors duration-150 hover:text-[#F3F4F6] hover:underline"
+                          >
+                            View on Steam
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+
+                      {currentItem.shortDescription && (
+                        <p className="text-sm leading-relaxed text-[#D1D5DB] max-w-[65ch]">
+                          {currentItem.shortDescription}
+                        </p>
+                      )}
+
+                      {currentItem.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {currentItem.tags.slice(0, 5).map((tag) => (
+                            <span
+                              key={tag}
+                              className="rounded-md bg-[#1F2229] px-2 py-0.5 text-xs text-[#9CA3AF]"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="border-t border-[#2A2E37] pt-4">
+                      <VoteBar
+                        itemId={currentItem.id}
+                        votes={votes}
+                        currentPlayerId={playerId}
+                        onVote={(vote) => handleVoteForItem(currentItem.id, vote)}
+                      />
+                      <p className="mt-2 text-xs text-[#6B7280]">
+                        Votes sync live. The carousel advances automatically every 30s.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-[auto_1fr_1fr] gap-2">
+                      <button
+                        type="button"
+                        onClick={handleGoBack}
+                        disabled={busy || !canGoBack}
+                        aria-label="Go back to previous game"
+                        title="Go back"
+                        className="inline-flex items-center justify-center rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3 py-2.5 text-sm font-medium text-[#9CA3AF] btn-press hover:border-[#3A3F4B] hover:text-[#F3F4F6] disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleVoteSkip}
+                        disabled={busy}
+                        aria-pressed={hasVotedSkip}
+                        className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-semibold btn-press disabled:opacity-50 disabled:cursor-not-allowed ${
+                          hasVotedSkip
+                            ? 'bg-[#F5A524] text-[#111215] ring-2 ring-[#F5A524]/40'
+                            : 'bg-[#F5A524] text-[#111215] hover:bg-[#fbbf49]'
+                        }`}
+                      >
+                        <SkipForward className="h-4 w-4" aria-hidden="true" />
+                        {presence.length > 1
+                          ? `Skip (${skipVoterIds.length}/${skipThreshold})`
+                          : 'Skip'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleLockIn}
+                        disabled={busy}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#34D399]/40 bg-[#34D399]/15 px-3 py-2.5 text-sm font-semibold text-[#34D399] btn-press hover:bg-[#34D399]/25 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Lock className="h-4 w-4" aria-hidden="true" />
+                        Lock in
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-[#2A2E37] pt-3">
+                      <button
+                        type="button"
+                        onClick={() => setQueueEnded(true)}
+                        disabled={busy}
+                        className={GHOST_BTN}
+                      >
+                        <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                        End queue
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleStartVibeCheck}
+                        disabled={busy}
+                        className={GHOST_BTN}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        Vibe check
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleResetRound}
+                        disabled={busy}
+                        className={GHOST_BTN}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        New round
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCloseLobby}
+                        disabled={busy}
+                        className={`${GHOST_BTN} hover:border-[#F87171]/40 hover:text-[#F87171]`}
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        Close lobby
+                      </button>
+                    </div>
+                  </>
                 )}
-              </div>
-
-              <div className="border-t border-[#2A2E37] pt-4">
-                <VoteBar
-                  itemId={currentItem.id}
-                  votes={votes}
-                  currentPlayerId={playerId}
-                  onVote={(vote) => handleVoteForItem(currentItem.id, vote)}
-                />
-                <p className="mt-2 text-xs text-[#6B7280]">
-                  Votes sync live. Click Reroll when the group is ready.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleReroll}
-                  disabled={busy}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A524] px-4 py-2.5 text-sm font-semibold text-[#111215] btn-press hover:bg-[#fbbf49] disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Dices className="h-4 w-4" aria-hidden="true" />
-                  Reroll
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLockIn}
-                  disabled={busy}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#34D399]/40 bg-[#34D399]/15 px-4 py-2.5 text-sm font-semibold text-[#34D399] btn-press hover:bg-[#34D399]/25 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Lock className="h-4 w-4" aria-hidden="true" />
-                  Lock in
-                </button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 border-t border-[#2A2E37] pt-3">
-                <button
-                  type="button"
-                  onClick={handleStartVibeCheck}
-                  disabled={busy}
-                  className={GHOST_BTN}
-                >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  Vibe check
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetRound}
-                  disabled={busy}
-                  className={GHOST_BTN}
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  New round
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCloseLobby}
-                  disabled={busy}
-                  className={`${GHOST_BTN} hover:border-[#F87171]/40 hover:text-[#F87171]`}
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  Close lobby
-                </button>
-              </div>
-            </aside>
-          </div>
+              </aside>
+            </div>
+          </>
         )}
       </main>
     </div>

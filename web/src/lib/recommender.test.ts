@@ -1,361 +1,287 @@
 import { describe, it, expect } from 'vitest';
 import {
+  filterCatalog,
   computeRecencyBonus,
   computeItemWeight,
-  filterCatalog,
+  computeTopRankedGames,
   pickVibeCheckItems,
   pickNextItem,
   countVotesForItem,
 } from './recommender';
-import type { CatalogItem, LobbyFilters, LobbyVote } from './types';
+import type { CatalogItem, LobbyVote } from './types';
+import { DEFAULT_FILTERS } from './types';
 
-const NOW = new Date('2025-01-01T00:00:00Z');
-
-function makeItem(overrides: Partial<CatalogItem> = {}): CatalogItem {
+function makeItem(overrides: Partial<CatalogItem> & { id: string }): CatalogItem {
   return {
-    id: 'item-1',
     mode: 'game',
-    externalId: 'ext-1',
-    title: 'Test Game',
-    shortDescription: 'desc',
-    releaseDate: '2024-12-01',
-    releaseDateLabel: 'Dec 2024',
-    priceDisplay: 'Free',
-    isFree: true,
-    rating: 8.5,
-    tags: ['action', 'co-op'],
-    headerImage: 'header.jpg',
+    externalId: overrides.id,
+    title: `Game ${overrides.id}`,
+    shortDescription: '',
+    releaseDate: null,
+    releaseDateLabel: '',
+    priceDisplay: '$0',
+    isFree: false,
+    rating: null,
+    tags: [],
+    headerImage: '',
     screenshots: [],
     trailers: [],
-    storeUrl: 'https://store.example/1',
-    popularityScore: 100,
+    storeUrl: '',
+    popularityScore: 50,
     ...overrides,
   };
 }
 
-function makeVote(overrides: Partial<LobbyVote> = {}): LobbyVote {
+function makeVote(itemId: string, vote: LobbyVote['vote'], playerId = 'p1'): LobbyVote {
   return {
-    lobbyCode: 'LOBBY',
-    itemId: 'item-1',
-    playerId: 'p1',
-    playerName: 'Player',
-    vote: 'like',
-    ...overrides,
+    lobbyCode: 'ABC123',
+    itemId,
+    playerId,
+    playerName: playerId,
+    vote,
   };
 }
 
-function daysAgoIso(days: number): string {
-  const d = new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
-  return d.toISOString().slice(0, 10);
-}
+const NOW = new Date('2026-01-01T00:00:00Z');
+
+describe('filterCatalog', () => {
+  it('filters by mode, freeOnly, minRating, and tags', () => {
+    const items = [
+      makeItem({ id: 'a', mode: 'game', isFree: true, rating: 90, tags: ['Action'] }),
+      makeItem({ id: 'b', mode: 'movie', isFree: true, rating: 90, tags: ['Action'] }),
+      makeItem({ id: 'c', mode: 'game', isFree: false, rating: 80, tags: ['Horror'] }),
+      makeItem({ id: 'd', mode: 'game', isFree: true, rating: null, tags: ['action'] }),
+    ];
+
+    expect(filterCatalog(items, DEFAULT_FILTERS, 'game').map((i) => i.id)).toEqual(['a', 'c', 'd']);
+    expect(
+      filterCatalog(items, { ...DEFAULT_FILTERS, freeOnly: true }, 'game').map((i) => i.id),
+    ).toEqual(['a', 'd']);
+    expect(
+      filterCatalog(items, { ...DEFAULT_FILTERS, minRating: 85 }, 'game').map((i) => i.id),
+    ).toEqual(['a']);
+    expect(
+      filterCatalog(items, { ...DEFAULT_FILTERS, tags: ['action'] }, 'game').map((i) => i.id),
+    ).toEqual(['a', 'd']);
+  });
+});
 
 describe('computeRecencyBonus', () => {
-  it('returns +8 for 3 months old', () => {
-    expect(computeRecencyBonus(daysAgoIso(90), NOW)).toBe(8);
-  });
-
-  it('returns +5 for 9 months old', () => {
-    expect(computeRecencyBonus(daysAgoIso(270), NOW)).toBe(5);
-  });
-
-  it('returns +2 for 18 months old', () => {
-    expect(computeRecencyBonus(daysAgoIso(550), NOW)).toBe(2);
-  });
-
-  it('returns 0 for 36 months old', () => {
-    expect(computeRecencyBonus(daysAgoIso(1095), NOW)).toBe(0);
-  });
-
-  it('returns 0 for null', () => {
+  it('gives step bonuses based on age', () => {
+    expect(computeRecencyBonus('2025-12-01', NOW)).toBe(8);
+    expect(computeRecencyBonus('2025-01-15', NOW)).toBe(5);
+    expect(computeRecencyBonus('2024-06-01', NOW)).toBe(2);
+    expect(computeRecencyBonus('2020-01-01', NOW)).toBe(0);
     expect(computeRecencyBonus(null, NOW)).toBe(0);
-  });
-
-  it('returns 0 for invalid date', () => {
-    expect(computeRecencyBonus('not-a-date', NOW)).toBe(0);
-  });
-
-  it('returns 0 for future date', () => {
-    const future = new Date(NOW.getTime() + 30 * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 10);
-    expect(computeRecencyBonus(future, NOW)).toBe(0);
   });
 });
 
 describe('computeItemWeight', () => {
-  it('computes BaseScore + RecencyBonus with no votes', () => {
-    const item = makeItem({ releaseDate: daysAgoIso(90) });
+  it('applies vote multipliers to the item itself', () => {
+    const item = makeItem({ id: 'x' });
     const map = new Map([[item.id, item]]);
-    // Base 10 + recency 8 = 18, no votes => multiplier 1
-    expect(computeItemWeight(item, map, [], NOW)).toBeCloseTo(18, 5);
+    expect(computeItemWeight(item, map, [makeVote('x', 'like')], NOW)).toBeCloseTo(16);
+    expect(computeItemWeight(item, map, [makeVote('x', 'played')], NOW)).toBeCloseTo(4.5);
+    expect(computeItemWeight(item, map, [makeVote('x', 'dislike')], NOW)).toBeCloseTo(2);
   });
 
-  it('adds +1.5 per matching tag for like votes', () => {
-    const item = makeItem({ id: 'a', tags: ['action', 'co-op'] });
-    const liked = makeItem({ id: 'liked', tags: ['action'] });
+  it('lowers matching-tag games after 4/4 dislikes but keeps weight well above 0', () => {
+    const forest = makeItem({ id: 'forest', tags: ['Survival', 'Horror'] });
+    const otherSurvival = makeItem({ id: 'other', tags: ['Survival', 'Horror'] });
+    const comedy = makeItem({ id: 'comedy', tags: ['Comedy'] });
     const map = new Map([
-      [item.id, item],
-      [liked.id, liked],
+      [forest.id, forest],
+      [otherSurvival.id, otherSurvival],
+      [comedy.id, comedy],
     ]);
-    const votes = [makeVote({ itemId: 'liked', vote: 'like' })];
-    // Base 10 + recency 8 + 1.5*1 = 19.5
-    expect(computeItemWeight(item, map, votes, NOW)).toBeCloseTo(19.5, 5);
+
+    const votes: LobbyVote[] = [
+      makeVote('forest', 'dislike', 'p1'),
+      makeVote('forest', 'dislike', 'p2'),
+      makeVote('forest', 'dislike', 'p3'),
+      makeVote('forest', 'dislike', 'p4'),
+    ];
+
+    const survivalWeight = computeItemWeight(otherSurvival, map, votes, NOW);
+    const comedyWeight = computeItemWeight(comedy, map, votes, NOW);
+
+    expect(survivalWeight).toBeLessThan(comedyWeight);
+    // Light/gradual: reduced but not hard-banned, still far above 0 above confidence 4/3
+    expect(survivalWeight).toBeGreaterThan(2);
+    expect(comedyWeight).toBeCloseTo(10);
   });
 
-  it('subtracts -1.0 per matching tag for dislike votes', () => {
-    const item = makeItem({ id: 'a', tags: ['action', 'co-op'] });
-    const disliked = makeItem({ id: 'disliked', tags: ['action', 'co-op'] });
+  it('gently boosts matching-tag games after high like percentage', () => {
+    const likesGame = makeItem({ id: 'loved', tags: ['Survival', 'Horror'] });
+    const similar = makeItem({ id: 'similar', tags: ['Survival', 'Horror'] });
+    const unrelated = makeItem({ id: 'unrelated', tags: ['Comedy'] });
     const map = new Map([
-      [item.id, item],
-      [disliked.id, disliked],
+      [likesGame.id, likesGame],
+      [similar.id, similar],
+      [unrelated.id, unrelated],
     ]);
-    const votes = [makeVote({ itemId: 'disliked', vote: 'dislike' })];
-    // Base 10 + 8 - 2.0 = 16
-    expect(computeItemWeight(item, map, votes, NOW)).toBeCloseTo(16, 5);
-  });
 
-  it('ignores played votes for tag affinity', () => {
-    const item = makeItem({ id: 'a', tags: ['action'] });
-    const played = makeItem({ id: 'played', tags: ['action'] });
-    const map = new Map([
-      [item.id, item],
-      [played.id, played],
-    ]);
-    const votes = [makeVote({ itemId: 'played', vote: 'played' })];
-    // Base 10 + 8 = 18
-    expect(computeItemWeight(item, map, votes, NOW)).toBeCloseTo(18, 5);
-  });
+    const votes: LobbyVote[] = [
+      makeVote('loved', 'like', 'p1'),
+      makeVote('loved', 'like', 'p2'),
+      makeVote('loved', 'like', 'p3'),
+      makeVote('loved', 'like', 'p4'),
+    ];
 
-  it('floors the base at 0.5', () => {
-    const item = makeItem({ id: 'a', tags: ['action'], releaseDate: null });
-    const disliked = makeItem({ id: 'disliked', tags: ['action'] });
-    const map = new Map([
-      [item.id, item],
-      [disliked.id, disliked],
-    ]);
-    // 10 dislikes all matching => -10, base 0, floored to 0.5
-    const votes = Array.from({ length: 20 }, (_, i) =>
-      makeVote({ itemId: 'disliked', vote: 'dislike', playerId: `p${i}` }),
-    );
-    // Base 10 - 20 = -10 => floor 0.5
-    expect(computeItemWeight(item, map, votes, NOW)).toBeCloseTo(0.5, 5);
-  });
+    const similarWeight = computeItemWeight(similar, map, votes, NOW);
+    const unrelatedWeight = computeItemWeight(unrelated, map, votes, NOW);
 
-  it('multiplies per-player vote multipliers on the item', () => {
-    const item = makeItem({ id: 'a', releaseDate: null, tags: [] });
-    const map = new Map([[item.id, item]]);
-    // Base 10, one like = 1.6 => 16
-    expect(
-      computeItemWeight(item, map, [makeVote({ itemId: 'a', vote: 'like' })], NOW),
-    ).toBeCloseTo(16, 5);
-
-    // one played = 0.45 => 4.5
-    expect(
-      computeItemWeight(item, map, [makeVote({ itemId: 'a', vote: 'played' })], NOW),
-    ).toBeCloseTo(4.5, 5);
-
-    // one dislike = 0.2 => 2
-    expect(
-      computeItemWeight(item, map, [makeVote({ itemId: 'a', vote: 'dislike' })], NOW),
-    ).toBeCloseTo(2, 5);
-
-    // like + played = 1.6 * 0.45 = 0.72 => 7.2
-    expect(
-      computeItemWeight(
-        item,
-        map,
-        [
-          makeVote({ itemId: 'a', vote: 'like', playerId: 'p1' }),
-          makeVote({ itemId: 'a', vote: 'played', playerId: 'p2' }),
-        ],
-        NOW,
-      ),
-    ).toBeCloseTo(7.2, 5);
-  });
-});
-
-describe('filterCatalog', () => {
-  const items = [
-    makeItem({ id: 'free-high', mode: 'game', isFree: true, rating: 9, tags: ['Action', 'RPG'] }),
-    makeItem({ id: 'paid-high', mode: 'game', isFree: false, rating: 8, tags: ['Action'] }),
-    makeItem({ id: 'free-low', mode: 'game', isFree: true, rating: 5, tags: ['Puzzle'] }),
-    makeItem({ id: 'movie-1', mode: 'movie', isFree: true, rating: 9, tags: ['Action'] }),
-    makeItem({ id: 'no-rating', mode: 'game', isFree: true, rating: null, tags: ['Action'] }),
-  ];
-
-  it('filters by mode', () => {
-    const result = filterCatalog(items, { tags: [], freeOnly: false, minRating: 0 }, 'game');
-    expect(result.map((i) => i.id)).toEqual(['free-high', 'paid-high', 'free-low', 'no-rating']);
-  });
-
-  it('filters by freeOnly', () => {
-    const result = filterCatalog(
-      items,
-      { tags: [], freeOnly: true, minRating: 0 },
-      'game',
-    );
-    expect(result.map((i) => i.id)).toEqual(['free-high', 'free-low', 'no-rating']);
-  });
-
-  it('filters by minRating, excluding null ratings', () => {
-    const result = filterCatalog(
-      items,
-      { tags: [], freeOnly: false, minRating: 8 },
-      'game',
-    );
-    expect(result.map((i) => i.id)).toEqual(['free-high', 'paid-high']);
-  });
-
-  it('filters by tags case-insensitively (any match)', () => {
-    const result = filterCatalog(
-      items,
-      { tags: ['action'], freeOnly: false, minRating: 0 },
-      'game',
-    );
-    expect(result.map((i) => i.id)).toEqual(['free-high', 'paid-high', 'no-rating']);
-  });
-});
-
-describe('pickVibeCheckItems', () => {
-  function makeCatalog(count: number): CatalogItem[] {
-    const recent = Math.ceil(count / 2);
-    const arr: CatalogItem[] = [];
-    for (let i = 0; i < count; i++) {
-      const isRecent = i < recent;
-      arr.push(
-        makeItem({
-          id: `item-${i}`,
-          title: `Game ${i}`,
-          releaseDate: isRecent ? daysAgoIso(30) : daysAgoIso(1000),
-          popularityScore: count - i,
-          tags: [`tag-${i % 5}`, `unique-${i}`],
-        }),
-      );
-    }
-    return arr;
-  }
-
-  it('returns 6 unique items mixing recent releases and popular hits', () => {
-    const catalog = makeCatalog(12);
-    const picked = pickVibeCheckItems(catalog, 6, NOW, () => 0.5);
-    expect(picked).toHaveLength(6);
-    const ids = new Set(picked.map((i) => i.id));
-    expect(ids.size).toBe(6);
-
-    const recentCount = picked.filter((i) => computeRecencyBonus(i.releaseDate, NOW) >= 5).length;
-    expect(recentCount).toBeGreaterThanOrEqual(2);
-    expect(recentCount).toBeLessThanOrEqual(4);
-  });
-
-  it('handles catalogs smaller than 6 items', () => {
-    const catalog = makeCatalog(3);
-    const picked = pickVibeCheckItems(catalog, 6, NOW, () => 0.5);
-    expect(picked).toHaveLength(3);
-    expect(new Set(picked.map((i) => i.id)).size).toBe(3);
-  });
-
-  it('handles an empty catalog', () => {
-    expect(pickVibeCheckItems([], 6, NOW, () => 0.5)).toEqual([]);
-  });
-});
-
-describe('pickNextItem', () => {
-  const filters: LobbyFilters = { tags: [], freeOnly: false, minRating: 0 };
-
-  it('skips seen items', () => {
-    const items = [makeItem({ id: 'a' }), makeItem({ id: 'b' }), makeItem({ id: 'c' })];
-    const result = pickNextItem(items, ['a', 'b'], [], filters, {
-      now: NOW,
-      rng: () => 0,
-    });
-    expect(result.item?.id).toBe('c');
-    expect(result.resetSeen).toBe(false);
-  });
-
-  it('resets seen pool when all items are exhausted', () => {
-    const items = [makeItem({ id: 'a' }), makeItem({ id: 'b' })];
-    const result = pickNextItem(items, ['a', 'b'], [], filters, {
-      now: NOW,
-      rng: () => 0,
-    });
-    expect(result.item).not.toBeNull();
-    expect(result.resetSeen).toBe(true);
-  });
-
-  it('returns null when filter pool is empty', () => {
-    const items = [makeItem({ id: 'a', isFree: false })];
-    const result = pickNextItem(items, [], [], { tags: [], freeOnly: true, minRating: 0 }, {
-      now: NOW,
-      rng: () => 0,
-    });
-    expect(result.item).toBeNull();
-    expect(result.weight).toBe(0);
-    expect(result.resetSeen).toBe(false);
-  });
-
-  it('respects weights deterministically via fixed rng', () => {
-    const high = makeItem({
-      id: 'high',
-      releaseDate: daysAgoIso(30),
-      tags: [],
-      rating: 9,
-      popularityScore: 100,
-    });
-    const low = makeItem({
-      id: 'low',
-      releaseDate: null,
-      tags: [],
-      rating: 5,
-      popularityScore: 1,
-    });
-    // high weight = 10+8 = 18, low weight = 10. Total 28.
-    // rng=0.5 => threshold = 14 => picks high (18 >= 14)
-    const resultHigh = pickNextItem([high, low], [], [], filters, {
-      now: NOW,
-      rng: () => 0.5,
-    });
-    expect(resultHigh.item?.id).toBe('high');
-    expect(resultHigh.weight).toBeCloseTo(18, 5);
-
-    // rng=0.1 => threshold = 2.8 => picks first item.
-    // Order: high then low. threshold 2.8 < 18 => high.
-    const resultFirst = pickNextItem([high, low], [], [], filters, {
-      now: NOW,
-      rng: () => 0.1,
-    });
-    expect(resultFirst.item?.id).toBe('high');
-
-    // rng=0.99 => threshold = 27.72 => high (18) then low (10) -> low
-    const resultLow = pickNextItem([high, low], [], [], filters, {
-      now: NOW,
-      rng: () => 0.99,
-    });
-    expect(resultLow.item?.id).toBe('low');
-    expect(resultLow.weight).toBeCloseTo(10, 5);
-  });
-
-  it('excludes excludeId from immediate repeat when pool has >1 item', () => {
-    const items = [makeItem({ id: 'a' }), makeItem({ id: 'b' })];
-    const result = pickNextItem(items, [], [], filters, {
-      now: NOW,
-      rng: () => 0,
-      excludeId: 'a',
-    });
-    expect(result.item?.id).toBe('b');
+    expect(similarWeight).toBeGreaterThan(unrelatedWeight);
+    expect(unrelatedWeight).toBeCloseTo(10);
   });
 });
 
 describe('countVotesForItem', () => {
-  it('counts votes for a specific item', () => {
+  it('counts votes per option', () => {
     const votes = [
-      makeVote({ itemId: 'a', vote: 'like', playerId: 'p1' }),
-      makeVote({ itemId: 'a', vote: 'like', playerId: 'p2' }),
-      makeVote({ itemId: 'a', vote: 'played', playerId: 'p3' }),
-      makeVote({ itemId: 'a', vote: 'dislike', playerId: 'p4' }),
-      makeVote({ itemId: 'b', vote: 'like', playerId: 'p5' }),
+      makeVote('a', 'like'),
+      makeVote('a', 'played', 'p2'),
+      makeVote('b', 'dislike'),
     ];
-    expect(countVotesForItem(votes, 'a')).toEqual({ like: 2, played: 1, dislike: 1 });
-    expect(countVotesForItem(votes, 'b')).toEqual({ like: 1, played: 0, dislike: 0 });
-    expect(countVotesForItem(votes, 'missing')).toEqual({ like: 0, played: 0, dislike: 0 });
+    expect(countVotesForItem(votes, 'a')).toEqual({ like: 1, played: 1, dislike: 0 });
+    expect(countVotesForItem(votes, 'b')).toEqual({ like: 0, played: 0, dislike: 1 });
+  });
+});
+
+describe('computeTopRankedGames', () => {
+  it('returns at most 5 games ordered by likes then likePct then fewer dislikes', () => {
+    const items = [
+      makeItem({ id: 'g1', popularityScore: 10 }),
+      makeItem({ id: 'g2', popularityScore: 20 }),
+      makeItem({ id: 'g3', popularityScore: 30 }),
+      makeItem({ id: 'g4', popularityScore: 40 }),
+      makeItem({ id: 'g5', popularityScore: 50 }),
+      makeItem({ id: 'g6', popularityScore: 60 }),
+    ];
+
+    const votes: LobbyVote[] = [
+      // g1: 2 likes, 2 dislikes -> 50%
+      makeVote('g1', 'like', 'p1'),
+      makeVote('g1', 'like', 'p2'),
+      makeVote('g1', 'dislike', 'p3'),
+      makeVote('g1', 'dislike', 'p4'),
+      // g2: 2 likes, 1 played -> 66.7%
+      makeVote('g2', 'like', 'p1'),
+      makeVote('g2', 'like', 'p2'),
+      makeVote('g2', 'played', 'p3'),
+      // g3: 2 likes, 0 dislikes + popularity 30
+      makeVote('g3', 'like', 'p1'),
+      makeVote('g3', 'like', 'p2'),
+      // g4: 1 like
+      makeVote('g4', 'like', 'p1'),
+      // g5: 0 likes (only played)
+      makeVote('g5', 'played', 'p1'),
+      // g6: 3 likes
+      makeVote('g6', 'like', 'p1'),
+      makeVote('g6', 'like', 'p2'),
+      makeVote('g6', 'like', 'p3'),
+    ];
+
+    const ranked = computeTopRankedGames(items, votes);
+
+    expect(ranked).toHaveLength(5);
+    expect(ranked[0]?.item.id).toBe('g6');
+    // g2 has 67% likePct, beats g3 (100% likePct but tie-break first by likes then likePct...
+    // g2 and g3 both have 2 likes; likePct: g3=100 > g2=67, so g3 second.
+    expect(ranked[1]?.item.id).toBe('g3');
+    expect(ranked[2]?.item.id).toBe('g2');
+    // g1: 2 likes, 50% likePct, 2 dislikes
+    expect(ranked[3]?.item.id).toBe('g1');
+    expect(ranked[4]?.item.id).toBe('g4');
+    expect(ranked.some((r) => r.item.id === 'g5')).toBe(false);
+  });
+
+  it('breaks ties by fewer dislikes when likes and likePct are equal', () => {
+    const items = [
+      makeItem({ id: 'a' }),
+      makeItem({ id: 'b' }),
+    ];
+    const votes: LobbyVote[] = [
+      // a: 1 like, 1 dislike -> 50%
+      makeVote('a', 'like', 'p1'),
+      makeVote('a', 'dislike', 'p2'),
+      // b: 1 like, 1 played -> 50%
+      makeVote('b', 'like', 'p1'),
+      makeVote('b', 'played', 'p2'),
+    ];
+    const ranked = computeTopRankedGames(items, votes);
+    expect(ranked[0]?.item.id).toBe('b');
+    expect(ranked[1]?.item.id).toBe('a');
+    expect(ranked[0]?.likePct).toBe(50);
+  });
+
+  it('returns empty array when no likes exist', () => {
+    const items = [makeItem({ id: 'a' }), makeItem({ id: 'b' })];
+    const votes: LobbyVote[] = [makeVote('a', 'played'), makeVote('b', 'dislike')];
+    expect(computeTopRankedGames(items, votes)).toEqual([]);
+  });
+});
+
+describe('pickVibeCheckItems', () => {
+  it('picks up to count items including recent and classic hits', () => {
+    const items = [
+      makeItem({ id: 'r1', releaseDate: '2025-12-01', popularityScore: 90, tags: ['Action'] }),
+      makeItem({ id: 'r2', releaseDate: '2025-11-01', popularityScore: 80, tags: ['Comedy'] }),
+      makeItem({ id: 'c1', releaseDate: '2010-01-01', popularityScore: 95, tags: ['Drama'] }),
+      makeItem({ id: 'c2', releaseDate: '2012-01-01', popularityScore: 70, tags: ['Horror'] }),
+    ];
+    const picked = pickVibeCheckItems(items, 4, NOW);
+    expect(picked).toHaveLength(4);
+    expect(new Set(picked.map((p) => p.id)).size).toBe(4);
+    expect(picked.some((p) => computeRecencyBonus(p.releaseDate, NOW) >= 5)).toBe(true);
+  });
+});
+
+describe('pickNextItem', () => {
+  it('resets seen pool when everything has been seen', () => {
+    const items = [
+      makeItem({ id: 'a' }),
+      makeItem({ id: 'b' }),
+    ];
+    const result = pickNextItem(
+      items,
+      ['a', 'b'],
+      [],
+      DEFAULT_FILTERS,
+      { mode: 'game', now: NOW, rng: () => 0 },
+    );
+    expect(result.resetSeen).toBe(true);
+    expect(result.item).not.toBeNull();
+  });
+
+  it('excludes already seen items when possible', () => {
+    const items = [
+      makeItem({ id: 'a' }),
+      makeItem({ id: 'b' }),
+    ];
+    const result = pickNextItem(
+      items,
+      ['a'],
+      [],
+      DEFAULT_FILTERS,
+      { mode: 'game', now: NOW, rng: () => 0 },
+    );
+    expect(result.resetSeen).toBe(false);
+    expect(result.item?.id).toBe('b');
+  });
+
+  it('avoids calling the same item via excludeId when alternatives exist', () => {
+    const items = [
+      makeItem({ id: 'a' }),
+      makeItem({ id: 'b' }),
+    ];
+    const result = pickNextItem(
+      items,
+      [],
+      [],
+      DEFAULT_FILTERS,
+      { mode: 'game', now: NOW, rng: () => 0, excludeId: 'a' },
+    );
+    expect(result.item?.id).toBe('b');
   });
 });

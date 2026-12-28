@@ -9,6 +9,8 @@ const VOTE_MULTIPLIERS: Record<'like' | 'played' | 'dislike', number> = {
 };
 
 const BASE_SCORE = 10;
+const TAG_AFFINITY_MIN = -6;
+const TAG_AFFINITY_MAX = 9;
 
 export function filterCatalog(
   items: CatalogItem[],
@@ -61,6 +63,35 @@ function countOverlap(a: Set<string>, b: Set<string>): number {
   return count;
 }
 
+type VotedItemSentiment = {
+  item: CatalogItem;
+  likes: number;
+  played: number;
+  dislikes: number;
+  total: number;
+};
+
+function groupVotesByItem(
+  votes: readonly LobbyVote[],
+  allItemsById: ReadonlyMap<string, CatalogItem>,
+): VotedItemSentiment[] {
+  const byItem = new Map<string, VotedItemSentiment>();
+  for (const vote of votes) {
+    const votedItem = allItemsById.get(vote.itemId);
+    if (!votedItem) continue;
+    let entry = byItem.get(vote.itemId);
+    if (!entry) {
+      entry = { item: votedItem, likes: 0, played: 0, dislikes: 0, total: 0 };
+      byItem.set(vote.itemId, entry);
+    }
+    if (vote.vote === 'like') entry.likes++;
+    else if (vote.vote === 'played') entry.played++;
+    else if (vote.vote === 'dislike') entry.dislikes++;
+    entry.total++;
+  }
+  return [...byItem.values()];
+}
+
 export function computeItemWeight(
   item: CatalogItem,
   allItemsById: ReadonlyMap<string, CatalogItem>,
@@ -72,18 +103,26 @@ export function computeItemWeight(
   const itemTags = normalizeTagSet(item.tags);
   let tagAffinity = 0;
 
-  for (const vote of votes) {
-    if (vote.vote !== 'like' && vote.vote !== 'dislike') continue;
+  for (const voted of groupVotesByItem(votes, allItemsById)) {
+    if (voted.total <= 0) continue;
 
-    const votedItem = allItemsById.get(vote.itemId);
-    if (!votedItem) continue;
-
-    const overlap = countOverlap(itemTags, normalizeTagSet(votedItem.tags));
+    const overlap = countOverlap(itemTags, normalizeTagSet(voted.item.tags));
     if (overlap === 0) continue;
 
-    if (vote.vote === 'like') tagAffinity += 1.5 * overlap;
-    else tagAffinity -= 1.0 * overlap;
+    const likeRatio = voted.likes / voted.total;
+    const dislikeRatio = voted.dislikes / voted.total;
+    const netSentiment = likeRatio - dislikeRatio;
+    const confidence = Math.min(1, voted.total / 3);
+
+    const contribution =
+      netSentiment >= 0
+        ? 1.8 * netSentiment * confidence * overlap
+        : 1.5 * netSentiment * confidence * overlap;
+
+    tagAffinity += contribution;
   }
+
+  tagAffinity = Math.max(TAG_AFFINITY_MIN, Math.min(TAG_AFFINITY_MAX, tagAffinity));
 
   let voteMultiplier = 1;
   for (const vote of votes) {
@@ -95,6 +134,50 @@ export function computeItemWeight(
 
   const base = Math.max(0.5, BASE_SCORE + recencyBonus + tagAffinity);
   return base * voteMultiplier;
+}
+
+export interface RankedGame {
+  item: CatalogItem;
+  likes: number;
+  played: number;
+  dislikes: number;
+  totalVotes: number;
+  likePct: number;
+}
+
+export function computeTopRankedGames(
+  items: readonly CatalogItem[],
+  votes: readonly LobbyVote[],
+  limit = 5,
+): RankedGame[] {
+  if (limit <= 0) return [];
+
+  const ranked: RankedGame[] = [];
+
+  for (const item of items) {
+    if (item.mode !== 'game') continue;
+    const counts = countVotesForItem(votes, item.id);
+    const totalVotes = counts.like + counts.played + counts.dislike;
+    if (counts.like <= 0 || totalVotes <= 0) continue;
+
+    ranked.push({
+      item,
+      likes: counts.like,
+      played: counts.played,
+      dislikes: counts.dislike,
+      totalVotes,
+      likePct: Math.round((counts.like / totalVotes) * 100),
+    });
+  }
+
+  ranked.sort((a, b) => {
+    if (b.likes !== a.likes) return b.likes - a.likes;
+    if (b.likePct !== a.likePct) return b.likePct - a.likePct;
+    if (a.dislikes !== b.dislikes) return a.dislikes - b.dislikes;
+    return b.item.popularityScore - a.item.popularityScore;
+  });
+
+  return ranked.slice(0, limit);
 }
 
 function pickDiverseCandidate(
