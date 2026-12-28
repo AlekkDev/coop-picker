@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dices, ExternalLink, Lock, RotateCcw, Sparkles, Star, X } from 'lucide-react';
 import {
   DEFAULT_FILTERS,
   type CatalogItem,
@@ -26,83 +27,17 @@ import MediaViewer from '../components/MediaViewer';
 import VoteBar from '../components/VoteBar';
 import VibeCheckView from '../components/VibeCheckView';
 import LockedView from '../components/LockedView';
-import { SlopMascot, getRecencyBadge, getPlayerBadge } from '../components/SlopBrand';
+import { SlopMascot, getPlayerBadge } from '../components/SlopBrand';
 
 interface LobbyPageProps {
   code: string;
   onLeave: () => void;
 }
 
-function StarIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.6 6.1 20.7l1.2-6.6L2.5 9.5l6.6-.9L12 2.5z" />
-    </svg>
-  );
-}
-
-function DicesIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect x="3" y="3" width="18" height="18" rx="4" />
-      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function LockIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <rect x="4" y="11" width="16" height="10" rx="2.5" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
-
-function SparklesIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z" />
-      <path d="M19 14l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6L15.5 17.5l2.6-.9L19 14z" />
-    </svg>
-  );
-}
-
-const RECENCY_TONE_CLASSES: Record<'fresh' | 'recent' | 'classic', string> = {
-  fresh: 'bg-[#a3e635]/15 text-[#a3e635] ring-1 ring-[#a3e635]/40',
-  recent: 'bg-[#5865f2]/20 text-[#8b93ff] ring-1 ring-[#5865f2]/50',
-  classic: 'bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/40',
-};
+const PRIMARY_BTN =
+  'inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A524] px-4 py-2.5 text-sm font-semibold text-[#111215] btn-press hover:bg-[#fbbf49] disabled:opacity-50 disabled:cursor-not-allowed';
+const GHOST_BTN =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] btn-press hover:text-[#F3F4F6] hover:border-[#3A3F4B] disabled:opacity-50 disabled:cursor-not-allowed';
 
 export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const normalizedCode = useMemo(() => code.trim().toUpperCase(), [code]);
@@ -461,55 +396,56 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   if (!hasName) {
     const draftBadge = getPlayerBadge(nameDraft || 'slop');
     return (
-      <div className="min-h-screen bg-[#0b0d14] text-slate-100 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6] flex items-center justify-center p-6">
         <form
           onSubmit={handleNameSubmit}
-          className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#131622]/90 p-6 shadow-2xl backdrop-blur-xl"
+          className="w-full max-w-sm rounded-2xl border border-[#2A2E37] bg-[#16181D] p-6"
         >
           <div className="flex flex-col items-center text-center">
-            <SlopMascot className="h-16 w-16 animate-slop-wobble" />
-            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-white">
-              Who&apos;s Entering the Slop?
+            <SlopMascot className="h-10 w-10" />
+            <h1 className="mt-3 font-display text-xl font-bold tracking-tight text-[#F3F4F6]">
+              Enter your display name
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Pick a display name so your friends know who&apos;s voting.
+            <p className="mt-1 text-sm text-[#9CA3AF]">
+              Pick a name so your friends know who&apos;s voting.
             </p>
           </div>
 
-          <label className="mt-5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <label
+            htmlFor="lobby-display-name"
+            className="mt-5 block text-xs font-medium text-[#9CA3AF]"
+          >
             Display name
           </label>
           <div className="mt-2 flex items-center gap-3">
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl ring-1 ${draftBadge.bgClass}`}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ring-1 ${draftBadge.bgClass}`}
               aria-hidden="true"
             >
               {draftBadge.emoji}
             </div>
             <input
+              id="lobby-display-name"
               type="text"
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
               autoFocus
               maxLength={32}
               placeholder="e.g. Alex"
-              className="w-full rounded-xl border border-white/10 bg-[#0b0d14] px-3 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-[#5865f2] focus:ring-2 focus:ring-[#5865f2]/40"
+              className="w-full rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3 py-2.5 text-sm text-[#F3F4F6] placeholder-[#6B7280] outline-none transition-colors duration-150 focus:border-[#F5A524] focus:ring-2 focus:ring-[#F5A524]/25"
             />
           </div>
-          {nameError && <p className="mt-2 text-xs text-rose-400">{nameError}</p>}
+          {nameError && <p className="mt-2 text-xs text-[#F87171]">{nameError}</p>}
 
-          <button
-            type="submit"
-            className="mt-5 w-full rounded-xl bg-[#5865f2] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#5865f2]/30 transition hover:-translate-y-0.5 hover:bg-[#6b76f5] active:translate-y-0"
-          >
-            Drop In
+          <button type="submit" className={`mt-5 w-full ${PRIMARY_BTN}`}>
+            Drop in
           </button>
           <button
             type="button"
             onClick={onLeave}
-            className="mt-2 w-full rounded-xl px-4 py-2 text-sm text-slate-400 transition hover:text-slate-200"
+            className="mt-2 w-full rounded-lg px-4 py-2 text-sm text-[#9CA3AF] transition-colors duration-150 hover:text-[#F3F4F6]"
           >
-            Back to Home
+            Back to home
           </button>
         </form>
       </div>
@@ -521,10 +457,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // -------------------------------------------------------------------------
   if (!lobbyLoaded) {
     return (
-      <div className="min-h-screen bg-[#0b0d14] text-slate-100 flex items-center justify-center">
+      <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <SlopMascot className="h-14 w-14 animate-slop-wobble" />
-          <p className="text-sm text-slate-400">Loading lobby…</p>
+          <SlopMascot className="h-10 w-10" />
+          <p className="text-sm text-[#9CA3AF]">Loading lobby…</p>
         </div>
       </div>
     );
@@ -535,20 +471,18 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // -------------------------------------------------------------------------
   if (!lobby) {
     return (
-      <div className="min-h-screen bg-[#0b0d14] text-slate-100 flex items-center justify-center p-6">
-        <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#131622]/90 p-6 text-center shadow-2xl backdrop-blur-xl">
-          <SlopMascot className="mx-auto h-14 w-14 animate-slop-wobble" />
-          <h1 className="mt-3 font-display text-xl font-extrabold text-white">Lobby not found</h1>
-          <p className="mt-2 text-sm text-slate-400">
+      <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6] flex items-center justify-center p-6">
+        <div className="w-full max-w-sm rounded-2xl border border-[#2A2E37] bg-[#16181D] p-6 text-center">
+          <SlopMascot className="mx-auto h-10 w-10" />
+          <h1 className="mt-3 font-display text-xl font-bold tracking-tight text-[#F3F4F6]">
+            Lobby not found
+          </h1>
+          <p className="mt-2 text-sm text-[#9CA3AF]">
             We couldn&apos;t find a lobby with code{' '}
-            <span className="font-mono text-slate-200">{normalizedCode || '—'}</span>.
+            <span className="font-mono text-[#F3F4F6]">{normalizedCode || '—'}</span>.
           </p>
-          <button
-            type="button"
-            onClick={onLeave}
-            className="mt-5 w-full rounded-xl bg-[#5865f2] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#5865f2]/30 transition hover:-translate-y-0.5 hover:bg-[#6b76f5] active:translate-y-0"
-          >
-            Back to Home
+          <button type="button" onClick={onLeave} className={`mt-5 w-full ${PRIMARY_BTN}`}>
+            Back to home
           </button>
         </div>
       </div>
@@ -560,19 +494,17 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // -------------------------------------------------------------------------
   if (lobby.status === 'closed') {
     return (
-      <div className="min-h-screen bg-[#0b0d14] text-slate-100 flex items-center justify-center p-6">
-        <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#131622]/90 p-6 text-center shadow-2xl backdrop-blur-xl">
-          <SlopMascot className="mx-auto h-14 w-14 animate-slop-wobble" />
-          <h1 className="mt-3 font-display text-xl font-extrabold text-white">Lobby Closed</h1>
-          <p className="mt-2 text-sm text-slate-400">
+      <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6] flex items-center justify-center p-6">
+        <div className="w-full max-w-sm rounded-2xl border border-[#2A2E37] bg-[#16181D] p-6 text-center">
+          <SlopMascot className="mx-auto h-10 w-10" />
+          <h1 className="mt-3 font-display text-xl font-bold tracking-tight text-[#F3F4F6]">
+            Lobby closed
+          </h1>
+          <p className="mt-2 text-sm text-[#9CA3AF]">
             This lobby has been closed by the host.
           </p>
-          <button
-            type="button"
-            onClick={onLeave}
-            className="mt-5 w-full rounded-xl bg-[#5865f2] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#5865f2]/30 transition hover:-translate-y-0.5 hover:bg-[#6b76f5] active:translate-y-0"
-          >
-            Back to Home
+          <button type="button" onClick={onLeave} className={`mt-5 w-full ${PRIMARY_BTN}`}>
+            Back to home
           </button>
         </div>
       </div>
@@ -596,7 +528,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // -------------------------------------------------------------------------
   if (lobby.status === 'locked') {
     return (
-      <div className="min-h-screen bg-[#0b0d14] text-slate-100">
+      <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6]">
         {header}
         <main className="mx-auto max-w-5xl px-4 py-6">
           {currentItem ? (
@@ -607,8 +539,8 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
               onCloseLobby={handleCloseLobby}
             />
           ) : (
-            <div className="rounded-3xl border border-white/10 bg-[#131622]/90 p-10 text-center shadow-2xl backdrop-blur-xl">
-              <p className="text-sm text-slate-300">
+            <div className="rounded-2xl border border-[#2A2E37] bg-[#16181D] p-10 text-center">
+              <p className="text-sm text-[#9CA3AF]">
                 The locked game is no longer available in the catalog.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -616,17 +548,19 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                   type="button"
                   onClick={handleResetRound}
                   disabled={busy}
-                  className="rounded-xl bg-[#5865f2] px-4 py-2 text-sm font-bold text-white shadow-lg shadow-[#5865f2]/30 transition hover:-translate-y-0.5 hover:bg-[#6b76f5] active:translate-y-0 disabled:opacity-50"
+                  className={PRIMARY_BTN}
                 >
-                  Start New Round
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  Start new round
                 </button>
                 <button
                   type="button"
                   onClick={handleCloseLobby}
                   disabled={busy}
-                  className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-4 py-2.5 text-sm font-medium text-[#9CA3AF] btn-press hover:text-[#F87171] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Close Lobby
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Close lobby
                 </button>
               </div>
             </div>
@@ -641,7 +575,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // -------------------------------------------------------------------------
   if (lobby.status === 'vibe_check') {
     return (
-      <div className="min-h-screen bg-[#0b0d14] text-slate-100">
+      <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6]">
         {header}
         <main className="mx-auto max-w-5xl px-4 py-6">
           <VibeCheckView
@@ -660,12 +594,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // -------------------------------------------------------------------------
   // Render: open / rolling
   // -------------------------------------------------------------------------
-  const recencyBadge = currentItem ? getRecencyBadge(currentItem.releaseDate) : null;
-
   return (
-    <div className="min-h-screen bg-[#0b0d14] text-slate-100">
+    <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6]">
       {header}
-      <main className="mx-auto max-w-6xl px-4 py-4 sm:py-5 space-y-4">
+      <main className="mx-auto max-w-7xl px-4 py-5 space-y-4">
         <FilterPanel
           filters={filters}
           availableTags={availableTags}
@@ -675,15 +607,19 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         />
 
         {error && (
-          <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
-            {error}
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-4 py-3 text-sm text-[#FCA5A5]"
+          >
+            <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
 
         {!currentItem ? (
-          <div className="rounded-3xl border border-white/10 bg-[#131622]/90 p-10 text-center shadow-2xl backdrop-blur-xl">
-            <SlopMascot className="mx-auto h-14 w-14 animate-slop-wobble" />
-            <p className="mt-3 text-sm text-slate-300">
+          <div className="rounded-2xl border border-[#2A2E37] bg-[#16181D] p-10 text-center">
+            <SlopMascot className="mx-auto h-10 w-10" />
+            <p className="mt-3 text-sm text-[#9CA3AF]">
               No games match these filters — try clearing a filter.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -691,16 +627,17 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                 type="button"
                 onClick={() => handleFilterChange(DEFAULT_FILTERS)}
                 disabled={busy}
-                className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+                className={GHOST_BTN}
               >
-                Clear Filters
+                Clear filters
               </button>
               <button
                 type="button"
                 onClick={handleReroll}
                 disabled={busy}
-                className="rounded-xl bg-[#5865f2] px-4 py-2 text-sm font-bold text-white shadow-lg shadow-[#5865f2]/30 transition hover:-translate-y-0.5 hover:bg-[#6b76f5] active:translate-y-0 disabled:opacity-50"
+                className={PRIMARY_BTN}
               >
+                <Dices className="h-4 w-4" aria-hidden="true" />
                 Reroll
               </button>
             </div>
@@ -708,144 +645,134 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         ) : (
           <div
             key={currentItem.id}
-            className="animate-slop-pop rounded-3xl border border-white/10 bg-[#131622]/90 px-4 py-4 shadow-2xl backdrop-blur-xl sm:px-5 sm:py-5"
+            className="animate-stage-enter grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
           >
-            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-              <div className="min-w-0">
-                <MediaViewer
-                  title={currentItem.title}
-                  headerImage={currentItem.headerImage}
-                  trailers={currentItem.trailers}
-                  screenshots={currentItem.screenshots}
-                />
-              </div>
+            {/* Left: unboxed media stage */}
+            <div className="min-w-0">
+              <MediaViewer
+                title={currentItem.title}
+                headerImage={currentItem.headerImage}
+                trailers={currentItem.trailers}
+                screenshots={currentItem.screenshots}
+              />
+            </div>
 
-              <div className="min-w-0 space-y-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  {recencyBadge && (
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${RECENCY_TONE_CLASSES[recencyBadge.tone]}`}
-                    >
-                      {recencyBadge.label}
-                    </span>
-                  )}
-                  {currentItem.releaseDateLabel && (
-                    <span className="text-xs text-slate-400">{currentItem.releaseDateLabel}</span>
-                  )}
-                  <span
-                    className={
-                      currentItem.isFree
-                        ? 'rounded-full bg-[#a3e635]/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#a3e635] ring-1 ring-[#a3e635]/40'
-                        : 'rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-slate-300 ring-1 ring-white/10'
-                    }
-                  >
-                    {currentItem.priceDisplay}
-                  </span>
-                  {currentItem.rating !== null && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-amber-400/40">
-                      <StarIcon className="h-3 w-3" />
-                      {currentItem.rating.toFixed(1)}
-                    </span>
-                  )}
-                </div>
-
-                <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            {/* Right: flat decision rail */}
+            <aside className="min-w-0 rounded-xl border border-[#2A2E37] bg-[#16181D] p-5 space-y-4">
+              <div className="space-y-3">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
                   {currentItem.title}
                 </h2>
 
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#9CA3AF]">
+                  {currentItem.releaseDateLabel && (
+                    <span>{currentItem.releaseDateLabel}</span>
+                  )}
+                  <span className={currentItem.isFree ? 'text-[#34D399]' : 'text-[#9CA3AF]'}>
+                    {currentItem.isFree ? 'Free' : currentItem.priceDisplay}
+                  </span>
+                  {currentItem.rating !== null && (
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Star className="h-3.5 w-3.5 fill-[#F5A524] text-[#F5A524]" aria-hidden="true" />
+                      {currentItem.rating.toFixed(1)}
+                    </span>
+                  )}
+                  {currentItem.storeUrl && (
+                    <a
+                      href={currentItem.storeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#9CA3AF] underline-offset-2 transition-colors duration-150 hover:text-[#F3F4F6] hover:underline"
+                    >
+                      View on Steam
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+
+                {currentItem.shortDescription && (
+                  <p className="text-sm leading-relaxed text-[#D1D5DB] max-w-[65ch]">
+                    {currentItem.shortDescription}
+                  </p>
+                )}
+
                 {currentItem.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {currentItem.tags.map((tag) => (
+                  <div className="flex flex-wrap gap-1.5">
+                    {currentItem.tags.slice(0, 5).map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-slate-300"
+                        className="rounded-md bg-[#1F2229] px-2 py-0.5 text-xs text-[#9CA3AF]"
                       >
                         {tag}
                       </span>
                     ))}
                   </div>
                 )}
-
-                {currentItem.shortDescription && (
-                  <p className="text-sm leading-relaxed text-slate-300">
-                    {currentItem.shortDescription}
-                  </p>
-                )}
-
-                {currentItem.storeUrl && (
-                  <a
-                    href={currentItem.storeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-semibold text-sky-300 transition hover:bg-white/10 hover:text-sky-200"
-                  >
-                    Open on Steam
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-
-                <div className="border-t border-white/10 pt-3">
-                  <VoteBar
-                    itemId={currentItem.id}
-                    votes={votes}
-                    currentPlayerId={playerId}
-                    onVote={(vote) => handleVoteForItem(currentItem.id, vote)}
-                  />
-                  <p className="mt-2 text-xs text-slate-500">
-                    Votes update live — click Reroll when the squad is ready
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={handleReroll}
-                    disabled={busy}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#5865f2] px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#5865f2]/30 transition hover:-translate-y-0.5 hover:bg-[#6b76f5] active:translate-y-0 disabled:opacity-50"
-                  >
-                    <DicesIcon className="h-4 w-4" />
-                    Reroll
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleLockIn}
-                    disabled={busy}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#a3e635] px-4 py-2.5 text-sm font-bold text-[#0b0d14] shadow-lg shadow-[#a3e635]/25 transition hover:-translate-y-0.5 hover:bg-[#b6f04a] active:translate-y-0 disabled:opacity-50"
-                  >
-                    <LockIcon className="h-4 w-4" />
-                    Lock In
-                    <SparklesIcon className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
-                  <button
-                    type="button"
-                    onClick={handleStartVibeCheck}
-                    disabled={busy}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
-                  >
-                    Start Vibe Check
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResetRound}
-                    disabled={busy}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
-                  >
-                    Reset Votes / New Round
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCloseLobby}
-                    disabled={busy}
-                    className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
-                  >
-                    Close Lobby
-                  </button>
-                </div>
               </div>
-            </div>
+
+              <div className="border-t border-[#2A2E37] pt-4">
+                <VoteBar
+                  itemId={currentItem.id}
+                  votes={votes}
+                  currentPlayerId={playerId}
+                  onVote={(vote) => handleVoteForItem(currentItem.id, vote)}
+                />
+                <p className="mt-2 text-xs text-[#6B7280]">
+                  Votes sync live. Click Reroll when the group is ready.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleReroll}
+                  disabled={busy}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A524] px-4 py-2.5 text-sm font-semibold text-[#111215] btn-press hover:bg-[#fbbf49] disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Dices className="h-4 w-4" aria-hidden="true" />
+                  Reroll
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLockIn}
+                  disabled={busy}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#34D399]/40 bg-[#34D399]/15 px-4 py-2.5 text-sm font-semibold text-[#34D399] btn-press hover:bg-[#34D399]/25 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Lock className="h-4 w-4" aria-hidden="true" />
+                  Lock in
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 border-t border-[#2A2E37] pt-3">
+                <button
+                  type="button"
+                  onClick={handleStartVibeCheck}
+                  disabled={busy}
+                  className={GHOST_BTN}
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  Vibe check
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetRound}
+                  disabled={busy}
+                  className={GHOST_BTN}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  New round
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCloseLobby}
+                  disabled={busy}
+                  className={`${GHOST_BTN} hover:border-[#F87171]/40 hover:text-[#F87171]`}
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  Close lobby
+                </button>
+              </div>
+            </aside>
           </div>
         )}
       </main>

@@ -15,26 +15,25 @@ interface LobbyHeaderProps {
 
 const STATUS_META: Record<LobbyStatus, { label: string; className: string }> = {
   open: {
-    label: 'Rolling',
-    className: 'bg-sky-500/15 text-sky-300 ring-sky-400/30',
+    label: 'Vibe check',
+    className: 'bg-[#1F2229] text-[#9CA3AF] border-[#2A2E37]',
   },
   vibe_check: {
-    label: 'Vibe Check',
-    className: 'bg-sky-500/15 text-sky-300 ring-sky-400/30',
+    label: 'Vibe check',
+    className: 'bg-[#1F2229] text-[#9CA3AF] border-[#2A2E37]',
   },
   locked: {
-    label: 'Locked In',
-    className: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30',
+    label: 'Locked in',
+    className: 'bg-[#F5A524]/15 text-[#F5A524] border-[#F5A524]/40',
   },
   closed: {
     label: 'Closed',
-    className: 'bg-rose-500/15 text-rose-300 ring-rose-400/30',
+    className: 'bg-[#1F2229] text-[#9CA3AF] border-[#2A2E37]',
   },
 };
 
 function statusLabel(status: LobbyStatus, roundNumber: number): string {
-  if (status === 'open') return `Rolling · R${roundNumber}`;
-  if (status === 'locked') return `Locked In · R${roundNumber}`;
+  if (status === 'open' || status === 'vibe_check') return `Round ${roundNumber}`;
   return STATUS_META[status].label;
 }
 
@@ -75,75 +74,59 @@ export default function LobbyHeader({
   const meta = STATUS_META[status];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#131622]/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+    <header className="sticky top-0 z-30 border-b border-[#2A2E37] bg-[#16181D]">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <SlopMascot className="h-7 w-7 shrink-0 drop-shadow-[0_0_12px_rgba(163,230,53,0.35)]" />
-          <div className="flex flex-wrap items-center gap-1.5">
-            <h1 className="whitespace-nowrap font-display text-base font-extrabold leading-none tracking-tight text-white">
-              Friendslop Time!
-            </h1>
-            <span
-              className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${meta.className}`}
-            >
-              {statusLabel(status, roundNumber)}
+          <SlopMascot className="h-7 w-7 shrink-0" />
+          <h1 className="whitespace-nowrap font-display text-base font-bold leading-none text-[#F3F4F6]">
+            Friendslop Time!
+          </h1>
+          <span
+            className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${meta.className}`}
+          >
+            {statusLabel(status, roundNumber)}
+          </span>
+          {isLocalDemo && (
+            <span className="inline-flex items-center whitespace-nowrap rounded-md border border-[#2A2E37] bg-[#1F2229] px-2 py-0.5 text-xs font-medium text-[#9CA3AF]">
+              Local demo
             </span>
-            {isLocalDemo && (
-              <span className="inline-flex items-center whitespace-nowrap rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-slate-400 ring-1 ring-white/10">
-                Local Demo
-              </span>
-            )}
-          </div>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/10 bg-[#0b0d14]/80 px-2.5 py-1">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Room
-            </span>
-            <span className="font-mono-code text-xs font-bold tracking-widest text-[#a3e635]">
-              {code}
-            </span>
-          </div>
-
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => copyText(code, 'code')}
-            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
-              copied === 'code'
-                ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-300'
-                : 'border-white/10 bg-white/5 text-slate-200 hover:border-[#5865f2]/60 hover:bg-[#5865f2]/15 hover:text-white'
-            }`}
+            aria-label={`Copy room code ${code}`}
+            className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2A2E37] bg-[#0E0F12] px-2.5 py-1.5 hover:border-[#3F4554]"
           >
+            <span className="font-mono-code text-sm font-bold tracking-[0.2em] text-[#F5A524]">
+              {code}
+            </span>
             {copied === 'code' ? (
-              <Check className="h-3.5 w-3.5" />
+              <Check className="h-3.5 w-3.5 text-[#34D399]" />
             ) : (
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5 text-[#9CA3AF]" />
             )}
-            {copied === 'code' ? 'Copied!' : 'Copy Code'}
           </button>
 
           <button
             type="button"
             onClick={() => copyText(inviteLink, 'link')}
-            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
-              copied === 'link'
-                ? 'border-emerald-400/50 bg-emerald-400/15 text-emerald-300'
-                : 'border-white/10 bg-white/5 text-slate-200 hover:border-[#5865f2]/60 hover:bg-[#5865f2]/15 hover:text-white'
-            }`}
+            className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2A2E37] bg-[#1F2229] px-2.5 py-1.5 text-xs font-medium text-[#F3F4F6] hover:bg-[#2A2E37]"
           >
             {copied === 'link' ? (
-              <Check className="h-3.5 w-3.5" />
+              <Check className="h-3.5 w-3.5 text-[#34D399]" />
             ) : (
-              <Link2 className="h-3.5 w-3.5" />
+              <Link2 className="h-3.5 w-3.5 text-[#9CA3AF]" />
             )}
-            {copied === 'link' ? 'Copied!' : 'Copy Invite'}
+            {copied === 'link' ? 'Copied' : 'Copy invite'}
           </button>
 
           <button
             type="button"
             onClick={onLeave}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-300 transition hover:border-rose-400/50 hover:bg-rose-500/10 hover:text-rose-300 active:scale-95"
+            className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-[#9CA3AF] hover:border-[#2A2E37] hover:bg-[#1F2229] hover:text-[#F87171]"
           >
             <Home className="h-3.5 w-3.5" />
             Leave
@@ -151,41 +134,40 @@ export default function LobbyHeader({
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 border-t border-white/5 px-4 py-2.5">
-        <div className="mr-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-          </span>
-          Squad Online ({players.length})
-        </div>
-        {players.length === 0 ? (
-          <span className="text-sm text-slate-500">No one here yet…</span>
-        ) : (
-          players.map((player) => {
-            const isYou = player.playerId === currentPlayerId;
-            const badge = getPlayerBadge(player.playerName);
-            return (
-              <span
-                key={player.playerId}
-                className={`inline-flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-2.5 text-sm transition ${
-                  isYou
-                    ? 'border-[#5865f2]/50 bg-[#5865f2]/15 text-white shadow-[0_0_16px_-6px_rgba(88,101,242,0.9)]'
-                    : 'border-white/10 bg-white/5 text-slate-300'
-                }`}
-              >
+      <div className="border-t border-[#2A2E37]/70 bg-[#121419]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2">
+          <div className="mr-1 inline-flex items-center gap-2 text-xs font-medium text-[#9CA3AF]">
+            <span className="h-2 w-2 rounded-full bg-[#34D399]" aria-hidden="true" />
+            Online ({players.length})
+          </div>
+          {players.length === 0 ? (
+            <span className="text-xs text-[#9CA3AF]">No one here yet</span>
+          ) : (
+            players.map((player) => {
+              const isYou = player.playerId === currentPlayerId;
+              const badge = getPlayerBadge(player.playerName);
+              return (
                 <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-sm ring-1 ${badge.bgClass}`}
-                  aria-hidden="true"
+                  key={player.playerId}
+                  className={`inline-flex items-center gap-1.5 rounded-md border py-1 pl-1 pr-2 text-xs ${
+                    isYou
+                      ? 'border-[#F5A524]/40 bg-[#1F2229] text-[#F3F4F6]'
+                      : 'border-[#2A2E37] bg-[#1F2229] text-[#D1D5DB]'
+                  }`}
                 >
-                  {badge.emoji}
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-full text-xs ring-1 ${badge.bgClass}`}
+                    aria-hidden="true"
+                  >
+                    {badge.emoji}
+                  </span>
+                  <span className="max-w-[10rem] truncate font-medium">{player.playerName}</span>
+                  {isYou && <span className="text-[#9CA3AF]">(you)</span>}
                 </span>
-                <span className="max-w-[10rem] truncate font-medium">{player.playerName}</span>
-                {isYou && <span className="text-xs text-slate-400">(you)</span>}
-              </span>
-            );
-          })
-        )}
+              );
+            })
+          )}
+        </div>
       </div>
     </header>
   );

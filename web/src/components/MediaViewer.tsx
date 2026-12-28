@@ -123,42 +123,43 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
     setLightboxOpen(true);
   };
 
+  const tabBase =
+    'btn-press inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150';
+  const tabActive = 'bg-[#F5A524] text-[#111215] font-semibold';
+  const tabInactive = 'text-[#9CA3AF] hover:text-[#F3F4F6]';
+
   return (
     <div className="w-full">
-      <div className="mb-3 flex items-center gap-2">
-        {hasTrailers && (
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="inline-flex rounded-lg border border-[#2A2E37] bg-[#16181D] p-1">
+          {hasTrailers && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('trailer')}
+              aria-pressed={activeTab === 'trailer'}
+              className={`${tabBase} ${activeTab === 'trailer' ? tabActive : tabInactive}`}
+            >
+              <Film className="h-4 w-4" />
+              Trailer
+              <span className="tabular-nums text-xs opacity-70">{trailers.length}</span>
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setActiveTab('trailer')}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
-              activeTab === 'trailer'
-                ? 'bg-[#5865f2] text-white'
-                : 'bg-[#2b2d31] text-zinc-300 hover:bg-[#3a3d45] hover:text-white'
-            }`}
+            onClick={() => setActiveTab('screenshots')}
+            aria-pressed={activeTab === 'screenshots'}
+            className={`${tabBase} ${activeTab === 'screenshots' ? tabActive : tabInactive}`}
           >
-            <Film className="h-4 w-4" />
-            Trailer
-            <span className="text-xs opacity-70">({trailers.length})</span>
+            <ImageIcon className="h-4 w-4" />
+            Screenshots
+            <span className="tabular-nums text-xs opacity-70">{screenshots.length}</span>
           </button>
-        )}
-        <button
-          type="button"
-          onClick={() => setActiveTab('screenshots')}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
-            activeTab === 'screenshots'
-              ? 'bg-[#5865f2] text-white'
-              : 'bg-[#2b2d31] text-zinc-300 hover:bg-[#3a3d45] hover:text-white'
-          }`}
-        >
-          <ImageIcon className="h-4 w-4" />
-          Screenshots
-          <span className="text-xs opacity-70">({screenshots.length})</span>
-        </button>
+        </div>
       </div>
 
       {activeTab === 'trailer' && activeTrailer && (
         <div>
-          <div className="aspect-video overflow-hidden rounded-xl bg-black">
+          <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#2A2E37] bg-black">
             {activeTrailer.type === 'steam' ? (
               <video
                 key={activeTrailer.url}
@@ -189,10 +190,11 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
                   key={`${trailer.url}-${i}`}
                   type="button"
                   onClick={() => setTrailerIndex(i)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  aria-pressed={i === trailerIndex}
+                  className={`btn-press rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
                     i === trailerIndex
-                      ? 'bg-[#5865f2] text-white'
-                      : 'bg-[#2b2d31] text-zinc-300 hover:bg-[#3a3d45] hover:text-white'
+                      ? 'border-[#F5A524] bg-[#F5A524]/15 text-[#F5A524]'
+                      : 'border-[#2A2E37] bg-[#16181D] text-[#9CA3AF] hover:text-[#F3F4F6]'
                   }`}
                 >
                   {trailer.name || `Trailer ${i + 1}`}
@@ -209,15 +211,15 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
             type="button"
             onClick={openLightbox}
             disabled={!hasScreenshots}
-            className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-black disabled:cursor-default"
+            className="media-zoom group relative block aspect-video w-full overflow-hidden rounded-xl border border-[#2A2E37] bg-black disabled:cursor-default"
           >
             <img
               src={activeScreenshot?.full || headerImage}
               alt={`${title} screenshot ${screenshotIndex + 1}`}
-              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover"
             />
             {hasScreenshots && (
-              <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-xs font-medium text-white opacity-80 transition-opacity group-hover:opacity-100">
+              <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-white/15 bg-[#0E0F12]/80 px-2 py-1 text-xs font-medium text-[#F3F4F6] opacity-80 transition-opacity duration-150 group-hover:opacity-100">
                 <Expand className="h-3.5 w-3.5" />
                 Expand
               </span>
@@ -231,10 +233,11 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
                   key={`${shot.thumb}-${i}`}
                   type="button"
                   onClick={() => setScreenshotIndex(i)}
-                  className={`h-16 w-28 shrink-0 overflow-hidden rounded-lg bg-black transition-all ${
+                  aria-pressed={i === screenshotIndex}
+                  className={`h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-[#2A2E37] bg-black transition-[opacity,box-shadow] duration-150 ease-out ${
                     i === screenshotIndex
-                      ? 'ring-2 ring-[#5865f2]'
-                      : 'opacity-60 hover:opacity-100'
+                      ? 'opacity-100 ring-2 ring-[#F5A524]'
+                      : 'opacity-55 hover:opacity-90'
                   }`}
                 >
                   <img
@@ -252,7 +255,7 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
       {lightboxOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4"
+            className="animate-lightbox-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#0E0F12]/95 p-4 backdrop-blur-sm"
             onClick={closeLightbox}
             role="dialog"
             aria-modal="true"
@@ -261,13 +264,13 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
             <button
               type="button"
               onClick={closeLightbox}
-              className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+              className="btn-press absolute right-4 top-4 rounded-full border border-[#2A2E37] bg-[#1F2229] p-2 text-[#F3F4F6] transition-colors duration-150 hover:bg-[#2A2E37]"
               aria-label="Close"
             >
-              <X className="h-6 w-6" />
+              <X className="h-5 w-5" />
             </button>
 
-            <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-md bg-white/10 px-3 py-1 text-sm font-medium text-white">
+            <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-md border border-[#2A2E37] bg-[#16181D] px-3 py-1 text-sm font-medium tabular-nums text-[#F3F4F6]">
               {screenshotIndex + 1} / {lightboxImages.length}
             </span>
 
@@ -279,7 +282,7 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
                     e.stopPropagation();
                     showPrev();
                   }}
-                  className="absolute left-4 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20"
+                  className="btn-press absolute left-4 rounded-full border border-[#2A2E37] bg-[#1F2229] p-3 text-[#F3F4F6] transition-colors duration-150 hover:bg-[#2A2E37]"
                   aria-label="Previous screenshot"
                 >
                   <ChevronLeft className="h-6 w-6" />
@@ -290,7 +293,7 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
                     e.stopPropagation();
                     showNext();
                   }}
-                  className="absolute right-4 rounded-full bg-white/10 p-3 text-white transition-colors hover:bg-white/20"
+                  className="btn-press absolute right-4 rounded-full border border-[#2A2E37] bg-[#1F2229] p-3 text-[#F3F4F6] transition-colors duration-150 hover:bg-[#2A2E37]"
                   aria-label="Next screenshot"
                 >
                   <ChevronRight className="h-6 w-6" />
@@ -298,12 +301,16 @@ export default function MediaViewer({ title, headerImage, trailers, screenshots 
               </>
             )}
 
-            <img
-              src={lightboxImages[screenshotIndex]}
-              alt={`${title} screenshot ${screenshotIndex + 1}`}
-              className="max-h-[90vh] max-w-[90vw] object-contain"
+            <div
+              className="animate-lightbox-content flex max-h-[90vh] max-w-[90vw] items-center justify-center"
               onClick={(e) => e.stopPropagation()}
-            />
+            >
+              <img
+                src={lightboxImages[screenshotIndex]}
+                alt={`${title} screenshot ${screenshotIndex + 1}`}
+                className="max-h-[90vh] max-w-[90vw] rounded-lg border border-[#2A2E37] object-contain"
+              />
+            </div>
           </div>,
           document.body,
         )}
