@@ -35,10 +35,23 @@ export type CatalogItem = {
   popularityScore: number;
 };
 
+export type FilterOwner = {
+  playerId: string;
+  playerName: string;
+  avatar?: string;
+};
+
+export type FilterOwners = {
+  freeOnly?: FilterOwner;
+  minRating?: FilterOwner;
+  tags?: Record<string, FilterOwner>;
+};
+
 export type LobbyFilters = {
   tags: string[];
   freeOnly: boolean;
   minRating: number;
+  owners?: FilterOwners;
 };
 
 export type Lobby = {

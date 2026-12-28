@@ -1,52 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Home, Link2 } from 'lucide-react';
-import type { LobbyStatus, PresencePlayer } from '../lib/types';
-import { SlopMascot, getPlayerBadge } from './SlopBrand';
+import { createPortal } from 'react-dom';
+import { Check, Copy, Link2, LogOut, SlidersHorizontal } from 'lucide-react';
+import { SlopMascot } from './SlopBrand';
 
 interface LobbyHeaderProps {
   code: string;
-  status: LobbyStatus;
   roundNumber: number;
-  players: PresencePlayer[];
-  currentPlayerId: string;
+  isWaiting: boolean;
   isLocalDemo: boolean;
+  activeFilterCount: number;
+  showFiltersButton: boolean;
+  onOpenFilters: () => void;
   onLeave: () => void;
-}
-
-const STATUS_META: Record<LobbyStatus, { label: string; className: string }> = {
-  open: {
-    label: 'Vibe check',
-    className: 'bg-[#1F2229] text-[#9CA3AF] border-[#2A2E37]',
-  },
-  vibe_check: {
-    label: 'Vibe check',
-    className: 'bg-[#1F2229] text-[#9CA3AF] border-[#2A2E37]',
-  },
-  locked: {
-    label: 'Locked in',
-    className: 'bg-[#F5A524]/15 text-[#F5A524] border-[#F5A524]/40',
-  },
-  closed: {
-    label: 'Closed',
-    className: 'bg-[#1F2229] text-[#9CA3AF] border-[#2A2E37]',
-  },
-};
-
-function statusLabel(status: LobbyStatus, roundNumber: number): string {
-  if (status === 'open' || status === 'vibe_check') return `Round ${roundNumber}`;
-  return STATUS_META[status].label;
 }
 
 export default function LobbyHeader({
   code,
-  status,
   roundNumber,
-  players,
-  currentPlayerId,
+  isWaiting,
   isLocalDemo,
+  activeFilterCount,
+  showFiltersButton,
+  onOpenFilters,
   onLeave,
 }: LobbyHeaderProps) {
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
+  const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -54,6 +33,15 @@ export default function LobbyHeader({
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!confirmLeaveOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setConfirmLeaveOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmLeaveOpen]);
 
   const flashCopied = (kind: 'code' | 'link') => {
     setCopied(kind);
@@ -71,7 +59,7 @@ export default function LobbyHeader({
   };
 
   const inviteLink = `${window.location.origin}${window.location.pathname}#/lobby/${code}`;
-  const meta = STATUS_META[status];
+  const phaseLabel = isWaiting ? 'Lobby' : `Round ${roundNumber}`;
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#2A2E37] bg-[#16181D]">
@@ -82,9 +70,13 @@ export default function LobbyHeader({
             Friendslop Time!
           </h1>
           <span
-            className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${meta.className}`}
+            className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${
+              isWaiting
+                ? 'border-[#2A2E37] bg-[#1F2229] text-[#9CA3AF]'
+                : 'border-[#F5A524]/40 bg-[#F5A524]/15 text-[#F5A524]'
+            }`}
           >
-            {statusLabel(status, roundNumber)}
+            {phaseLabel}
           </span>
           {isLocalDemo && (
             <span className="inline-flex items-center whitespace-nowrap rounded-md border border-[#2A2E37] bg-[#1F2229] px-2 py-0.5 text-xs font-medium text-[#9CA3AF]">
@@ -123,52 +115,79 @@ export default function LobbyHeader({
             {copied === 'link' ? 'Copied' : 'Copy invite'}
           </button>
 
+          {showFiltersButton && (
+            <button
+              type="button"
+              onClick={onOpenFilters}
+              className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#2A2E37] bg-[#1F2229] px-2.5 py-1.5 text-xs font-medium text-[#F3F4F6] hover:bg-[#2A2E37]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#9CA3AF]" />
+              Filters
+              {activeFilterCount > 0 && (
+                <span className="inline-flex min-w-[1.15rem] items-center justify-center rounded-full bg-[#F5A524] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#0E0F12] tabular-nums">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={onLeave}
+            onClick={() => setConfirmLeaveOpen(true)}
             className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-[#9CA3AF] hover:border-[#2A2E37] hover:bg-[#1F2229] hover:text-[#F87171]"
           >
-            <Home className="h-3.5 w-3.5" />
+            <LogOut className="h-3.5 w-3.5" />
             Leave
           </button>
         </div>
       </div>
 
-      <div className="border-t border-[#2A2E37]/70 bg-[#121419]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2">
-          <div className="mr-1 inline-flex items-center gap-2 text-xs font-medium text-[#9CA3AF]">
-            <span className="h-2 w-2 rounded-full bg-[#34D399]" aria-hidden="true" />
-            Online ({players.length})
-          </div>
-          {players.length === 0 ? (
-            <span className="text-xs text-[#9CA3AF]">No one here yet</span>
-          ) : (
-            players.map((player) => {
-              const isYou = player.playerId === currentPlayerId;
-              const badge = getPlayerBadge(player.playerName, player.avatar);
-              return (
-                <span
-                  key={player.playerId}
-                  className={`inline-flex items-center gap-1.5 rounded-md border py-1 pl-1 pr-2 text-xs ${
-                    isYou
-                      ? 'border-[#F5A524]/40 bg-[#1F2229] text-[#F3F4F6]'
-                      : 'border-[#2A2E37] bg-[#1F2229] text-[#D1D5DB]'
-                  }`}
+      {confirmLeaveOpen &&
+        createPortal(
+          <div
+            className="animate-lightbox-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0E0F12]/75 p-4"
+            role="presentation"
+            onClick={() => setConfirmLeaveOpen(false)}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="leave-lobby-title"
+              className="animate-lightbox-content w-full max-w-sm rounded-2xl border border-[#2A2E37] bg-[#16181D] p-6"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <h2
+                id="leave-lobby-title"
+                className="font-display text-lg font-bold text-[#F3F4F6]"
+              >
+                Leave this lobby?
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+                You&apos;ll disconnect from room {code}. You can rejoin anytime using the same code.
+              </p>
+              <div className="mt-5 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmLeaveOpen(false)}
+                  className="btn-press inline-flex items-center justify-center rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3.5 py-2 text-sm font-medium text-[#F3F4F6] hover:bg-[#2A2E37]"
                 >
-                  <span
-                    className={`flex h-5 w-5 items-center justify-center rounded-full text-xs ring-1 ${badge.bgClass}`}
-                    aria-hidden="true"
-                  >
-                    {badge.emoji}
-                  </span>
-                  <span className="max-w-[10rem] truncate font-medium">{player.playerName}</span>
-                  {isYou && <span className="text-[#9CA3AF]">(you)</span>}
-                </span>
-              );
-            })
-          )}
-        </div>
-      </div>
+                  Stay
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmLeaveOpen(false);
+                    onLeave();
+                  }}
+                  className="btn-press inline-flex items-center justify-center rounded-lg bg-[#F87171] px-3.5 py-2 text-sm font-semibold text-[#0E0F12] hover:bg-[#fca5a5]"
+                >
+                  Leave lobby
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </header>
   );
 }

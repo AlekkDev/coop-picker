@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Clock, Copy, Link2, Play, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Clock, Copy, Link2, Play, X } from 'lucide-react';
 import type { PresencePlayer } from '../lib/types';
 import { getPlayerBadge } from './SlopBrand';
 
@@ -11,7 +11,6 @@ interface WaitingLobbyViewProps {
   busy: boolean;
   onToggleReady: () => void;
   onStartCarousel: () => void;
-  onStartVibeCheck: () => void;
   onCloseLobby: () => void;
 }
 
@@ -55,7 +54,6 @@ export default function WaitingLobbyView({
   busy,
   onToggleReady,
   onStartCarousel,
-  onStartVibeCheck,
   onCloseLobby,
 }: WaitingLobbyViewProps) {
   const [copied, setCopied] = useState<CopyTarget>(null);
@@ -249,16 +247,6 @@ export default function WaitingLobbyView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onStartVibeCheck}
-              disabled={!canStart}
-              className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3 py-2 text-sm font-medium text-[#F3F4F6] hover:bg-[#2A2E37] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Start with vibe check
-            </button>
-
             <button
               type="button"
               onClick={onCloseLobby}

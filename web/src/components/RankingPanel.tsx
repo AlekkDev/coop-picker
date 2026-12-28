@@ -1,18 +1,17 @@
-import { Lock, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { ExternalLink, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
 import type { RankedGame } from '../lib/recommender';
 
 interface RankingPanelProps {
   rankedGames: RankedGame[];
   currentItemId: string | null;
   onSelectGame: (itemId: string) => void;
-  onLockInGame: (itemId: string) => void;
 }
 
 interface QueueSummaryViewProps {
   rankedGames: RankedGame[];
-  onLockInGame: (itemId: string) => void;
   onResumeQueue: () => void;
   onNewRound: () => void;
+  onCloseLobby: () => void;
 }
 
 function formatRating(rating: number | null | undefined): string {
@@ -24,7 +23,6 @@ export default function RankingPanel({
   rankedGames,
   currentItemId,
   onSelectGame,
-  onLockInGame,
 }: RankingPanelProps) {
   const topFive = rankedGames.slice(0, 5);
 
@@ -96,18 +94,19 @@ export default function RankingPanel({
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    aria-label={`Lock in ${entry.item.title}`}
-                    title="Lock in"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onLockInGame(entry.item.id);
-                    }}
-                    className="btn-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#2A2E37] bg-[#1F2229] text-[#9CA3AF] hover:border-[#F5A524]/60 hover:text-[#F5A524]"
-                  >
-                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  {entry.item.storeUrl && (
+                    <a
+                      href={entry.item.storeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${entry.item.title} on Steam`}
+                      title="Open on Steam"
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#9CA3AF] hover:bg-[#1F2229] hover:text-[#F3F4F6]"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </li>
             );
@@ -120,9 +119,9 @@ export default function RankingPanel({
 
 export function QueueSummaryView({
   rankedGames,
-  onLockInGame,
   onResumeQueue,
   onNewRound,
+  onCloseLobby,
 }: QueueSummaryViewProps) {
   const topFive = rankedGames.slice(0, 5);
 
@@ -158,6 +157,14 @@ export function QueueSummaryView({
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Start new round
+            </button>
+            <button
+              type="button"
+              onClick={onCloseLobby}
+              className="btn-press inline-flex items-center gap-2 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-4 py-2 text-sm font-medium text-[#F3F4F6] hover:border-[#F87171]/50 hover:bg-[#F87171]/15 hover:text-[#F87171]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              Close lobby
             </button>
           </div>
         </div>
@@ -230,18 +237,21 @@ export function QueueSummaryView({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onLockInGame(entry.item.id)}
-                    className={`btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
-                      isFirst
-                        ? 'bg-[#F5A524] text-[#0E0F12] hover:bg-[#F5A524]/90'
-                        : 'border border-[#2A2E37] bg-[#1F2229] text-[#F3F4F6] hover:border-[#F5A524]/60'
-                    }`}
-                  >
-                    <Lock className="h-4 w-4" aria-hidden="true" />
-                    Lock in
-                  </button>
+                  {entry.item.storeUrl ? (
+                    <a
+                      href={entry.item.storeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
+                        isFirst
+                          ? 'bg-[#F5A524] text-[#0E0F12] hover:bg-[#F5A524]/90'
+                          : 'border border-[#2A2E37] bg-[#1F2229] text-[#F3F4F6] hover:border-[#F5A524]/60'
+                      }`}
+                    >
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      Open on Steam
+                    </a>
+                  ) : null}
                 </li>
               );
             })}
@@ -263,6 +273,14 @@ export function QueueSummaryView({
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Start new round
+            </button>
+            <button
+              type="button"
+              onClick={onCloseLobby}
+              className="btn-press inline-flex items-center gap-2 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-4 py-2 text-sm font-medium text-[#F3F4F6] hover:border-[#F87171]/50 hover:bg-[#F87171]/15 hover:text-[#F87171]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              Close lobby
             </button>
           </footer>
         </>
