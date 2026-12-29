@@ -117,6 +117,118 @@ export default function RankingPanel({
   );
 }
 
+function RankedGameRow({
+  entry,
+  rank,
+  highlighted,
+}: {
+  entry: RankedGame;
+  rank: number;
+  highlighted: boolean;
+}) {
+  const isFirst = rank === 1;
+  const pct = Math.max(0, Math.min(100, entry.likePct));
+  const isTopFive = highlighted || entry.likes > 0;
+
+  return (
+    <li
+      className={`flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center ${
+        isTopFive
+          ? isFirst
+            ? 'border-[#F5A524]/70 bg-[#1F2229]'
+            : 'border-[#F5A524]/40 bg-[#1F2229]'
+          : 'border-[#2A2E37] bg-[#16181D]'
+      }`}
+    >
+      <div className="flex shrink-0 items-center gap-2">
+        <span
+          className={`w-8 font-mono-code text-lg font-bold tabular-nums ${
+            isFirst
+              ? 'text-[#F5A524]'
+              : isTopFive
+                ? 'text-[#F3F4F6]'
+                : 'text-[#9CA3AF]'
+          }`}
+        >
+          #{rank}
+        </span>
+        {isTopFive && (
+          <span
+            className={`rounded-full px-2 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-wide ${
+              isFirst
+                ? 'bg-[#F5A524] text-[#0E0F12]'
+                : 'border border-[#F5A524]/50 text-[#F5A524]'
+            }`}
+          >
+            Top 5
+          </span>
+        )}
+      </div>
+
+      {entry.item.headerImage ? (
+        <img
+          src={entry.item.headerImage}
+          alt=""
+          loading="lazy"
+          className="h-20 w-36 shrink-0 rounded-lg bg-black object-cover"
+        />
+      ) : (
+        <div
+          className="h-20 w-36 shrink-0 rounded-lg bg-black"
+          aria-hidden="true"
+        />
+      )}
+
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate font-display text-base font-bold text-[#F3F4F6]">
+          {entry.item.title}
+        </h3>
+        <p className="mt-0.5 font-mono-code text-xs tabular-nums text-[#9CA3AF]">
+          {entry.item.isFree ? 'Free' : entry.item.priceDisplay} ·{' '}
+          {formatRating(entry.item.rating)} rating
+        </p>
+
+        <div className="mt-2 flex flex-wrap items-center gap-3 font-mono-code text-xs tabular-nums">
+          <span className="text-[#34D399]">{entry.likes} Like</span>
+          <span className="text-[#60A5FA]">{entry.played} Played</span>
+          <span className="text-[#F87171]">{entry.dislikes} Dislike</span>
+          <span className="text-[#9CA3AF]">{entry.likePct}%</span>
+        </div>
+
+        <div
+          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#0E0F12]"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`${entry.item.title} like percentage`}
+        >
+          <div
+            className="h-full rounded-full bg-[#34D399]"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+
+      {entry.item.storeUrl ? (
+        <a
+          href={entry.item.storeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
+            isFirst
+              ? 'bg-[#F5A524] text-[#0E0F12] hover:bg-[#F5A524]/90'
+              : 'border border-[#2A2E37] bg-[#1F2229] text-[#F3F4F6] hover:border-[#F5A524]/60'
+          }`}
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          Open on Steam
+        </a>
+      ) : null}
+    </li>
+  );
+}
+
 export function QueueSummaryView({
   rankedGames,
   onResumeQueue,
@@ -124,22 +236,28 @@ export function QueueSummaryView({
   onCloseLobby,
 }: QueueSummaryViewProps) {
   const topFive = rankedGames.slice(0, 5);
+  const rest = rankedGames.slice(5);
 
   return (
     <section className="mx-auto max-w-4xl animate-stage-enter">
       <header className="mb-6">
-        <h2 className="font-display text-2xl font-bold text-[#F3F4F6]">
-          Queue complete — Top 5 picks
-        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-display text-2xl font-bold text-[#F3F4F6]">
+            Round summary
+          </h2>
+          <span className="rounded-full border border-[#2A2E37] bg-[#1F2229] px-2.5 py-1 font-mono-code text-xs tabular-nums text-[#9CA3AF]">
+            {rankedGames.length} games shown
+          </span>
+        </div>
         <p className="mt-1 text-sm text-[#9CA3AF]">
-          Pick tonight&apos;s winner from the games with the most likes.
+          Every game from this round, sorted from most liked to least liked.
         </p>
       </header>
 
-      {topFive.length === 0 ? (
+      {rankedGames.length === 0 ? (
         <div className="rounded-xl border border-[#2A2E37] bg-[#16181D] p-8 text-center">
           <p className="text-sm text-[#9CA3AF]">
-            No games received likes in this round yet.
+            No games were shown in this round yet.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -171,91 +289,38 @@ export function QueueSummaryView({
       ) : (
         <>
           <ol className="flex flex-col gap-3">
-            {topFive.map((entry, index) => {
-              const rank = index + 1;
-              const isFirst = rank === 1;
-              const pct = Math.max(0, Math.min(100, entry.likePct));
-              return (
-                <li
-                  key={entry.item.id}
-                  className={`flex flex-col gap-4 rounded-xl border p-4 sm:flex-row sm:items-center ${
-                    isFirst
-                      ? 'border-[#F5A524]/50 bg-[#1F2229]'
-                      : 'border-[#2A2E37] bg-[#16181D]'
-                  }`}
-                >
-                  <span
-                    className={`w-8 shrink-0 font-mono-code text-lg font-bold tabular-nums ${
-                      isFirst ? 'text-[#F5A524]' : 'text-[#9CA3AF]'
-                    }`}
-                  >
-                    #{rank}
-                  </span>
-
-                  {entry.item.headerImage ? (
-                    <img
-                      src={entry.item.headerImage}
-                      alt=""
-                      loading="lazy"
-                      className="h-20 w-36 shrink-0 rounded-lg bg-black object-cover"
-                    />
-                  ) : (
-                    <div
-                      className="h-20 w-36 shrink-0 rounded-lg bg-black"
-                      aria-hidden="true"
-                    />
-                  )}
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-display text-base font-bold text-[#F3F4F6]">
-                      {entry.item.title}
-                    </h3>
-                    <p className="mt-0.5 font-mono-code text-xs tabular-nums text-[#9CA3AF]">
-                      {entry.item.isFree ? 'Free' : entry.item.priceDisplay} ·{' '}
-                      {formatRating(entry.item.rating)} rating
-                    </p>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-3 font-mono-code text-xs tabular-nums">
-                      <span className="text-[#34D399]">{entry.likes} Like</span>
-                      <span className="text-[#60A5FA]">{entry.played} Played</span>
-                      <span className="text-[#F87171]">{entry.dislikes} Dislike</span>
-                      <span className="text-[#9CA3AF]">{entry.likePct}%</span>
-                    </div>
-
-                    <div
-                      className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#0E0F12]"
-                      role="progressbar"
-                      aria-valuenow={pct}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`${entry.item.title} like percentage`}
-                    >
-                      <div
-                        className="h-full rounded-full bg-[#34D399]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  {entry.item.storeUrl ? (
-                    <a
-                      href={entry.item.storeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`btn-press inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
-                        isFirst
-                          ? 'bg-[#F5A524] text-[#0E0F12] hover:bg-[#F5A524]/90'
-                          : 'border border-[#2A2E37] bg-[#1F2229] text-[#F3F4F6] hover:border-[#F5A524]/60'
-                      }`}
-                    >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      Open on Steam
-                    </a>
-                  ) : null}
-                </li>
-              );
-            })}
+            {topFive.map((entry, index) => (
+              <RankedGameRow
+                key={entry.item.id}
+                entry={entry}
+                rank={index + 1}
+                highlighted
+              />
+            ))}
           </ol>
+
+          {rest.length > 0 && (
+            <>
+              <div className="my-6 flex items-center gap-3">
+                <div className="h-px flex-1 bg-[#2A2E37]" aria-hidden="true" />
+                <h3 className="font-display text-sm font-bold text-[#9CA3AF]">
+                  Rest of the queue
+                </h3>
+                <div className="h-px flex-1 bg-[#2A2E37]" aria-hidden="true" />
+              </div>
+
+              <ol className="flex flex-col gap-3">
+                {rest.map((entry, index) => (
+                  <RankedGameRow
+                    key={entry.item.id}
+                    entry={entry}
+                    rank={index + 6}
+                    highlighted={false}
+                  />
+                ))}
+              </ol>
+            </>
+          )}
 
           <footer className="mt-6 flex flex-wrap items-center justify-end gap-3">
             <button

@@ -4,6 +4,7 @@ import {
   computeRecencyBonus,
   computeItemWeight,
   computeTopRankedGames,
+  computeAllShownRankedGames,
   pickVibeCheckItems,
   pickNextItem,
   countVotesForItem,
@@ -256,6 +257,66 @@ describe('computeTopRankedGames', () => {
     const items = [makeItem({ id: 'a' }), makeItem({ id: 'b' })];
     const votes: LobbyVote[] = [makeVote('a', 'played'), makeVote('b', 'dislike')];
     expect(computeTopRankedGames(items, votes)).toEqual([]);
+  });
+});
+
+describe('computeAllShownRankedGames', () => {
+  it('includes all seen games even with 0 votes or only dislikes', () => {
+    const items = [
+      makeItem({ id: 'liked' }),
+      makeItem({ id: 'unvoted' }),
+      makeItem({ id: 'disliked' }),
+    ];
+    const votes: LobbyVote[] = [
+      makeVote('liked', 'like', 'p1'),
+      makeVote('disliked', 'dislike', 'p1'),
+      makeVote('disliked', 'dislike', 'p2'),
+    ];
+
+    const ranked = computeAllShownRankedGames(items, ['liked', 'unvoted', 'disliked'], votes);
+
+    expect(ranked).toHaveLength(3);
+    expect(ranked.map((r) => r.item.id)).toEqual(['liked', 'unvoted', 'disliked']);
+    expect(ranked[1]?.totalVotes).toBe(0);
+    expect(ranked[1]?.likePct).toBe(0);
+    expect(ranked[2]?.likes).toBe(0);
+    expect(ranked[2]?.dislikes).toBe(2);
+  });
+
+  it('sorts strictly from most likes to unvoted to most dislikes', () => {
+    const items = [
+      makeItem({ id: 'a' }),
+      makeItem({ id: 'b' }),
+      makeItem({ id: 'c' }),
+      makeItem({ id: 'd' }),
+    ];
+    const votes: LobbyVote[] = [
+      // a: 3 likes
+      makeVote('a', 'like', 'p1'),
+      makeVote('a', 'like', 'p2'),
+      makeVote('a', 'like', 'p3'),
+      // b: 1 like, 1 dislike
+      makeVote('b', 'like', 'p1'),
+      makeVote('b', 'dislike', 'p2'),
+      // c: 0 likes, 1 dislike
+      makeVote('c', 'dislike', 'p1'),
+      // d: 1 like, 0 dislikes
+      makeVote('d', 'like', 'p1'),
+    ];
+
+    const ranked = computeAllShownRankedGames(items, ['a', 'b', 'c', 'd'], votes);
+
+    expect(ranked.map((r) => r.item.id)).toEqual(['a', 'd', 'b', 'c']);
+  });
+
+  it('deduplicates repeated IDs in seenItemIds', () => {
+    const items = [makeItem({ id: 'a' }), makeItem({ id: 'b' })];
+    const votes: LobbyVote[] = [makeVote('a', 'like', 'p1')];
+
+    const ranked = computeAllShownRankedGames(items, ['a', 'a', 'b', 'b', 'a'], votes);
+
+    expect(ranked).toHaveLength(2);
+    expect(ranked.map((r) => r.item.id)).toEqual(['a', 'b']);
   });
 });
 

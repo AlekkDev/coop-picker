@@ -398,12 +398,13 @@ export function subscribeToLobby(params: {
   playerName: string;
   avatar?: string;
   ready?: boolean;
+  afk?: boolean;
   onLobbyChange: (lobby: Lobby) => void;
   onVotesChange: (votes: LobbyVote[]) => void;
   onPresenceChange: (players: PresencePlayer[]) => void;
 }): {
   unsubscribe: () => void;
-  updatePresence: (next: { playerName?: string; avatar?: string; ready?: boolean }) => void;
+  updatePresence: (next: { playerName?: string; avatar?: string; ready?: boolean; afk?: boolean }) => void;
 } {
   const { code, playerId, playerName, onLobbyChange, onVotesChange, onPresenceChange } = params;
   const normalized = normalizeCode(code);
@@ -413,6 +414,7 @@ export function subscribeToLobby(params: {
     playerName,
     avatar: params.avatar ?? '',
     ready: Boolean(params.ready),
+    afk: Boolean(params.afk),
     onlineAt: new Date().toISOString(),
   };
 
@@ -444,6 +446,7 @@ export function subscribeToLobby(params: {
         if (next.playerName !== undefined) currentPresence.playerName = next.playerName;
         if (next.avatar !== undefined) currentPresence.avatar = next.avatar;
         if (next.ready !== undefined) currentPresence.ready = Boolean(next.ready);
+        if (next.afk !== undefined) currentPresence.afk = Boolean(next.afk);
         onPresenceChange([{ ...currentPresence }]);
       },
     };
@@ -467,6 +470,7 @@ export function subscribeToLobby(params: {
           playerName: typeof entry.playerName === 'string' ? entry.playerName : '',
           avatar: typeof entry.avatar === 'string' ? entry.avatar : '',
           ready: Boolean(entry.ready),
+          afk: Boolean(entry.afk),
           onlineAt: typeof entry.onlineAt === 'string' ? entry.onlineAt : new Date().toISOString(),
         });
       }
@@ -521,9 +525,11 @@ export function subscribeToLobby(params: {
       if (next.playerName !== undefined) currentPresence.playerName = next.playerName;
       if (next.avatar !== undefined) currentPresence.avatar = next.avatar;
       if (next.ready !== undefined) currentPresence.ready = Boolean(next.ready);
+      if (next.afk !== undefined) currentPresence.afk = Boolean(next.afk);
       if (isSubscribed) {
         void channel.track(currentPresence);
       }
     },
   };
 }
+

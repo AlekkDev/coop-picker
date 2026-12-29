@@ -51,11 +51,14 @@ export function PlayerSidebar({
           const badge = getPlayerBadge(player.playerName, player.avatar);
           const vote = voteByPlayerId.get(player.playerId);
           const voteMeta = vote ? VOTE_META[vote] : null;
+          const isAfk = Boolean(player.afk);
 
           return (
             <li
               key={player.playerId}
-              className="flex shrink-0 items-center gap-2 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-2 py-1.5 lg:shrink lg:border-transparent lg:bg-transparent lg:px-1.5 lg:py-1"
+              className={`flex shrink-0 items-center gap-2 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-2 py-1.5 lg:shrink lg:border-transparent lg:bg-transparent lg:px-1.5 lg:py-1 ${
+                isAfk ? 'opacity-60' : ''
+              }`}
             >
               <span
                 aria-hidden="true"
@@ -71,6 +74,14 @@ export function PlayerSidebar({
                 {isYou && (
                   <span className="shrink-0 text-[11px] font-medium text-[#9CA3AF]">
                     (you)
+                  </span>
+                )}
+                {isAfk && (
+                  <span
+                    className="shrink-0 rounded bg-[#1F2229] border border-[#2A2E37] px-1.5 py-0.5 text-[10px] font-semibold text-[#9CA3AF]"
+                    title={`${player.playerName} is AFK`}
+                  >
+                    AFK
                   </span>
                 )}
               </span>
@@ -96,3 +107,4 @@ export function PlayerSidebar({
 }
 
 export default PlayerSidebar;
+

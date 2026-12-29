@@ -110,6 +110,7 @@ export type PresencePlayer = {
   playerName: string;
   avatar?: string;
   ready?: boolean;
+  afk?: boolean;
   onlineAt: string;
 };
 
@@ -118,3 +119,4 @@ export const DEFAULT_FILTERS: LobbyFilters = {
   freeOnly: false,
   minRating: 0,
 };
+

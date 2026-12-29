@@ -40,7 +40,12 @@ import {
   toggleVote,
   updateLobby,
 } from '../lib/lobbyStore';
-import { computeTopRankedGames, filterCatalog, pickNextItem } from '../lib/recommender';
+import {
+  computeAllShownRankedGames,
+  computeTopRankedGames,
+  filterCatalog,
+  pickNextItem,
+} from '../lib/recommender';
 import LobbyHeader from '../components/LobbyHeader';
 import PlayerSidebar from '../components/PlayerSidebar';
 import FilterDrawer from '../components/FilterDrawer';
@@ -59,6 +64,7 @@ interface LobbyPageProps {
 
 const CAROUSEL_SECONDS = 30;
 const ROUND_SUMMARY_URL = 'https://friendslop-time-bot.alekbosanski.workers.dev/api/round-summary';
+const AFK_TURN_THRESHOLD = 3;
 
 const PRIMARY_BTN =
   'inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A524] px-4 py-2.5 text-sm font-semibold text-[#111215] btn-press hover:bg-[#fbbf49] disabled:opacity-50 disabled:cursor-not-allowed';
@@ -119,8 +125,16 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const [rightTab, setRightTab] = useState<'vote' | 'ranking'>('vote');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // AFK / idle protection state
+  const [isAfk, setIsAfk] = useState(false);
+  const missedTurnsCountRef = useRef(0);
+  const interactedOnCurrentRef = useRef(false);
+  const lastSeenItemIdRef = useRef<string | null>(null);
+  const isAfkRef = useRef(false);
+  isAfkRef.current = isAfk;
+
   const updatePresenceRef = useRef<
-    ((next: { playerName?: string; avatar?: string; ready?: boolean }) => void) | null
+    ((next: { playerName?: string; avatar?: string; ready?: boolean; afk?: boolean }) => void) | null
   >(null);
   const lobbyRef = useRef<Lobby | null>(null);
   lobbyRef.current = lobby;
@@ -229,18 +243,36 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     [catalog, votes],
   );
 
+  const allShownRankedGames = useMemo(
+    () => computeAllShownRankedGames(catalog, lobby?.seenItemIds ?? [], votes),
+    [catalog, lobby?.seenItemIds, votes],
+  );
+
   const currentHistoryIndex =
-    currentItem && lobby ? lobby.seenItemIds.lastIndexOf(currentItem.id) : -1;
+    lobby?.currentItemId ? lobby.seenItemIds.indexOf(lobby.currentItemId) : -1;
   const canGoBack = currentHistoryIndex > 0;
 
   const isPaused = Boolean(carousel?.paused);
 
+  // Active (non-AFK) players drive all thresholds + leader election so an AFK
+  // player can never stall or block active friends.
+  const activePlayers = useMemo<PresencePlayer[]>(() => {
+    const nonAfk = presence.filter((p) => !p.afk);
+    return nonAfk.length > 0 ? nonAfk : presence;
+  }, [presence]);
+
   const skipVoterIds = carousel?.skipVoterIds ?? [];
-  const skipThreshold = Math.max(1, presence.length);
+  const effectiveSkipVoters = skipVoterIds.filter((id) =>
+    activePlayers.some((p) => p.playerId === id),
+  );
+  const skipThreshold = Math.max(1, activePlayers.length);
   const hasVotedSkip = skipVoterIds.includes(playerId);
 
   const endQueueVoters = carousel?.endQueueVoterIds ?? [];
-  const endQueueThreshold = Math.max(1, presence.length);
+  const effectiveEndQueueVoters = endQueueVoters.filter((id) =>
+    activePlayers.some((p) => p.playerId === id),
+  );
+  const endQueueThreshold = Math.max(1, activePlayers.length);
   const hasVotedEndQueue = endQueueVoters.includes(playerId);
 
   const queueEnded = Boolean(lobby?.filters?.carousel?.queueEnded);
@@ -255,15 +287,53 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     lobby?.status === 'vibe_check';
 
   const isLeader =
-    presence.length <= 1 ||
-    [...presence].map((p) => p.playerId).sort()[0] === playerId;
+    !isAfk &&
+    (activePlayers.length <= 1 ||
+      [...activePlayers].map((p) => p.playerId).sort()[0] === playerId);
 
   const isLeaderRef = useRef(isLeader);
   isLeaderRef.current = isLeader;
 
   // -------------------------------------------------------------------------
+  // AFK detection: count consecutive turns with no interaction
+  // -------------------------------------------------------------------------
+  const currentItemId = lobby?.currentItemId ?? null;
+
+  useEffect(() => {
+    if (!lobby || lobby.status !== 'open' || isWaiting || queueEnded) return;
+
+    const nextId = lobby.currentItemId;
+    const prevId = lastSeenItemIdRef.current;
+
+    if (nextId && prevId && nextId !== prevId) {
+      if (!interactedOnCurrentRef.current && !isAfkRef.current) {
+        missedTurnsCountRef.current += 1;
+        if (missedTurnsCountRef.current >= AFK_TURN_THRESHOLD) {
+          setIsAfk(true);
+          updatePresenceRef.current?.({ afk: true });
+        }
+      }
+      interactedOnCurrentRef.current = false;
+    }
+
+    lastSeenItemIdRef.current = nextId;
+  }, [lobby, isWaiting, queueEnded]);
+
+  // -------------------------------------------------------------------------
   // Handlers
   // -------------------------------------------------------------------------
+  const markInteraction = useCallback(() => {
+    interactedOnCurrentRef.current = true;
+    missedTurnsCountRef.current = 0;
+  }, []);
+
+  const handleReturnFromAfk = useCallback(() => {
+    missedTurnsCountRef.current = 0;
+    interactedOnCurrentRef.current = true;
+    setIsAfk(false);
+    updatePresenceRef.current?.({ afk: false });
+  }, []);
+
   const handleNameSubmit = useCallback(
     (event: React.FormEvent) => {
       event.preventDefault();
@@ -329,6 +399,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   const handleVoteForItem = useCallback(
     (itemId: string, vote: VoteOption) => {
+      markInteraction();
       const existing = votes.find((v) => v.itemId === itemId && v.playerId === playerId);
       const currentVote = existing?.vote ?? null;
 
@@ -368,7 +439,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         void getLobbyVotes(normalizedCode).then(setVotes);
       });
     },
-    [votes, playerId, playerName, normalizedCode],
+    [votes, playerId, playerName, normalizedCode, markInteraction],
   );
 
   const handleFilterChange = useCallback(
@@ -420,8 +491,31 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const handleReroll = useCallback(() => {
     const current = lobbyRef.current;
     if (!current || busy) return;
-    setBusy(true);
 
+    const idx = current.currentItemId
+      ? current.seenItemIds.indexOf(current.currentItemId)
+      : -1;
+
+    // Room went Back into earlier history: step cleanly FORWARD instead of
+    // scrambling the history by rolling a new game.
+    if (idx >= 0 && idx < current.seenItemIds.length - 1) {
+      const nextId = current.seenItemIds[idx + 1];
+      if (!nextId) return;
+      setBusy(true);
+      void updateLobby(normalizedCode, {
+        currentItemId: nextId,
+        filters: { ...current.filters, carousel: freshCarouselState() },
+      })
+        .then((updated) => {
+          setLobby(updated);
+          setError(null);
+        })
+        .catch(() => setError('Failed to advance.'))
+        .finally(() => setBusy(false));
+      return;
+    }
+
+    setBusy(true);
     const { item: picked, resetSeen } = pickNextItem(
       catalog,
       current.seenItemIds,
@@ -462,11 +556,12 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     const current = lobbyRef.current;
     if (!current || busy) return;
     const idx = current.currentItemId
-      ? current.seenItemIds.lastIndexOf(current.currentItemId)
+      ? current.seenItemIds.indexOf(current.currentItemId)
       : -1;
     if (idx <= 0) return;
     const prevId = current.seenItemIds[idx - 1];
     if (!prevId) return;
+    markInteraction();
     setBusy(true);
     void updateLobby(normalizedCode, {
       currentItemId: prevId,
@@ -478,13 +573,14 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       })
       .catch(() => setError('Failed to go back.'))
       .finally(() => setBusy(false));
-  }, [busy, normalizedCode]);
+  }, [busy, normalizedCode, markInteraction]);
 
   const handleTogglePause = useCallback(() => {
     const current = lobbyRef.current;
     if (!current || busy) return;
     const c = current.filters.carousel;
     if (!c) return;
+    markInteraction();
 
     if (!c.paused) {
       const remaining = secondsLeftRef.current;
@@ -520,12 +616,13 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     })
       .then((updated) => setLobby(updated))
       .catch(() => setError('Failed to resume timer.'));
-  }, [busy, normalizedCode, currentOwner]);
+  }, [busy, normalizedCode, currentOwner, markInteraction]);
 
   const handleVoteSkip = useCallback(() => {
     if (busy) return;
     const current = lobbyRef.current;
     if (!current) return;
+    markInteraction();
 
     const c = current.filters.carousel ?? freshCarouselState();
     const existing = c.skipVoterIds ?? [];
@@ -534,9 +631,11 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       ? existing.filter((id) => id !== playerId)
       : [...existing, playerId];
 
-    const threshold = Math.max(1, presence.length);
+    const activeIds = new Set(activePlayers.map((p) => p.playerId));
+    const threshold = Math.max(1, activePlayers.length);
+    const effectiveCount = nextSkipVoters.filter((id) => activeIds.has(id)).length;
 
-    if (!alreadyVoted && nextSkipVoters.length >= threshold) {
+    if (!alreadyVoted && effectiveCount >= threshold) {
       handleReroll();
       return;
     }
@@ -549,12 +648,13 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     })
       .then((updated) => setLobby(updated))
       .catch(() => setError('Failed to record skip vote.'));
-  }, [busy, playerId, presence.length, handleReroll, normalizedCode]);
+  }, [busy, playerId, activePlayers, handleReroll, normalizedCode, markInteraction]);
 
   const handleVoteEndQueue = useCallback(() => {
     if (busy) return;
     const current = lobbyRef.current;
     if (!current) return;
+    markInteraction();
 
     const c = current.filters.carousel ?? freshCarouselState();
     const existing = c.endQueueVoterIds ?? [];
@@ -563,9 +663,11 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       ? existing.filter((id) => id !== playerId)
       : [...existing, playerId];
 
-    const threshold = Math.max(1, presence.length);
+    const activeIds = new Set(activePlayers.map((p) => p.playerId));
+    const threshold = Math.max(1, activePlayers.length);
+    const effectiveCount = nextEndVoters.filter((id) => activeIds.has(id)).length;
 
-    if (!alreadyVoted && nextEndVoters.length >= threshold) {
+    if (!alreadyVoted && effectiveCount >= threshold) {
       const secondsLeftNow = secondsLeftRef.current;
       const ranked = computeTopRankedGames(catalog, votes, 5);
       void updateLobby(normalizedCode, {
@@ -617,11 +719,12 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     })
       .then((updated) => setLobby(updated))
       .catch(() => setError('Failed to record end-queue vote.'));
-  }, [busy, playerId, presence.length, catalog, votes, normalizedCode]);
+  }, [busy, playerId, activePlayers, catalog, votes, normalizedCode, markInteraction]);
 
   const handleResumeQueue = useCallback(() => {
     const current = lobbyRef.current;
     if (!current || busy) return;
+    markInteraction();
     const c = current.filters.carousel ?? freshCarouselState();
     void updateLobby(normalizedCode, {
       filters: {
@@ -639,12 +742,13 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     })
       .then((updated) => setLobby(updated))
       .catch(() => setError('Failed to resume queue.'));
-  }, [busy, normalizedCode]);
+  }, [busy, normalizedCode, markInteraction]);
 
   const handleSelectRankedGame = useCallback(
     (itemId: string) => {
       const current = lobbyRef.current;
       if (busy || !current) return;
+      markInteraction();
       setBusy(true);
       void updateLobby(normalizedCode, {
         currentItemId: itemId,
@@ -658,7 +762,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         .catch(() => setError('Failed to select game.'))
         .finally(() => setBusy(false));
     },
-    [busy, normalizedCode],
+    [busy, normalizedCode, markInteraction],
   );
 
   const handleResetRound = useCallback(() => {
@@ -697,8 +801,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // Carousel timer: 250ms tick synced from lobby.filters.carousel
   // Clock-skew safe: anchors locally when remote turnStartedAt is far off.
   // -------------------------------------------------------------------------
-  const currentItemId = lobby?.currentItemId ?? null;
-
   useEffect(() => {
     advancedForItemRef.current = null;
   }, [currentItemId]);
@@ -942,7 +1044,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         <main className="mx-auto max-w-5xl px-4 py-6">
           {errorBanner}
           <QueueSummaryView
-            rankedGames={topRankedGames}
+            rankedGames={allShownRankedGames}
             onResumeQueue={handleResumeQueue}
             onNewRound={handleResetRound}
             onCloseLobby={handleCloseLobby}
@@ -1038,19 +1140,40 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
               pausedBy={carousel?.pausedBy ?? null}
               onTogglePause={handleTogglePause}
             />
-            <div key={currentItem.id} className="animate-stage-enter min-w-0">
-              <MediaViewer
-                title={currentItem.title}
-                headerImage={currentItem.headerImage}
-                trailers={currentItem.trailers}
-                screenshots={currentItem.screenshots}
-              />
-            </div>
-            <ReviewsSection
-              rating={currentItem.rating}
-              reviews={currentItem.reviews}
-              storeUrl={currentItem.storeUrl}
-            />
+            {isAfk ? (
+              <div className="rounded-xl border border-[#2A2E37] bg-[#16181D] p-8 text-center space-y-4">
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F4F6]">
+                  Still there?
+                </h2>
+                <p className="mx-auto max-w-[50ch] text-sm leading-relaxed text-[#9CA3AF]">
+                  You haven&apos;t voted for 3 games in a row. Video loading is paused for
+                  you to save bandwidth while the rest of the squad keeps rolling.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleReturnFromAfk}
+                  className={PRIMARY_BTN}
+                >
+                  I&apos;m back — resume loading
+                </button>
+              </div>
+            ) : (
+              <>
+                <div key={currentItem.id} className="animate-stage-enter min-w-0">
+                  <MediaViewer
+                    title={currentItem.title}
+                    headerImage={currentItem.headerImage}
+                    trailers={currentItem.trailers}
+                    screenshots={currentItem.screenshots}
+                  />
+                </div>
+                <ReviewsSection
+                  rating={currentItem.rating}
+                  reviews={currentItem.reviews}
+                  storeUrl={currentItem.storeUrl}
+                />
+              </>
+            )}
           </div>
 
           {/* Col 3: right decision rail */}
@@ -1192,9 +1315,10 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                     disabled={busy || !canGoBack}
                     aria-label="Go back to previous game"
                     title="Go back"
-                    className="btn-press inline-flex items-center justify-center rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3 py-2.5 text-sm font-medium text-[#9CA3AF] hover:border-[#3A3F4B] hover:text-[#F3F4F6] disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="btn-press inline-flex items-center justify-center gap-1 rounded-lg border border-[#2A2E37] bg-[#1F2229] px-3 py-2.5 text-sm font-medium text-[#9CA3AF] hover:border-[#3A3F4B] hover:text-[#F3F4F6] disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    Back
                   </button>
                   <button
                     type="button"
@@ -1206,8 +1330,8 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                     }`}
                   >
                     <SkipForward className="h-4 w-4" aria-hidden="true" />
-                    {presence.length > 1
-                      ? `Skip (${skipVoterIds.length}/${skipThreshold})`
+                    {activePlayers.length > 1
+                      ? `Skip (${effectiveSkipVoters.length}/${skipThreshold})`
                       : 'Skip'}
                   </button>
                 </div>
@@ -1225,8 +1349,8 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                     }`}
                   >
                     <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                    {presence.length > 1
-                      ? `End queue (${endQueueVoters.length}/${endQueueThreshold})`
+                    {activePlayers.length > 1
+                      ? `End queue (${effectiveEndQueueVoters.length}/${endQueueThreshold})`
                       : 'End queue'}
                   </button>
                   <button

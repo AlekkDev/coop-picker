@@ -202,6 +202,48 @@ export function computeTopRankedGames(
   return ranked.slice(0, limit);
 }
 
+export function computeAllShownRankedGames(
+  items: readonly CatalogItem[],
+  seenItemIds: readonly string[],
+  votes: readonly LobbyVote[],
+): RankedGame[] {
+  const itemsById = new Map<string, CatalogItem>();
+  for (const item of items) itemsById.set(item.id, item);
+
+  const ids = new Set<string>();
+  for (const id of seenItemIds) ids.add(id);
+  for (const vote of votes) ids.add(vote.itemId);
+
+  const ranked: RankedGame[] = [];
+
+  for (const id of ids) {
+    const item = itemsById.get(id);
+    if (!item) continue;
+
+    const counts = countVotesForItem(votes, id);
+    const totalVotes = counts.like + counts.played + counts.dislike;
+
+    ranked.push({
+      item,
+      likes: counts.like,
+      played: counts.played,
+      dislikes: counts.dislike,
+      totalVotes,
+      likePct: totalVotes > 0 ? Math.round((counts.like / totalVotes) * 100) : 0,
+    });
+  }
+
+  ranked.sort((a, b) => {
+    if (b.likes !== a.likes) return b.likes - a.likes;
+    if (a.dislikes !== b.dislikes) return a.dislikes - b.dislikes;
+    if (b.likePct !== a.likePct) return b.likePct - a.likePct;
+    if (a.played !== b.played) return a.played - b.played;
+    return b.item.popularityScore - a.item.popularityScore;
+  });
+
+  return ranked;
+}
+
 function pickDiverseCandidate(
   candidates: CatalogItem[],
   pickedTagSet: Set<string>,
