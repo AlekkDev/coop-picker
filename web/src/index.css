@@ -178,6 +178,30 @@ h3,
   animation: countdown-pop 220ms var(--ease-out) both;
 }
 
+/* ---------- Reaction float ---------- */
+@keyframes reaction-float {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-48px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-68px) scale(0.95);
+  }
+}
+
+.animate-reaction-float {
+  animation: reaction-float 2.1s var(--ease-out) forwards;
+}
+
 /* ---------- Reduced motion ---------- */
 @keyframes fade-only {
   from {
@@ -212,6 +236,11 @@ h3,
   .animate-timer-shake,
   .animate-countdown-pop {
     animation: fade-pulse 320ms ease-in-out both;
+  }
+
+  .animate-reaction-float {
+    animation-name: fade-only;
+    animation-duration: 1.6s;
   }
 
   .btn-press:active:not(:disabled) {

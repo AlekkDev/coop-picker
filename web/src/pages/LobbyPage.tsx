@@ -5,7 +5,6 @@ import {
   Flag,
   RotateCcw,
   SkipForward,
-  SlidersHorizontal,
   Star,
   Trophy,
   Users,
@@ -39,6 +38,7 @@ import {
   subscribeToLobby,
   toggleVote,
   updateLobby,
+  type LobbyReaction,
 } from '../lib/lobbyStore';
 import {
   computeAllShownRankedGames,
@@ -46,6 +46,13 @@ import {
   filterCatalog,
   pickNextItem,
 } from '../lib/recommender';
+import {
+  getSfxMuted,
+  setSfxMuted,
+  playCountdownTick,
+  playGameAdvance,
+  playReactionPop,
+} from '../lib/sound';
 import LobbyHeader from '../components/LobbyHeader';
 import PlayerSidebar from '../components/PlayerSidebar';
 import FilterDrawer from '../components/FilterDrawer';
@@ -65,6 +72,8 @@ interface LobbyPageProps {
 const CAROUSEL_SECONDS = 30;
 const ROUND_SUMMARY_URL = 'https://friendslop-time-bot.alekbosanski.workers.dev/api/round-summary';
 const AFK_TURN_THRESHOLD = 3;
+const MAX_VISIBLE_REACTIONS = 8;
+const REACTION_LIFETIME_MS = 2200;
 
 const PRIMARY_BTN =
   'inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5A524] px-4 py-2.5 text-sm font-semibold text-[#111215] btn-press hover:bg-[#fbbf49] disabled:opacity-50 disabled:cursor-not-allowed';
@@ -125,6 +134,14 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const [rightTab, setRightTab] = useState<'vote' | 'ranking'>('vote');
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // SFX + live reactions
+  const [sfxMuted, setSfxMutedState] = useState<boolean>(() => getSfxMuted());
+  const [reactions, setReactions] = useState<LobbyReaction[]>([]);
+  const sendReactionRef = useRef<((r: LobbyReaction) => void) | null>(null);
+  const reactionTimeoutsRef = useRef<Map<string, number>>(new Map());
+  const lastTickSoundSecRef = useRef<number | null>(null);
+  const prevGameIdForSfxRef = useRef<string | null>(null);
+
   // AFK / idle protection state
   const [isAfk, setIsAfk] = useState(false);
   const missedTurnsCountRef = useRef(0);
@@ -142,6 +159,54 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   secondsLeftRef.current = secondsLeft;
   const advancedForItemRef = useRef<string | null>(null);
   const localTurnAnchorRef = useRef<{ key: string; startedAtMs: number } | null>(null);
+
+  // -------------------------------------------------------------------------
+  // Reactions: append (cap 8), pop SFX, auto-remove after 2200ms
+  // -------------------------------------------------------------------------
+  const pushReaction = useCallback((reaction: LobbyReaction) => {
+    setReactions((prev) => [...prev, reaction].slice(-MAX_VISIBLE_REACTIONS));
+    playReactionPop();
+    const existingTimeout = reactionTimeoutsRef.current.get(reaction.id);
+    if (existingTimeout !== undefined) {
+      window.clearTimeout(existingTimeout);
+    }
+    const timeoutId = window.setTimeout(() => {
+      reactionTimeoutsRef.current.delete(reaction.id);
+      setReactions((prev) => prev.filter((r) => r.id !== reaction.id));
+    }, REACTION_LIFETIME_MS);
+    reactionTimeoutsRef.current.set(reaction.id, timeoutId);
+  }, []);
+
+  const handleSendReaction = useCallback(
+    (emoji: string) => {
+      const reaction: LobbyReaction = {
+        id: `${playerId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        emoji,
+        playerName: playerName.trim(),
+        avatar: playerAvatar,
+        createdAt: Date.now(),
+      };
+      sendReactionRef.current?.(reaction);
+      pushReaction(reaction);
+    },
+    [playerId, playerName, playerAvatar, pushReaction],
+  );
+
+  const handleToggleSfx = useCallback(() => {
+    setSfxMutedState((prev) => {
+      const next = !prev;
+      setSfxMuted(next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const timeouts = reactionTimeoutsRef.current;
+    return () => {
+      timeouts.forEach((id) => window.clearTimeout(id));
+      timeouts.clear();
+    };
+  }, []);
 
   // -------------------------------------------------------------------------
   // Load catalog
@@ -193,7 +258,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   // -------------------------------------------------------------------------
   useEffect(() => {
     if (!normalizedCode || !enteredLobby) return;
-    const { unsubscribe, updatePresence } = subscribeToLobby({
+    const { unsubscribe, updatePresence, sendReaction } = subscribeToLobby({
       code: normalizedCode,
       playerId,
       playerName: playerName.trim(),
@@ -202,10 +267,13 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       onLobbyChange: (next) => setLobby(next),
       onVotesChange: (next) => setVotes(next),
       onPresenceChange: (next) => setPresence(next),
+      onReaction: (reaction) => pushReaction(reaction),
     });
     updatePresenceRef.current = updatePresence;
+    sendReactionRef.current = sendReaction;
     return () => {
       updatePresenceRef.current = null;
+      sendReactionRef.current = null;
       unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -293,6 +361,37 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
   const isLeaderRef = useRef(isLeader);
   isLeaderRef.current = isLeader;
+
+  // -------------------------------------------------------------------------
+  // SFX: countdown ticks (once per second) + game advance chime
+  // -------------------------------------------------------------------------
+  useEffect(() => {
+    const shouldTick =
+      !isPaused &&
+      !isAfk &&
+      !isWaiting &&
+      !queueEnded &&
+      (secondsLeft === 10 || (secondsLeft >= 1 && secondsLeft <= 5));
+    if (!shouldTick) {
+      if (secondsLeft > 10 || isPaused || isAfk || isWaiting || queueEnded) {
+        lastTickSoundSecRef.current = null;
+      }
+      return;
+    }
+    if (lastTickSoundSecRef.current === secondsLeft) return;
+    lastTickSoundSecRef.current = secondsLeft;
+    playCountdownTick(secondsLeft);
+  }, [secondsLeft, isPaused, isAfk, isWaiting, queueEnded]);
+
+  useEffect(() => {
+    if (lobby?.currentItemId) {
+      const prevId = prevGameIdForSfxRef.current;
+      if (prevId && prevId !== lobby.currentItemId) {
+        playGameAdvance();
+      }
+      prevGameIdForSfxRef.current = lobby.currentItemId;
+    }
+  }, [lobby?.currentItemId]);
 
   // -------------------------------------------------------------------------
   // AFK detection: count consecutive turns with no interaction
@@ -995,6 +1094,20 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
       isLocalDemo={!isSupabaseConfigured}
       activeFilterCount={activeFilterCount}
       showFiltersButton={!isWaiting && !queueEnded && effectiveOpen}
+      sfxMuted={sfxMuted}
+      onToggleSfx={handleToggleSfx}
+      centerSlot={
+        !isWaiting && !queueEnded && lobby.status === 'open' && currentItem ? (
+          <CarouselTimer
+            compact
+            secondsLeft={secondsLeft}
+            totalSeconds={carousel?.durationSec ?? CAROUSEL_SECONDS}
+            paused={isPaused}
+            pausedBy={carousel?.pausedBy}
+            onTogglePause={handleTogglePause}
+          />
+        ) : undefined
+      }
       onOpenFilters={() => setFiltersOpen(true)}
       onLeave={onLeave}
     />
@@ -1003,7 +1116,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
   const errorBanner = error ? (
     <div
       role="alert"
-      className="mx-auto mb-3 flex max-w-[1440px] items-start gap-2 rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-4 py-3 text-sm text-[#FCA5A5]"
+      className="mx-auto mb-3 flex max-w-[1600px] items-start gap-2 rounded-lg border border-[#F87171]/30 bg-[#F87171]/10 px-4 py-3 text-sm text-[#FCA5A5]"
     >
       <X className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{error}</span>
@@ -1017,7 +1130,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     return (
       <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6]">
         {header}
-        <main className="mx-auto max-w-[1440px] px-4 py-4">
+        <main className="mx-auto max-w-[1600px] px-3 sm:px-4 py-3">
           {errorBanner}
           <WaitingLobbyView
             code={lobby.code}
@@ -1061,7 +1174,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     return (
       <div className="min-h-screen bg-[#0E0F12] text-[#F3F4F6]">
         {header}
-        <main className="mx-auto max-w-[1440px] px-4 py-4">
+        <main className="mx-auto max-w-[1600px] px-3 sm:px-4 py-3">
           {errorBanner}
           <div className="rounded-2xl border border-[#2A2E37] bg-[#16181D] p-10 text-center">
             <SlopMascot className="mx-auto h-10 w-10" />
@@ -1092,8 +1205,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
     );
   }
 
-  const totalSeconds = carousel?.durationSec ?? CAROUSEL_SECONDS;
-
   const totalReviews = currentItem.reviews?.totalReviews ?? 0;
   const popularityStat =
     totalReviews > 0
@@ -1120,9 +1231,9 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
         onChange={handleFilterChange}
       />
 
-      <main className="mx-auto max-w-[1440px] px-4 py-4">
+      <main className="mx-auto max-w-[1600px] px-3 sm:px-4 py-3">
         {errorBanner}
-        <div className="grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1.55fr)_minmax(0,1fr)] gap-4 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[164px_minmax(0,1fr)_316px] gap-3.5 items-start">
           {/* Col 1: vertical player rail */}
           <PlayerSidebar
             players={presence}
@@ -1133,13 +1244,6 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
 
           {/* Col 2: center theater stage — zero clutter above it */}
           <div className="min-w-0 space-y-3">
-            <CarouselTimer
-              secondsLeft={secondsLeft}
-              totalSeconds={totalSeconds}
-              paused={isPaused}
-              pausedBy={carousel?.pausedBy ?? null}
-              onTogglePause={handleTogglePause}
-            />
             {isAfk ? (
               <div className="rounded-xl border border-[#2A2E37] bg-[#16181D] p-8 text-center space-y-4">
                 <h2 className="font-display text-2xl font-bold tracking-tight text-[#F3F4F6]">
@@ -1165,6 +1269,8 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                     headerImage={currentItem.headerImage}
                     trailers={currentItem.trailers}
                     screenshots={currentItem.screenshots}
+                    reactions={reactions}
+                    onSendReaction={handleSendReaction}
                   />
                 </div>
                 <ReviewsSection
@@ -1177,7 +1283,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
           </div>
 
           {/* Col 3: right decision rail */}
-          <aside className="min-w-0 rounded-xl border border-[#2A2E37] bg-[#16181D] p-4 space-y-4">
+          <aside className="min-w-0 rounded-xl border border-[#2A2E37] bg-[#16181D] p-3.5 space-y-3.5">
             {/* Segmented tab bar */}
             <div
               role="tablist"
@@ -1299,7 +1405,7 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                   )}
                 </div>
 
-                <div className="border-t border-[#2A2E37] pt-4">
+                <div className="border-t border-[#2A2E37] pt-3.5">
                   <VoteBar
                     itemId={currentItem.id}
                     votes={votes}
@@ -1336,53 +1442,39 @@ export default function LobbyPage({ code, onLeave }: LobbyPageProps) {
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 border-t border-[#2A2E37] pt-3">
+                <div className="grid grid-cols-3 gap-1.5 border-t border-[#2A2E37] pt-2.5">
                   <button
                     type="button"
                     onClick={handleVoteEndQueue}
                     disabled={busy}
                     aria-pressed={hasVotedEndQueue}
-                    className={`${GHOST_BTN} ${
+                    className={`${GHOST_BTN} px-2 py-1.5 text-xs whitespace-nowrap justify-center ${
                       hasVotedEndQueue
                         ? 'border-[#F5A524]/60 text-[#F5A524]'
                         : ''
                     }`}
                   >
-                    <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {activePlayers.length > 1
-                      ? `End queue (${effectiveEndQueueVoters.length}/${endQueueThreshold})`
+                      ? `End (${effectiveEndQueueVoters.length}/${endQueueThreshold})`
                       : 'End queue'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFiltersOpen(true)}
-                    disabled={busy}
-                    className={GHOST_BTN}
-                  >
-                    <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                    Filters
-                    {activeFilterCount > 0 && (
-                      <span className="inline-flex min-w-[1.15rem] items-center justify-center rounded-full bg-[#F5A524] px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#111215] tabular-nums">
-                        {activeFilterCount}
-                      </span>
-                    )}
                   </button>
                   <button
                     type="button"
                     onClick={handleResetRound}
                     disabled={busy}
-                    className={GHOST_BTN}
+                    className={`${GHOST_BTN} px-2 py-1.5 text-xs whitespace-nowrap justify-center`}
                   >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     New round
                   </button>
                   <button
                     type="button"
                     onClick={handleCloseLobby}
                     disabled={busy}
-                    className={`${GHOST_BTN} hover:border-[#F87171]/40 hover:text-[#F87171]`}
+                    className={`${GHOST_BTN} px-2 py-1.5 text-xs whitespace-nowrap justify-center hover:border-[#F87171]/40 hover:text-[#F87171]`}
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Close lobby
                   </button>
                 </div>

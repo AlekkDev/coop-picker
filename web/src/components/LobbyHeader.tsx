@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Copy, Link2, LogOut, SlidersHorizontal } from 'lucide-react';
+import { Bell, BellOff, Check, Copy, Link2, LogOut, SlidersHorizontal } from 'lucide-react';
 import { SlopMascot } from './SlopBrand';
 
 interface LobbyHeaderProps {
@@ -10,6 +10,9 @@ interface LobbyHeaderProps {
   isLocalDemo: boolean;
   activeFilterCount: number;
   showFiltersButton: boolean;
+  sfxMuted: boolean;
+  onToggleSfx: () => void;
+  centerSlot?: ReactNode;
   onOpenFilters: () => void;
   onLeave: () => void;
 }
@@ -21,6 +24,9 @@ export default function LobbyHeader({
   isLocalDemo,
   activeFilterCount,
   showFiltersButton,
+  sfxMuted,
+  onToggleSfx,
+  centerSlot,
   onOpenFilters,
   onLeave,
 }: LobbyHeaderProps) {
@@ -63,12 +69,19 @@ export default function LobbyHeader({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#2A2E37] bg-[#16181D]">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <SlopMascot className="h-7 w-7 shrink-0" />
-          <h1 className="whitespace-nowrap font-display text-base font-bold leading-none text-[#F3F4F6]">
-            Friendslop Time!
-          </h1>
+      <div className="flex h-14 w-full items-center justify-between gap-3 px-3 sm:px-4">
+        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setConfirmLeaveOpen(true)}
+            title="Leave lobby and return home"
+            className="btn-press inline-flex items-center gap-2 rounded-lg px-1.5 py-1 text-left hover:bg-[#1F2229]"
+          >
+            <SlopMascot className="h-7 w-7 shrink-0" />
+            <h1 className="whitespace-nowrap font-display text-base font-bold leading-none text-[#F3F4F6]">
+              Friendslop Time!
+            </h1>
+          </button>
           <span
             className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${
               isWaiting
@@ -84,6 +97,10 @@ export default function LobbyHeader({
             </span>
           )}
         </div>
+
+        {centerSlot && (
+          <div className="hidden flex-1 justify-center px-3 md:flex">{centerSlot}</div>
+        )}
 
         <div className="flex shrink-0 items-center gap-1.5">
           <button
@@ -133,6 +150,25 @@ export default function LobbyHeader({
 
           <button
             type="button"
+            onClick={onToggleSfx}
+            aria-pressed={sfxMuted}
+            aria-label={sfxMuted ? 'Unmute sound effects' : 'Mute sound effects'}
+            title={sfxMuted ? 'Unmute sound effects' : 'Mute sound effects'}
+            className={`btn-press inline-flex items-center justify-center rounded-lg border px-2.5 py-1.5 ${
+              sfxMuted
+                ? 'border-[#2A2E37] bg-[#0E0F12] text-[#9CA3AF] hover:border-[#3F4554] hover:text-[#F3F4F6]'
+                : 'border-[#2A2E37] bg-[#1F2229] text-[#F3F4F6] hover:bg-[#2A2E37]'
+            }`}
+          >
+            {sfxMuted ? (
+              <BellOff className="h-3.5 w-3.5" />
+            ) : (
+              <Bell className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setConfirmLeaveOpen(true)}
             className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-[#9CA3AF] hover:border-[#2A2E37] hover:bg-[#1F2229] hover:text-[#F87171]"
           >
@@ -141,6 +177,10 @@ export default function LobbyHeader({
           </button>
         </div>
       </div>
+
+      {centerSlot && (
+        <div className="border-t border-[#2A2E37] px-3 py-1.5 md:hidden">{centerSlot}</div>
+      )}
 
       {confirmLeaveOpen &&
         createPortal(

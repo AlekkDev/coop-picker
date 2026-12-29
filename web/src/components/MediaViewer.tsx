@@ -1,528 +1,529 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Hls from 'hls.js';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Expand,
-  Film,
-  Image as ImageIcon,
-  Volume1,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react';
+import { Volume2, VolumeX, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ScreenshotItem, TrailerItem } from '../lib/types';
+
+const QUICK_REACTIONS = ['💀', '🔥', '🐐', '🍆'] as const;
+const VOLUME_STORAGE_KEY = 'friendslop_video_volume';
 
 interface MediaViewerProps {
   title: string;
   headerImage: string;
   trailers: TrailerItem[];
   screenshots: ScreenshotItem[];
+  reactions?: { id: string; emoji: string; playerName: string }[];
+  onSendReaction?: (emoji: string) => void;
 }
 
-type Tab = 'trailer' | 'screenshots';
+type Tab = 'trailers' | 'screenshots';
 
-const HLS_URL_PATTERN = /\.m3u8(\?|$)/i;
-const VOLUME_STORAGE_KEY = 'friendslop_video_volume';
-const DEFAULT_VOLUME = 0.5;
-
-function clampVolume(value: number): number {
-  if (!Number.isFinite(value)) return DEFAULT_VOLUME;
-  return Math.min(1, Math.max(0, value));
-}
-
-function loadStoredVolume(): number {
+function getInitialVolume(): number {
+  if (typeof window === 'undefined') return 0.5;
   try {
     const raw = window.localStorage.getItem(VOLUME_STORAGE_KEY);
-    if (raw === null) return DEFAULT_VOLUME;
-    const parsed = Number(raw);
-    if (!Number.isFinite(parsed)) return DEFAULT_VOLUME;
-    return clampVolume(parsed);
+    if (raw === null) return 0.5;
+    const n = parseFloat(raw);
+    if (Number.isFinite(n)) return Math.min(1, Math.max(0, n));
   } catch {
-    return DEFAULT_VOLUME;
+    // ignore
   }
+  return 0.5;
 }
 
-function storeVolume(value: number) {
+function getYouTubeId(url: string): string | null {
   try {
-    window.localStorage.setItem(VOLUME_STORAGE_KEY, String(clampVolume(value)));
+    const u = new URL(url);
+    if (u.hostname.includes('youtube.com') && u.searchParams.get('v')) {
+      return u.searchParams.get('v');
+    }
+    if (u.hostname === 'youtu.be') {
+      return u.pathname.replace(/^\//, '') || null;
+    }
+    if (u.pathname.startsWith('/embed/')) {
+      return u.pathname.split('/embed/')[1]?.split('/')[0] || null;
+    }
   } catch {
-    /* storage unavailable */
+    return null;
   }
+  return null;
 }
 
-function toYouTubeEmbed(url: string): string {
-  const trimmed = url.trim();
-  let base = trimmed;
-  if (trimmed.includes('youtube-nocookie.com/embed/')) {
-    base = trimmed;
-  } else if (trimmed.includes('youtube.com/embed/')) {
-    base = trimmed.replace('youtube.com/embed/', 'youtube-nocookie.com/embed/');
-  } else {
-    let videoId = '';
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.hostname.includes('youtu.be')) {
-        videoId = parsed.pathname.slice(1).split('/')[0];
-      } else if (parsed.hostname.includes('youtube.com')) {
-        videoId = parsed.searchParams.get('v') ?? '';
-        if (!videoId && parsed.pathname.startsWith('/shorts/')) {
-          videoId = parsed.pathname.split('/')[2] ?? '';
-        }
-      }
-    } catch {
-      videoId = trimmed;
-    }
-    videoId = videoId.split(/[?&/]/)[0];
-    base = `https://www.youtube-nocookie.com/embed/${videoId}`;
-  }
-
-  try {
-    const embedUrl = new URL(base);
-    if (!embedUrl.searchParams.has('autoplay')) {
-      embedUrl.searchParams.set('autoplay', '1');
-    }
-    return embedUrl.toString();
-  } catch {
-    return base.includes('?') ? `${base}&autoplay=1` : `${base}?autoplay=1`;
-  }
-}
-
-export default function MediaViewer({ title, headerImage, trailers, screenshots }: MediaViewerProps) {
-  const hasTrailers = trailers.length > 0;
-  const hasScreenshots = screenshots.length > 0;
-
-  const [activeTab, setActiveTab] = useState<Tab>(hasTrailers ? 'trailer' : 'screenshots');
+export default function MediaViewer({
+  title,
+  headerImage,
+  trailers,
+  screenshots,
+  reactions,
+  onSendReaction,
+}: MediaViewerProps) {
+  const [tab, setTab] = useState<Tab>(trailers.length > 0 ? 'trailers' : 'screenshots');
   const [trailerIndex, setTrailerIndex] = useState(0);
-  const [screenshotIndex, setScreenshotIndex] = useState(0);
+  const [shotIndex, setShotIndex] = useState(0);
+  const [volume, setVolume] = useState<number>(() => getInitialVolume());
+  const [muted, setMuted] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const [volume, setVolume] = useState<number>(() =>
-    typeof window === 'undefined' ? DEFAULT_VOLUME : loadStoredVolume(),
-  );
-  const [muted, setMuted] = useState(false);
-  const mutedRef = useRef(muted);
-  mutedRef.current = muted;
-  const volumeRef = useRef(volume);
-  volumeRef.current = volume;
-  const ignoreVolumeChangeRef = useRef(false);
-
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const stripRef = useRef<HTMLDivElement | null>(null);
+  const hlsRef = useRef<Hls | null>(null);
 
+  // Persist volume
   useEffect(() => {
-    setActiveTab(trailers.length > 0 ? 'trailer' : 'screenshots');
-    setTrailerIndex(0);
-    setScreenshotIndex(0);
-    setLightboxOpen(false);
-  }, [title, trailers, screenshots]);
+    try {
+      window.localStorage.setItem(VOLUME_STORAGE_KEY, String(volume));
+    } catch {
+      // ignore
+    }
+  }, [volume]);
 
-  const activeTrailer = trailers[trailerIndex] ?? trailers[0];
-  const activeScreenshot = screenshots[screenshotIndex] ?? screenshots[0];
-  const isTrailerStage = activeTab === 'trailer' && !!activeTrailer;
-
-  // Persist + sync global volume/mute onto the video element whenever they change.
+  // Clamp indices when data changes
   useEffect(() => {
-    storeVolume(volume);
+    if (trailerIndex >= trailers.length) setTrailerIndex(0);
+  }, [trailers.length, trailerIndex]);
+  useEffect(() => {
+    if (shotIndex >= screenshots.length) setShotIndex(0);
+  }, [screenshots.length, shotIndex]);
+  useEffect(() => {
+    if (trailers.length === 0 && tab === 'trailers') setTab('screenshots');
+    if (screenshots.length === 0 && tab === 'screenshots') setTab('trailers');
+  }, [trailers.length, screenshots.length, tab]);
+
+  const activeTrailer = trailers[trailerIndex] ?? null;
+  const activeScreenshot = screenshots[shotIndex] ?? null;
+
+  // Setup video element for HLS / native / direct sources
+  useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    ignoreVolumeChangeRef.current = true;
-    video.volume = volume;
-    video.muted = muted;
-    // release after the element's own volumechange event fires
-    window.setTimeout(() => {
-      ignoreVolumeChangeRef.current = false;
-    }, 0);
-  }, [volume, muted]);
+    if (!video || tab !== 'trailers' || !activeTrailer) return;
 
-  useEffect(() => {
-    if (activeTab !== 'trailer' || !activeTrailer || activeTrailer.type !== 'steam') return;
-    const video = videoRef.current;
-    if (!video) return;
-
-    const url = activeTrailer.url;
-    let hls: Hls | null = null;
-    let cancelled = false;
-
-    const desiredVolume = volumeRef.current;
-
-    const applyVolume = () => {
-      ignoreVolumeChangeRef.current = true;
-      video.volume = desiredVolume;
-      video.muted = mutedRef.current;
-      window.setTimeout(() => {
-        ignoreVolumeChangeRef.current = false;
-      }, 0);
-    };
-
-    const tryAutoplay = () => {
-      if (cancelled) return;
-      applyVolume();
-      video.muted = false;
-      const attempt = video.play();
-      if (attempt && typeof attempt.catch === 'function') {
-        attempt.catch(() => {
-          if (cancelled) return;
-          video.muted = true;
-          const mutedAttempt = video.play();
-          if (mutedAttempt && typeof mutedAttempt.catch === 'function') {
-            mutedAttempt.catch(() => {
-              /* autoplay blocked entirely; user can press play */
-            });
-          }
-        });
-      }
-    };
-
-    if (HLS_URL_PATTERN.test(url)) {
-      if (Hls.isSupported()) {
-        hls = new Hls();
-        hls.loadSource(url);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, tryAutoplay);
-      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = url;
-        video.addEventListener('loadedmetadata', tryAutoplay, { once: true });
-      }
-    } else {
-      video.src = url;
-      video.addEventListener('loadedmetadata', tryAutoplay, { once: true });
+    // Cleanup previous hls
+    if (hlsRef.current) {
+      hlsRef.current.destroy();
+      hlsRef.current = null;
     }
 
-    return () => {
-      cancelled = true;
-      video.removeEventListener('loadedmetadata', tryAutoplay);
-      if (hls) {
-        hls.destroy();
+    const isHls = activeTrailer.type === 'steam' || activeTrailer.url.includes('.m3u8');
+
+    if (activeTrailer.type === 'youtube') {
+      // YouTube handled via iframe; nothing to do
+      return;
+    }
+
+    if (isHls) {
+      const canNative = video.canPlayType('application/vnd.apple.mpegurl');
+      if (canNative) {
+        video.src = activeTrailer.url;
+      } else if (Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true });
+        hlsRef.current = hls;
+        hls.loadSource(activeTrailer.url);
+        hls.attachMedia(video);
       } else {
-        video.removeAttribute('src');
-        video.load();
+        video.src = activeTrailer.url;
+      }
+    } else {
+      video.src = activeTrailer.url;
+    }
+
+    // Autoplay: unmuted at saved volume, fallback to muted
+    const attemptPlay = async () => {
+      try {
+        video.muted = false;
+        video.volume = volume;
+        await video.play();
+        setMuted(false);
+      } catch {
+        try {
+          video.muted = true;
+          video.volume = volume;
+          await video.play();
+          setMuted(true);
+        } catch {
+          // autoplay blocked entirely
+        }
       }
     };
-  }, [activeTab, activeTrailer]);
 
-  const handleVideoLoaded = useCallback(() => {
+    // Wait for metadata / canplay
+    const onReady = () => {
+      void attemptPlay();
+    };
+    video.addEventListener('loadedmetadata', onReady, { once: true });
+
+    return () => {
+      video.removeEventListener('loadedmetadata', onReady);
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTrailer?.url, activeTrailer?.type, tab]);
+
+  // Keep volume synced with element
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    ignoreVolumeChangeRef.current = true;
-    video.volume = volumeRef.current;
-    video.muted = mutedRef.current;
-    window.setTimeout(() => {
-      ignoreVolumeChangeRef.current = false;
-    }, 0);
+    if (Math.abs(video.volume - volume) > 0.001) {
+      video.volume = volume;
+    }
+    video.muted = muted;
+  }, [volume, muted]);
+
+  const handleVolumeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseFloat(e.target.value);
+    setVolume(val);
+    setMuted(val === 0);
+    const video = videoRef.current;
+    if (video) {
+      video.volume = val;
+      video.muted = val === 0;
+    }
   }, []);
 
   const handleVideoVolumeChange = useCallback(() => {
-    if (ignoreVolumeChangeRef.current) return;
     const video = videoRef.current;
     if (!video) return;
-    const nextVolume = clampVolume(video.volume);
-    const nextMuted = video.muted || nextVolume === 0;
-    setVolume(nextVolume);
-    setMuted(nextMuted);
-    storeVolume(nextVolume);
+    // Sync UI if the element's volume changed independently
+    if (Math.abs(video.volume - volume) > 0.001) {
+      setVolume(video.volume);
+    }
+    if (video.muted !== muted) {
+      setMuted(video.muted);
+    }
+  }, [volume, muted]);
+
+  const toggleMute = useCallback(() => {
+    setMuted((m) => {
+      const next = !m;
+      const video = videoRef.current;
+      if (video) video.muted = next;
+      return next;
+    });
   }, []);
 
-  const handleVolumeSlider = (value: number) => {
-    const next = clampVolume(value);
-    setVolume(next);
-    if (next > 0) setMuted(false);
-    else setMuted(true);
-    storeVolume(next);
-  };
-
-  const toggleMute = () => {
-    setMuted((m) => !m);
-  };
-
-  useEffect(() => {
-    const strip = stripRef.current;
-    if (!strip) return;
-
-    const onWheel = (e: WheelEvent) => {
-      const el = strip;
-      const canScroll = el.scrollWidth > el.clientWidth + 1;
-      if (!canScroll) return;
-      const delta = e.deltaY !== 0 ? e.deltaY : e.deltaX;
-      if (delta === 0) return;
-      const atStart = el.scrollLeft <= 0 && delta < 0;
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && delta > 0;
-      if (atStart || atEnd) return;
-      el.scrollLeft += delta;
-      e.preventDefault();
-    };
-
-    strip.addEventListener('wheel', onWheel, { passive: false });
-    return () => strip.removeEventListener('wheel', onWheel);
-  }, [hasScreenshots, screenshots.length]);
-
-  const lightboxImages = useMemo(
-    () => (hasScreenshots ? screenshots.map((s) => s.full) : [headerImage]),
-    [hasScreenshots, screenshots, headerImage],
-  );
+  const openLightbox = useCallback(() => {
+    if (screenshots.length > 0) setLightboxOpen(true);
+  }, [screenshots.length]);
 
   const closeLightbox = useCallback(() => setLightboxOpen(false), []);
 
-  const showPrev = useCallback(() => {
-    setScreenshotIndex((i) => (i - 1 + lightboxImages.length) % lightboxImages.length);
-  }, [lightboxImages.length]);
+  const stepLightbox = useCallback(
+    (dir: 1 | -1) => {
+      setShotIndex((i) => {
+        if (screenshots.length === 0) return 0;
+        return (i + dir + screenshots.length) % screenshots.length;
+      });
+    },
+    [screenshots.length],
+  );
 
-  const showNext = useCallback(() => {
-    setScreenshotIndex((i) => (i + 1) % lightboxImages.length);
-  }, [lightboxImages.length]);
-
+  // Lightbox keyboard nav
   useEffect(() => {
     if (!lightboxOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowRight') showNext();
-      else if (e.key === 'ArrowLeft') showPrev();
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxOpen, closeLightbox, showNext, showPrev]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxOpen, closeLightbox, stepLightbox]);
 
-  const openLightbox = () => {
-    if (!hasScreenshots) return;
-    setLightboxOpen(true);
-  };
+  const handleThumbnailClick = useCallback(
+    (idx: number) => {
+      if (tab === 'screenshots' && shotIndex === idx) {
+        setLightboxOpen(true);
+      } else {
+        setTab('screenshots');
+        setShotIndex(idx);
+      }
+    },
+    [tab, shotIndex],
+  );
 
-  const handleThumbClick = (i: number) => {
-    if (activeTab === 'screenshots' && screenshotIndex === i) {
-      openLightbox();
-      return;
-    }
-    setScreenshotIndex(i);
-    setActiveTab('screenshots');
-  };
+  const hasScreenshots = screenshots.length > 0;
 
-  const effectiveVolume = muted ? 0 : volume;
-  const VolumeIcon = muted || effectiveVolume === 0 ? VolumeX : effectiveVolume < 0.5 ? Volume1 : Volume2;
+  const youtubeId = activeTrailer?.type === 'youtube' ? getYouTubeId(activeTrailer.url) : null;
 
-  const tabBase =
-    'btn-press inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors duration-150';
-  const tabActive = 'bg-[#F5A524] text-[#111215] font-semibold';
-  const tabInactive = 'text-[#9CA3AF] hover:text-[#F3F4F6]';
+  const volumePct = Math.round(volume * 100);
 
-  return (
-    <div className="w-full">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg border border-[#2A2E37] bg-[#16181D] p-1">
-          {hasTrailers && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('trailer')}
-              aria-pressed={activeTab === 'trailer'}
-              className={`${tabBase} ${activeTab === 'trailer' ? tabActive : tabInactive}`}
-            >
-              <Film className="h-4 w-4" />
-              Trailer
-              <span className="tabular-nums text-xs opacity-70">{trailers.length}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setActiveTab('screenshots')}
-            aria-pressed={activeTab === 'screenshots'}
-            className={`${tabBase} ${activeTab === 'screenshots' ? tabActive : tabInactive}`}
-          >
-            <ImageIcon className="h-4 w-4" />
-            Screenshots
-            <span className="tabular-nums text-xs opacity-70">{screenshots.length}</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {isTrailerStage && activeTrailer!.type === 'steam' && (
-            <div className="inline-flex items-center gap-2 rounded-lg border border-[#2A2E37] bg-[#16181D] px-2 py-1">
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-pressed={muted}
-                aria-label={muted ? 'Unmute video' : 'Mute video'}
-                className="btn-press rounded-md p-1 text-[#9CA3AF] transition-colors duration-150 hover:text-[#F3F4F6]"
-              >
-                <VolumeIcon className="h-4 w-4" />
-              </button>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={effectiveVolume}
-                onChange={(e) => handleVolumeSlider(Number(e.target.value))}
-                aria-label="Video volume"
-                className="w-20 accent-[#F5A524] cursor-pointer"
-              />
-              <span className="tabular-nums text-xs text-[#9CA3AF]">
-                {Math.round(effectiveVolume * 100)}%
-              </span>
-            </div>
-          )}
-
-          {activeTab === 'screenshots' && hasScreenshots && (
-            <button
-              type="button"
-              onClick={openLightbox}
-              className="btn-press inline-flex items-center gap-1.5 rounded-md border border-[#2A2E37] bg-[#16181D] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] transition-colors duration-150 hover:text-[#F3F4F6]"
-            >
-              <Expand className="h-3.5 w-3.5" />
-              Expand
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="aspect-video w-full overflow-hidden rounded-xl border border-[#2A2E37] bg-black">
-        {isTrailerStage ? (
-          activeTrailer!.type === 'steam' ? (
-            <video
-              key={activeTrailer!.url}
-              ref={videoRef}
-              controls
-              playsInline
-              preload="metadata"
-              poster={activeTrailer!.poster || headerImage}
-              onLoadedMetadata={handleVideoLoaded}
-              onVolumeChange={handleVideoVolumeChange}
-              className="h-full w-full object-contain"
-            />
-          ) : (
+  const stage = (
+    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#2A2E37] bg-black">
+      {tab === 'trailers' ? (
+        activeTrailer ? (
+          youtubeId ? (
             <iframe
-              key={activeTrailer!.url}
-              src={toYouTubeEmbed(activeTrailer!.url)}
-              title={activeTrailer!.name || `${title} trailer`}
+              key={activeTrailer.url}
+              src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`}
+              title={activeTrailer.name || title}
+              className="h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              referrerPolicy="strict-origin-when-cross-origin"
-              className="h-full w-full"
+            />
+          ) : (
+            <video
+              key={activeTrailer.url}
+              ref={videoRef}
+              className="h-full w-full object-contain bg-black"
+              controls
+              playsInline
+              poster={activeTrailer.poster || headerImage}
+              onVolumeChange={handleVideoVolumeChange}
             />
           )
         ) : (
+          <div className="flex h-full w-full items-center justify-center text-sm text-[#9CA3AF]">
+            No trailer available
+          </div>
+        )
+      ) : activeScreenshot ? (
+        <button
+          type="button"
+          onClick={openLightbox}
+          className="group h-full w-full cursor-zoom-in"
+          aria-label="Open fullscreen screenshot"
+        >
+          <img
+            src={activeScreenshot.full}
+            alt={title}
+            className="h-full w-full object-contain bg-black"
+          />
+        </button>
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-sm text-[#9CA3AF]">
+          No screenshots available
+        </div>
+      )}
+
+      {/* Floating reaction bubbles */}
+      {reactions && reactions.length > 0 && (
+        <div className="pointer-events-none absolute bottom-12 right-3 z-20 flex flex-col items-end gap-1.5">
+          {reactions.map((r) => (
+            <div
+              key={r.id}
+              className="animate-reaction-float inline-flex items-center gap-1.5 rounded-full border border-[#2A2E37] bg-[#0E0F12]/90 px-2.5 py-1 text-xs font-medium text-[#F3F4F6]"
+            >
+              <span>{r.emoji}</span>
+              <span>{r.playerName}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="w-full">
+      {/* Top compact control bar */}
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        {/* Segmented toggle */}
+        <div className="inline-flex items-center rounded-lg border border-[#2A2E37] bg-[#0E0F12] p-0.5">
           <button
             type="button"
-            onClick={openLightbox}
-            disabled={!hasScreenshots}
-            className="media-zoom group relative block h-full w-full overflow-hidden bg-black disabled:cursor-default"
+            onClick={() => setTab('trailers')}
+            disabled={trailers.length === 0}
+            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+              tab === 'trailers'
+                ? 'bg-[#F5A524] text-black'
+                : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+            } disabled:cursor-not-allowed disabled:opacity-40`}
           >
-            <img
-              src={activeScreenshot?.full || headerImage}
-              alt={`${title} screenshot ${screenshotIndex + 1}`}
-              className="h-full w-full object-cover"
-            />
-            {hasScreenshots && (
-              <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-white/15 bg-[#0E0F12]/80 px-2 py-1 text-xs font-medium text-[#F3F4F6] opacity-80 transition-opacity duration-150 group-hover:opacity-100">
-                <Expand className="h-3.5 w-3.5" />
-                Expand
-              </span>
-            )}
+            Trailer{trailers.length > 0 ? ` ${trailers.length}` : ''}
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => setTab('screenshots')}
+            disabled={screenshots.length === 0}
+            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+              tab === 'screenshots'
+                ? 'bg-[#F5A524] text-black'
+                : 'text-[#9CA3AF] hover:text-[#F3F4F6]'
+            } disabled:cursor-not-allowed disabled:opacity-40`}
+          >
+            Screenshots{screenshots.length > 0 ? ` ${screenshots.length}` : ''}
+          </button>
+        </div>
+
+        {/* Quick reactions + volume */}
+        <div className="flex flex-wrap items-center gap-2">
+          {onSendReaction && (
+            <div className="flex items-center gap-1">
+              {QUICK_REACTIONS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  onClick={() => onSendReaction(emoji)}
+                  className="btn-press rounded-full border border-[#2A2E37] bg-[#16181D] px-2 py-1 text-sm transition-colors hover:border-[#3F4554]"
+                  aria-label={`Send ${emoji} reaction`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 rounded-lg border border-[#2A2E37] bg-[#16181D] px-2 py-1">
+            <button
+              type="button"
+              onClick={toggleMute}
+              className="text-[#9CA3AF] transition-colors hover:text-[#F3F4F6]"
+              aria-label={muted ? 'Unmute' : 'Mute'}
+            >
+              {muted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={muted ? 0 : volume}
+              onChange={handleVolumeChange}
+              className="h-1 w-20 cursor-pointer accent-[#F5A524]"
+              aria-label="Volume"
+            />
+            <span className="w-9 text-right text-xs tabular-nums text-[#9CA3AF]">
+              {volumePct}%
+            </span>
+          </div>
+        </div>
       </div>
 
-      {isTrailerStage && trailers.length > 1 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {trailers.map((trailer, i) => (
-            <button
-              key={`${trailer.url}-${i}`}
-              type="button"
-              onClick={() => setTrailerIndex(i)}
-              aria-pressed={i === trailerIndex}
-              className={`btn-press rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-150 ${
-                i === trailerIndex
-                  ? 'border-[#F5A524] bg-[#F5A524]/15 text-[#F5A524]'
-                  : 'border-[#2A2E37] bg-[#16181D] text-[#9CA3AF] hover:text-[#F3F4F6]'
-              }`}
-            >
-              {trailer.name || `Trailer ${i + 1}`}
-            </button>
-          ))}
+      {/* Main media area */}
+      {hasScreenshots ? (
+        <div className="grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-[96px_minmax(0,1fr)]">
+          {/* Left: vertical screenshot strip */}
+          <div className="flex gap-1.5 overflow-x-auto pr-0.5 md:max-h-[460px] md:flex-col md:overflow-x-hidden md:overflow-y-auto">
+            {screenshots.map((shot, idx) => {
+              const active = tab === 'screenshots' && shotIndex === idx;
+              return (
+                <button
+                  key={`${shot.thumb}-${idx}`}
+                  type="button"
+                  onClick={() => handleThumbnailClick(idx)}
+                  className={`h-14 w-24 shrink-0 overflow-hidden rounded-lg border bg-black transition-all md:h-[54px] md:w-full ${
+                    active
+                      ? 'border-transparent ring-2 ring-[#F5A524]'
+                      : 'border-[#2A2E37] hover:border-[#3F4554]'
+                  }`}
+                  aria-label={`View screenshot ${idx + 1}`}
+                >
+                  <img
+                    src={shot.thumb}
+                    alt={`${title} screenshot ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right: stage */}
+          <div className="min-w-0">
+            {stage}
+
+            {/* Trailer selector pills */}
+            {tab === 'trailers' && trailers.length > 1 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {trailers.map((tr, idx) => (
+                  <button
+                    key={`${tr.url}-${idx}`}
+                    type="button"
+                    onClick={() => setTrailerIndex(idx)}
+                    className={`btn-press rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      idx === trailerIndex
+                        ? 'border-[#F5A524] bg-[#F5A524] text-black'
+                        : 'border-[#2A2E37] bg-[#16181D] text-[#9CA3AF] hover:border-[#3F4554] hover:text-[#F3F4F6]'
+                    }`}
+                  >
+                    {tr.name || `Trailer ${idx + 1}`}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div>
+          {stage}
+          {tab === 'trailers' && trailers.length > 1 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {trailers.map((tr, idx) => (
+                <button
+                  key={`${tr.url}-${idx}`}
+                  type="button"
+                  onClick={() => setTrailerIndex(idx)}
+                  className={`btn-press rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    idx === trailerIndex
+                      ? 'border-[#F5A524] bg-[#F5A524] text-black'
+                      : 'border-[#2A2E37] bg-[#16181D] text-[#9CA3AF] hover:border-[#3F4554] hover:text-[#F3F4F6]'
+                  }`}
+                >
+                  {tr.name || `Trailer ${idx + 1}`}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {hasScreenshots && (
-        <div ref={stripRef} className="mt-3 flex gap-2 overflow-x-auto pb-1">
-          {screenshots.map((shot, i) => (
-            <button
-              key={`${shot.thumb}-${i}`}
-              type="button"
-              onClick={() => handleThumbClick(i)}
-              aria-pressed={activeTab === 'screenshots' && i === screenshotIndex}
-              className={`h-16 w-28 shrink-0 overflow-hidden rounded-lg border border-[#2A2E37] bg-black transition-[opacity,box-shadow] duration-150 ease-out ${
-                activeTab === 'screenshots' && i === screenshotIndex
-                  ? 'opacity-100 ring-2 ring-[#F5A524]'
-                  : 'opacity-80 hover:opacity-100'
-              }`}
-            >
-              <img
-                src={shot.thumb}
-                alt={`${title} thumbnail ${i + 1}`}
-                className="h-full w-full object-cover"
-              />
-            </button>
-          ))}
-        </div>
-      )}
-
+      {/* Fullscreen lightbox (portaled) */}
       {lightboxOpen &&
+        activeScreenshot &&
+        typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="animate-lightbox-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#0E0F12]/95 p-4 backdrop-blur-sm"
-            onClick={closeLightbox}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-4"
             role="dialog"
             aria-modal="true"
-            aria-label={`${title} screenshot viewer`}
+            onClick={closeLightbox}
           >
             <button
               type="button"
               onClick={closeLightbox}
-              className="btn-press absolute right-4 top-4 rounded-full border border-[#2A2E37] bg-[#1F2229] p-2 text-[#F3F4F6] transition-colors duration-150 hover:bg-[#2A2E37]"
+              className="absolute right-4 top-4 rounded-full border border-[#2A2E37] bg-[#16181D]/90 p-2 text-[#F3F4F6] transition-colors hover:border-[#3F4554]"
               aria-label="Close"
             >
-              <X className="h-5 w-5" />
+              <X size={20} />
             </button>
 
-            <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-md border border-[#2A2E37] bg-[#16181D] px-3 py-1 text-sm font-medium tabular-nums text-[#F3F4F6]">
-              {screenshotIndex + 1} / {lightboxImages.length}
-            </span>
-
-            {lightboxImages.length > 1 && (
+            {screenshots.length > 1 && (
               <>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    showPrev();
+                    stepLightbox(-1);
                   }}
-                  className="btn-press absolute left-4 rounded-full border border-[#2A2E37] bg-[#1F2229] p-3 text-[#F3F4F6] transition-colors duration-150 hover:bg-[#2A2E37]"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full border border-[#2A2E37] bg-[#16181D]/90 p-2 text-[#F3F4F6] transition-colors hover:border-[#3F4554]"
                   aria-label="Previous screenshot"
                 >
-                  <ChevronLeft className="h-6 w-6" />
+                  <ChevronLeft size={22} />
                 </button>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    showNext();
+                    stepLightbox(1);
                   }}
-                  className="btn-press absolute right-4 rounded-full border border-[#2A2E37] bg-[#1F2229] p-3 text-[#F3F4F6] transition-colors duration-150 hover:bg-[#2A2E37]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full border border-[#2A2E37] bg-[#16181D]/90 p-2 text-[#F3F4F6] transition-colors hover:border-[#3F4554]"
                   aria-label="Next screenshot"
                 >
-                  <ChevronRight className="h-6 w-6" />
+                  <ChevronRight size={22} />
                 </button>
               </>
             )}
 
-            <div
-              className="animate-lightbox-content flex max-h-[90vh] max-w-[90vw] items-center justify-center"
+            <img
+              src={activeScreenshot.full}
+              alt={`${title} screenshot ${shotIndex + 1}`}
+              className="max-h-[90vh] max-w-[92vw] rounded-lg object-contain"
               onClick={(e) => e.stopPropagation()}
-            >
-              <img
-                src={lightboxImages[screenshotIndex]}
-                alt={`${title} screenshot ${screenshotIndex + 1}`}
-                className="max-h-[90vh] max-w-[90vw] rounded-lg border border-[#2A2E37] object-contain transition-none"
-              />
+            />
+
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-[#2A2E37] bg-[#16181D]/90 px-3 py-1 text-xs text-[#9CA3AF]">
+              {shotIndex + 1} / {screenshots.length}
             </div>
           </div>,
           document.body,

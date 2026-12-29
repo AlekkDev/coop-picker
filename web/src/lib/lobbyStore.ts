@@ -15,6 +15,14 @@ function normalizeCode(code: string): string {
   return code.trim().toUpperCase();
 }
 
+export type LobbyReaction = {
+  id: string;
+  emoji: string;
+  playerName: string;
+  avatar?: string;
+  createdAt: number;
+};
+
 type LobbyRow = {
   code: string;
   mode: PickerMode;
@@ -102,7 +110,10 @@ function writeLocalVotes(votes: Record<string, LobbyVote[]>): void {
   }
 }
 
-function broadcastLocal(code: string, payload: { type: 'lobby' | 'votes'; data: unknown }): void {
+function broadcastLocal(
+  code: string,
+  payload: { type: 'lobby' | 'votes' | 'reaction'; data?: unknown; payload?: LobbyReaction },
+): void {
   if (typeof BroadcastChannel === 'undefined') return;
   try {
     const channel = new BroadcastChannel(`friendslop_lobby_${code}`);
@@ -402,9 +413,11 @@ export function subscribeToLobby(params: {
   onLobbyChange: (lobby: Lobby) => void;
   onVotesChange: (votes: LobbyVote[]) => void;
   onPresenceChange: (players: PresencePlayer[]) => void;
+  onReaction?: (reaction: LobbyReaction) => void;
 }): {
   unsubscribe: () => void;
   updatePresence: (next: { playerName?: string; avatar?: string; ready?: boolean; afk?: boolean }) => void;
+  sendReaction: (reaction: LobbyReaction) => void;
 } {
   const { code, playerId, playerName, onLobbyChange, onVotesChange, onPresenceChange } = params;
   const normalized = normalizeCode(code);
@@ -425,12 +438,16 @@ export function subscribeToLobby(params: {
     if (typeof BroadcastChannel !== 'undefined') {
       channel = new BroadcastChannel(`friendslop_lobby_${normalized}`);
       channel.onmessage = (event: MessageEvent) => {
-        const payload = event.data as { type?: string; data?: unknown } | null;
+        const payload = event.data as
+          | { type?: string; data?: unknown; payload?: LobbyReaction }
+          | null;
         if (!payload) return;
         if (payload.type === 'lobby' && payload.data) {
           onLobbyChange(payload.data as Lobby);
         } else if (payload.type === 'votes' && Array.isArray(payload.data)) {
           onVotesChange(payload.data as LobbyVote[]);
+        } else if (payload.type === 'reaction' && payload.payload) {
+          params.onReaction?.(payload.payload);
         }
       };
     }
@@ -448,6 +465,17 @@ export function subscribeToLobby(params: {
         if (next.ready !== undefined) currentPresence.ready = Boolean(next.ready);
         if (next.afk !== undefined) currentPresence.afk = Boolean(next.afk);
         onPresenceChange([{ ...currentPresence }]);
+      },
+      sendReaction: (reaction) => {
+        if (channel) {
+          try {
+            channel.postMessage({ type: 'reaction', payload: reaction });
+          } catch {
+            // ignore broadcast failures
+          }
+        } else {
+          broadcastLocal(normalized, { type: 'reaction', payload: reaction });
+        }
       },
     };
   }
@@ -506,6 +534,9 @@ export function subscribeToLobby(params: {
         void getLobbyVotes(normalized).then(onVotesChange);
       },
     )
+    .on('broadcast', { event: 'reaction' }, ({ payload }) => {
+      if (payload && params.onReaction) params.onReaction(payload as LobbyReaction);
+    })
     .on('presence', { event: 'sync' }, handlePresence)
     .on('presence', { event: 'join' }, handlePresence)
     .on('presence', { event: 'leave' }, handlePresence)
@@ -530,6 +561,8 @@ export function subscribeToLobby(params: {
         void channel.track(currentPresence);
       }
     },
+    sendReaction: (reaction) => {
+      void channel.send({ type: 'broadcast', event: 'reaction', payload: reaction });
+    },
   };
 }
-
